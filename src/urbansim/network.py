@@ -1,0 +1,32 @@
+"""Rede viária sintética em grade. Fase 2: trocar por uma rede OSMnx com a mesma interface."""
+
+import numpy as np
+
+Location = tuple[int, int]
+
+
+class GridNetwork:
+    def __init__(self, size: int, cell_km: float, speed_kmh: float) -> None:
+        self.size = size
+        self.cell_km = cell_km
+        self.speed_kmh = speed_kmh
+        self.nodes: list[Location] = [(x, y) for x in range(size) for y in range(size)]
+
+    def distance_km(self, a: Location, b: Location) -> float:
+        return (abs(a[0] - b[0]) + abs(a[1] - b[1])) * self.cell_km
+
+    def travel_time(self, a: Location, b: Location) -> float:
+        """Tempo de viagem em minutos, velocidade constante (sem congestionamento)."""
+        return self.distance_km(a, b) / self.speed_kmh * 60.0
+
+    def center_weights(self, spread: float = 3.0) -> np.ndarray:
+        """Pesos de amostragem concentrados no centro (um 'centro comercial')."""
+        c = (self.size - 1) / 2
+        sigma = self.size / spread
+        d2 = np.array([(x - c) ** 2 + (y - c) ** 2 for x, y in self.nodes])
+        w = np.exp(-d2 / (2 * sigma**2))
+        return w / w.sum()
+
+    def sample(self, rng: np.random.Generator, n: int, weights: np.ndarray | None = None) -> list[Location]:
+        idx = rng.choice(len(self.nodes), size=n, p=weights)
+        return [self.nodes[i] for i in idx]
