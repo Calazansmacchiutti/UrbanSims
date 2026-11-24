@@ -14,6 +14,7 @@ meta, com intervalo de confiança, piso teórico com futuro conhecido e replay v
 - [docs/ENTREGAVEIS.md](docs/ENTREGAVEIS.md): macro e micro entregáveis, portões, repositórios de apoio
 - [docs/LITERATURA.md](docs/LITERATURA.md): revisão de literatura ligada aos blocos da arquitetura
 - [docs/DECISOES.md](docs/DECISOES.md): decisões tomadas, perfis de serviço e o que segue aberto
+- [docs/MULTIAGENTE.md](docs/MULTIAGENTE.md): como escalar para vários agentes numa zona de interação
 - [docs/VISUALIZACAO.md](docs/VISUALIZACAO.md): replay do log, tela N*−1 contra N*, tecnologia por fase
 - [docs/REQUISITOS.md](docs/REQUISITOS.md): ambiente, dependências, dados, requisitos e pendências
 - `docs/diagramas.html`: os fluxogramas renderizados no navegador (`uv run python scripts/render_diagrams.py`)

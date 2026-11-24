@@ -151,7 +151,7 @@ Sem estes números, os critérios de aceite do M0 e do M1 não podem ser verific
 | Nível de confiança | 95% | Todos os IC |
 | Meia-largura máxima do IC da espera p90 | 5% da média ou 0,5 min, o que for maior | RF-0.5 |
 | Réplicas mínimas e máximas | 10 e 200 | RF-0.5 |
-| Precisão de N\* | IC de N\* com meia-largura ≤ 1 veículo | RF-1.2 |
+| Precisão de N\* | IC de N\* com meia-largura ≤ 3 veículos (**aprovada em 24/11/2026**; ±1 não é atingível, PLANO §5) | RF-1.2 |
 | V1 (Erlang C) | Espera média de Erlang C dentro do IC de 95% da simulação, em 3 cargas (ρ = 0,5; 0,8; 0,9) | RF-0.8 |
 | V2 (escala espacial) | Inclinação de log(N\* − carga) × log(λ) em 4+ níveis com IC que exclua 0,5 e inclua valores perto de 0,67 | RF-0.8 |
 | V3 (Lei de Little) | Diferença relativa ≤ 2% entre L e λ·W | RF-0.8 |
@@ -160,7 +160,7 @@ Sem estes números, os critérios de aceite do M0 e do M1 não podem ser verific
 ## 7. Pendências antes do M0
 
 - [x] **P1 Primeiro commit** do estado atual (protótipo + docs), aprovado e feito em 23/11/2026.
-- [ ] **P2 Aprovar ou ajustar** as tolerâncias da seção 6.
+- [ ] **P2 Aprovar ou ajustar** as tolerâncias da seção 6. A precisão de N\* foi aprovada (±3); as demais seguem provisórias.
 - [x] **P3** Configurar ruff (lint + formatação) e marcadores do pytest (`verification`) no `pyproject.toml`.
 - [x] **P4** Declarar os extras `geo`, `traffic`, `meta`, `parallel`, `rl` no `pyproject.toml`, sem instalar.
 - [x] **P5** Cenários em YAML lidos com `safe_load` e validados por esquema pydantic (D6); adicionar `pyyaml` e `pydantic` ao núcleo.

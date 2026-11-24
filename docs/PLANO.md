@@ -132,3 +132,75 @@ flowchart LR
 - **P2:** aprovar as tolerâncias, em especial a precisão de N\* (item 1).
 - Olhar os dois replays e dizer se o visual ajuda a ler o resultado.
 - Escolher o próximo eixo do M2. A recomendação é o rebalanceamento (M2.2), pelo item 2.
+
+## 6. Próxima fase: o motorista como agente (E11–E15)
+
+> Aprovada em 24/11/2026, com a zona mediadora desde o início ([MULTIAGENTE.md](MULTIAGENTE.md)) e a
+> precisão de N\* de ±3 veículos (P2).
+
+Hoje o veículo é uma **entidade passiva**: quando fica livre, para onde deixou o passageiro e espera ser
+chamado. O único que decide é o despachante. Esta fase dá ao motorista **uma** decisão própria, a mais
+importante para o N\*: **para onde ir quando está livre.** É a causa provável da utilização de 44% (item 2 da
+§5): os carros livres se acumulam na periferia e ninguém volta para o centro, onde nascem os pedidos.
+
+**Fora desta fase, de propósito:** aceitar ou recusar corrida, turnos (M3.1), passageiros que escolhem,
+várias plataformas. Esses são os degraus D2 a D4 do [MULTIAGENTE.md](MULTIAGENTE.md).
+
+### 6.1 O ciclo de decisão do motorista
+
+```mermaid
+flowchart TD
+    D["Deixa o passageiro"] --> L["Fica livre"]
+    L --> Z["Zona mediadora<br/>(rodada a cada 30 s)"]
+    Z --> O["Observação do motorista:<br/>pedidos recentes por zona<br/>e, conforme o comportamento,<br/>carros livres por zona"]
+    O --> B{"Comportamento decide"}
+    B -->|"ficar"| W["Espera parado"]
+    B -->|"ir para a zona Z"| R["Reposicionando<br/>(novo estado no log)"]
+    W -->|"5 min sem corrida"| Z
+    R -->|"chegou sem corrida"| Z
+    W -->|"despachante chama"| P["Indo buscar"]
+    R -->|"despachante chama:<br/>termina a quadra e vai"| P
+    P --> C["Ocupado"] --> D
+    B -.-> LOG[("EventLog: decisão,<br/>motivo, o que observou")]
+```
+
+Regras de projeto que valem agora e permitem escalar depois:
+
+1. **O comportamento recebe uma observação, não o estado inteiro.** O motorista não sabe o futuro nem onde
+   está cada carro; no máximo vê totais por zona.
+2. **A zona resolve conflitos.** Na mesma rodada, as decisões são tomadas em ordem sorteada, e cada uma já
+   enxerga as intenções anteriores: quem vê a oferta não corre para uma zona que acabou de encher.
+3. **Toda decisão vai para o log**, com o motivo e o que foi observado. O replay mostra o porquê.
+4. **Aleatoriedade própria:** cada motorista e a zona mediadora têm correntes de números aleatórios
+   separadas da demanda e da frota. Com o comportamento `parado`, nada muda no motor (mesmo hash da E2).
+
+### 6.2 Etapas
+
+| Etapa | O que eu escrevo | Meta visível | Testes unitários |
+| --- | --- | --- | --- |
+| **E11** Interface de agente e zona | `agents/`: `DriverBehavior.on_idle(obs, rng)` devolvendo ficar ou ir para uma zona; `ZoneGrid` (zonas de 1,5 km, 7 × 7 no cenário base); `ZoneMediator` com rodadas; estado de trecho `repositioning` (o carro termina a quadra antes de atender); registro `Decision` no EventLog; seção `drivers:` no YAML | Com `parado`, tudo igual a hoje | **Hash do log idêntico ao da E2** com `parado`; carro chamado no meio do reposicionamento parte do nó onde está; trechos contíguos; km de reposicionamento contam como km vazio; V1–V5 passam |
+| **E12** Replay das decisões | Replay v2: estado `reposicionando`, linhas de intenção, mapa de calor do que o motorista vê, ficha do agente ao clicar, livres no centro × periferia (VISUALIZACAO §6) | Abrir o HTML e clicar num carro | O JSON v2 segue o esquema; os contadores do JS batem com o log; um log sem decisões ainda abre |
+| **E13** V6: equilíbrio em duas zonas | Mercado estático de zonas (sem SimPy) e um cenário de brinquedo com duas zonas de demanda | `urbansim verify` mostra a V6 | Com oferta visível, os livres se dividem na razão λ₁/λ₂ (equilíbrio de Wardrop); sem oferta visível, todos vão para a zona mais quente (manada) |
+| **E14** Dois motoristas | `segue_demanda` (vê só pedidos) e `segue_oportunidade` (vê pedidos e carros livres), escolha logit com temperatura | Replay lado a lado: manada × equilíbrio, mesmo N, mesma semente | Num brinquedo com toda a demanda num canto, os livres convergem para lá; mesma semente dá o mesmo log |
+| **E15** N\* e preço da anarquia | `plataforma`: rebalanceamento central por problema de transporte (M2.2); `urbansim compare` roda o N\* de cada comportamento | Tabela com o N\* de `parado`, dos dois motoristas e da plataforma; preço da anarquia | O rebalanceamento conserva veículos; V4 continua valendo; teste de ponta a ponta pequeno |
+
+### 6.3 O que espero ver (hipóteses, não promessas)
+
+- **N\* cai** em relação a 113, e a utilização sobe acima de 44%. Quanto cai é justamente a pergunta.
+- **Manada** com `segue_demanda`: todos correm para o centro e deixam buracos na periferia.
+- **Mais km vazio:** reposicionar custa quilômetros. O relatório mostra a troca entre frota menor e km rodado.
+- A plataforma deve ganhar do motorista autônomo, porque coordena. A razão entre os dois N\* é o **preço da
+  anarquia**.
+
+### 6.4 Riscos
+
+- **Desempenho:** as decisões só acontecem nas rodadas da zona, para carros livres. Precisa ser medido contra
+  os 6 min por N\* de hoje.
+- **Calibração:** memória de 15 min, zonas de 1,5 km, rodada de 30 s, reconsideração a cada 5 min e temperatura
+  do logit são escolhas minhas. Ficam no YAML, não fixas no código.
+- **Interrupção no meio da rota:** é o ponto delicado do motor (E11). Por isso o hash da E2 é o primeiro teste.
+
+### 6.5 Depois: vários agentes atuando entre si (não agora)
+
+A escada D1–D4 (zona mediadora, mais tipos de agente, várias plataformas, aprendizado) está em
+[MULTIAGENTE.md](MULTIAGENTE.md). As etapas E11 a E15 são o degrau D1.

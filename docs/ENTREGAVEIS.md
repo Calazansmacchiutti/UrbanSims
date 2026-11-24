@@ -51,6 +51,7 @@ revisão; "—" indica trabalho próprio.
 | M1.6 | OfflineBound: frota mínima com futuro conhecido | Igual ao resultado de força bruta em instâncias pequenas; sempre ≤ N\* | Vazifeh 2018 |
 | M2.1 | Paciência estocástica | Abandono varia suavemente com a espera | — |
 | M2.2 | Rebalanceamento por programa linear (modelo fluido) | Reduz N\* e km vazio frente a "sem rebalanceamento" | Pavone 2012; AMoDeus, FleetPy, gnn-rl-for-amod |
+| M2.5 | Motorista como agente numa zona mediadora: decide para onde ir quando livre (PLANO §6, MULTIAGENTE.md) | `parado` reproduz o log atual; V6 (equilíbrio em duas zonas); N\* de `segue_demanda`, `segue_oportunidade` e da plataforma (M2.2), com o preço da anarquia | amod-abm, FleetPy |
 | M2.3 | Limite de busca e janela de lote ajustável | Curva N\* × janela de lote | Ride-Hailing-Batching-Simulation |
 | M2.4 | Compartilhamento: primeiro estimar o potencial (grafo de compartilhamento), depois inserção gulosa | N\* menor com desvio máximo respeitado | Santi 2014, Alonso-Mora 2017; FleetPy, Leot6/AMoD, ridepy |
 | M3.1 | Turnos e disponibilidade | Frota nominal e frota ativa reportadas separadamente | — |
@@ -85,7 +86,7 @@ Execução detalhada, etapa por etapa, em [PLANO.md](PLANO.md#5-execução-24112
 | M0.6 DecisionScheduler | Feito (E3); hash do log idêntico antes e depois |
 | M0.7 Replay na grade | Feito (E7) |
 | M1.1 Varredura de N | Feito (E8) |
-| M1.2 N\* por bisseção com IC | Feito (E9). Meia-largura de ±1 veículo não é atingida com 200 réplicas no cenário base (ver PLANO §5) |
+| M1.2 N\* por bisseção com IC | Feito (E9). Precisão aprovada de ±3 veículos (P2); ±1 não era atingível (PLANO §5) |
 | M1.3 Perfis de serviço | Feito (E8). `transporte_sob_demanda` e `locadora` são recusados até M2.4 e M3.2 |
 | M1.4 Camada de custo | Não começado |
 | M1.5 AnalyticSizer | Feito em versão simplificada (carga oferecida); falhou no cenário base e o alargamento foi registrado |

@@ -1,6 +1,6 @@
 """Tolerâncias numéricas num só lugar (REQUISITOS §6).
 
-PROVISÓRIAS: são as propostas da P2, ainda não aprovadas. A decisão final muda só este arquivo.
+PROVISÓRIAS, exceto a precisão de N* (aprovada em 24/11/2026). A decisão final muda só este arquivo.
 """
 
 CONFIDENCE = 0.95  # nível de todos os IC
@@ -12,8 +12,9 @@ P90_ABS_HALF_WIDTH_MIN = 0.5
 N_REPLICAS_MIN = 10
 N_REPLICAS_MAX = 200
 
-# Precisão de N* (RF-1.2): meia-largura do IC de N*, em veículos.
-NSTAR_HALF_WIDTH = 1.0
+# Precisão de N* (RF-1.2): meia-largura do IC de N*, em veículos. APROVADA: ±3 (±1 não é atingível
+# no cenário base com 200 réplicas, PLANO §5).
+NSTAR_HALF_WIDTH = 3.0
 
 # Verificação (RF-0.8)
 LITTLE_REL_ERROR = 0.02  # V3: |L − λW| / L

@@ -93,3 +93,64 @@ O Google Maps continua fora, pelos mesmos termos de uso da decisão anterior.
 - O replay mostra **uma** réplica, que é uma amostra. A conclusão continua vindo do IC, não da imagem. O
   painel deve mostrar sempre o N\* com IC ao lado.
 - Para logs grandes (cidade real, dia inteiro), o visualizador carrega só a janela de tempo pedida.
+
+## 6. Dinâmica de agentes (E11–E13, proposta)
+
+Quando o motorista passa a decidir para onde ir (PLANO §6), o replay precisa mostrar **o que ele viu, o que
+decidiu e por quê**, além de como ele se move. O replay continua lendo só o log. Por isso cada decisão é gravada
+com o motivo e a observação.
+
+### Tela: comportamento A contra comportamento B
+
+O par lado a lado continua, mas agora compara **comportamentos** com a mesma frota e a mesma semente
+(`parado` contra `segue_demanda`), além de N\*−1 contra N\*.
+
+```
+┌──────── parado · N = 113 ────────────┬──────── segue_demanda · N = 113 ─────┐
+│ ▒▒▒▒▒▒▒░░░        ■ ■   ■            │ ▒▒▒▒▒▒▒░░░                           │
+│ ▒▒▓▓▓▒▒░░  ●◎        ■     ■         │ ▒▒▓▓▓▒▒░░ ■■■●   ◁┄┄┄■               │
+│ ▒▒▓▓▓▒▒░░ ●◎◎   ■         ■          │ ▒▒▓▓▓▒▒░░ ■■ ●  ◁┄┄┄┄┄┄■             │
+│ ▒▒▒▒▒▒▒░░░     ■     ■          ■    │ ▒▒▒▒▒▒▒░░░ ■                         │
+├──────────────────────────────────────┴──────────────────────────────────────┤
+│ 02:31 ▶ 10x   livres no centro: 4 | 21   espera p90: 7.4 ✗ | 5.9 ✓          │
+│ [x] mapa de calor que o motorista vê   [x] intenções   [ ] só carros livres  │
+└─────────────────────────────────────────────────────────────────────────────┘
+  ▒▓ calor dos pedidos recentes   ■ carro livre   ◁┄┄■ reposicionando até o destino
+```
+
+### Clicar num carro: a ficha do agente
+
+```
+┌─ Motorista 47 ──────────────────────────────────────────────────────────┐
+│ linha do tempo  ░░██████▒▒░░░░▶▶▶▶██████░░▶▶██████████                  │
+│                 livre  ocupado  buscando  reposicionando                │
+│                                                                         │
+│ 02:14  ficou livre em (18, 3), periferia                                │
+│ 02:14  observou: zona centro 14 pedidos/15 min, zona atual 0            │
+│ 02:14  decidiu: ir para o centro, 6,1 km (ganho esperado compensa)      │
+│ 02:22  chamado no meio do caminho, pedido #812, a 0,5 km                │
+│ corridas: 9   km vazio: 23,4   tempo livre: 31%                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Elementos novos no vocabulário visual
+
+| Elemento | Representação |
+| --- | --- |
+| Veículo reposicionando | Bloco verde-claro com seta tracejada até o destino escolhido |
+| Intenção | Linha fina tracejada do carro ao destino; some quando ele chega ou é chamado |
+| O que o motorista vê | Mapa de calor dos pedidos recentes por zona, ligável e desligável |
+| Decisão | Pulso curto no carro no instante da decisão |
+| Ficha do agente | Linha do tempo de estados, decisões com motivo, corridas e km vazio |
+| Livres por zona | Barras ao longo do tempo: carros livres no centro contra na periferia, nos dois lados do par |
+
+### Como isso ajuda a ler a matemática
+
+- **A causa do N\* alto fica visível:** no lado `parado`, os carros livres se acumulam na periferia enquanto o
+  calor está no centro.
+- **O efeito manada também:** se todos os motoristas correm para o mesmo ponto, a linha de intenções vira um
+  feixe e as barras de livres por zona oscilam. Esse é o sinal para a fase multiagente (PLANO §6.5).
+- **Uma decisão errada pode ser investigada:** a ficha mostra o que o motorista sabia quando decidiu.
+
+Na fase multiagente, a mesma ficha ganha as interações (quem ele viu, a que reagiu). O visualizador muda pouco,
+porque tudo continua vindo do log.

@@ -220,6 +220,23 @@ flowchart LR
     L9 --&gt; B11
     L10 --&gt; B12
 </pre>
+<h2>MULTIAGENTE.md · 2. A zona como mediadora</h2>
+<pre class="mermaid">
+flowchart LR
+    M[&quot;Motoristas livres&quot;] --&gt;|&quot;intenções&quot;| Z[&quot;Zona mediadora&lt;br/&gt;livres, pedidos recentes,&lt;br/&gt;razão oferta/demanda&quot;]
+    P[&quot;Passageiros&quot;] --&gt;|&quot;pedidos&quot;| Z
+    Z --&gt;|&quot;resultado da rodada&lt;br/&gt;(ordem sorteada, semente própria)&quot;| M
+    Z --&gt;|&quot;resumo agregado&quot;| V[&quot;Zonas vizinhas&lt;br/&gt;e plataforma&quot;]
+</pre>
+<h2>MULTIAGENTE.md · 4. Efeito no dimensionamento</h2>
+<pre class="mermaid">
+flowchart TD
+    B[&quot;Bisseção em N&quot;] --&gt; E[&quot;Simular até os agentes se acomodarem&lt;br/&gt;(aquecimento de 60 min)&quot;]
+    E --&gt; M[&quot;Medir a meta na janela de pico&quot;]
+    M --&gt; B
+    B --&gt; R[&quot;N* por comportamento&quot;]
+    R --&gt; A[&quot;Preço da anarquia =&lt;br/&gt;N* motorista autônomo / N* plataforma&quot;]
+</pre>
 <h2>PLANO.md · 1. Sequência</h2>
 <pre class="mermaid">
 flowchart TD
@@ -254,6 +271,22 @@ flowchart LR
     C[&quot;Carga oferecida&lt;br/&gt;44 veículos&quot;] --&gt; P[&quot;Piso com futuro conhecido&lt;br/&gt;55 veículos&quot;]
     P --&gt; N[&quot;N* = 113&lt;br/&gt;IC 95% [111, 116]&quot;]
     P -. &quot;lacuna de 58 veículos:&lt;br/&gt;o que o M2 pode disputar&quot; .-&gt; N
+</pre>
+<h2>PLANO.md · 6.1 O ciclo de decisão do motorista</h2>
+<pre class="mermaid">
+flowchart TD
+    D[&quot;Deixa o passageiro&quot;] --&gt; L[&quot;Fica livre&quot;]
+    L --&gt; Z[&quot;Zona mediadora&lt;br/&gt;(rodada a cada 30 s)&quot;]
+    Z --&gt; O[&quot;Observação do motorista:&lt;br/&gt;pedidos recentes por zona&lt;br/&gt;e, conforme o comportamento,&lt;br/&gt;carros livres por zona&quot;]
+    O --&gt; B{&quot;Comportamento decide&quot;}
+    B --&gt;|&quot;ficar&quot;| W[&quot;Espera parado&quot;]
+    B --&gt;|&quot;ir para a zona Z&quot;| R[&quot;Reposicionando&lt;br/&gt;(novo estado no log)&quot;]
+    W --&gt;|&quot;5 min sem corrida&quot;| Z
+    R --&gt;|&quot;chegou sem corrida&quot;| Z
+    W --&gt;|&quot;despachante chama&quot;| P[&quot;Indo buscar&quot;]
+    R --&gt;|&quot;despachante chama:&lt;br/&gt;termina a quadra e vai&quot;| P
+    P --&gt; C[&quot;Ocupado&quot;] --&gt; D
+    B -.-&gt; LOG[(&quot;EventLog: decisão,&lt;br/&gt;motivo, o que observou&quot;)]
 </pre>
 <h2>REQUISITOS.md · Resumo</h2>
 <pre class="mermaid">
