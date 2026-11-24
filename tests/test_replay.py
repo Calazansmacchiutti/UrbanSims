@@ -52,7 +52,9 @@ def test_replay_data_schema():
     data = replay_data(_runs(), "teste")
     assert {"title", "grid_size", "cell_km", "speed_kmh", "horizon", "runs", "curve"} <= data.keys()
     run = data["runs"][0]
-    assert {"label", "n_vehicles", "window", "kpis", "sla", "legs", "requests"} <= run.keys()
+    assert data["schema"] == 2
+    assert {"label", "n_vehicles", "window", "kpis", "sla", "legs", "requests", "agents"} <= run.keys()
+    assert run["agents"] is None  # log sem agentes continua abrindo
     vid, state, t0, t1, flat = run["legs"][0]
     assert state in (0, 1, 2) and t0 < t1 and len(flat) % 2 == 0
     assert all(r[4] in ("p", "a", "w") for r in run["requests"])
@@ -70,7 +72,7 @@ def _expected_counters(log, t):
     served = sum(r.t_pickup is not None and r.t_pickup <= t for r in log.requests)
     aband = sum(r.t_abandon is not None and r.t_abandon <= t for r in log.requests)
     waiting = sum(r.t_request <= t for r in log.requests) - served - aband
-    busy = sum(leg.state != "idle" and leg.t_start <= t < leg.t_end for leg in log.legs)
+    busy = sum(leg.state in ("to_pickup", "occupied") and leg.t_start <= t < leg.t_end for leg in log.legs)
     return {"wait": waiting, "served": served, "aband": aband, "busy": busy}
 
 
@@ -85,4 +87,5 @@ def test_viewer_counters_match_log(tmp_path):
     assert result["panels"] == 2 and result["curves"] == 2
     for t, panel_counts in zip(times, result["out"], strict=True):
         for run, got in zip(runs, panel_counts, strict=True):
+            got = {k: got[k] for k in ("wait", "served", "aband", "busy")}
             assert got == _expected_counters(run.log, t), f"t={t} {run.label}"

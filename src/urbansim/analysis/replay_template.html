@@ -9,6 +9,7 @@
   --bg: #f4f3ef; --panel: #ffffff; --ink: #1d1f24; --muted: #6b6f78; --line: #dcdad3;
   --road: #c9c6bd; --block: #e9e6dc; --window: #2f6fdf;
   --idle: #2e9d5b; --pickup: #e09b1a; --occupied: #2f6fdf; --person: #c77d0a; --late: #d23c3c;
+  --repos: #14a3a3; --heat: #e0561a; --select: #1d1f24;
   --ok: #2e9d5b; --bad: #d23c3c;
 }
 @media (prefers-color-scheme: dark) {
@@ -16,6 +17,7 @@
     --bg: #15171b; --panel: #1d2026; --ink: #e8e9ec; --muted: #9aa0ab; --line: #2e323a;
     --road: #2a2e36; --block: #23272e; --window: #6d9cff;
     --idle: #4cc27d; --pickup: #f0b440; --occupied: #6d9cff; --person: #f0b440; --late: #ff6b6b;
+    --repos: #3fd0d0; --heat: #ff7a3d; --select: #ffffff;
     --ok: #4cc27d; --bad: #ff6b6b;
   }
 }
@@ -23,6 +25,7 @@
   --bg: #15171b; --panel: #1d2026; --ink: #e8e9ec; --muted: #9aa0ab; --line: #2e323a;
   --road: #2a2e36; --block: #23272e; --window: #6d9cff;
   --idle: #4cc27d; --pickup: #f0b440; --occupied: #6d9cff; --person: #f0b440; --late: #ff6b6b;
+  --repos: #3fd0d0; --heat: #ff7a3d; --select: #ffffff;
   --ok: #4cc27d; --bad: #ff6b6b;
 }
 * { box-sizing: border-box; }
@@ -52,6 +55,15 @@ canvas { width: 100%; aspect-ratio: 1; display: block; margin: 10px 0; border-ra
 .note { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
 .curves { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
 svg text { fill: var(--muted); font-size: 11px; }
+.toggles { display: flex; gap: 12px; color: var(--muted); font-size: 12.5px; }
+.toggles[hidden] { display: none; }
+.card { margin-top: 10px; background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+.card:empty { display: none; }
+.card h3 { font-size: 13.5px; margin: 0 0 4px; }
+.card ol { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.card li b { color: var(--ink); font-weight: 600; }
+.free { margin-top: 8px; }
+canvas { cursor: pointer; }
 @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
@@ -70,11 +82,18 @@ svg text { fill: var(--muted); font-size: 11px; }
       </select>
     </label>
     <button id="jump">Ir para a janela de medição</button>
+    <span class="toggles" id="toggles" hidden>
+      <label><input type="checkbox" id="heat" checked> mapa de calor que o motorista vê</label>
+      <label><input type="checkbox" id="intent" checked> intenções</label>
+    </span>
   </div>
   <div class="legend">
     <span><i style="background:var(--idle)"></i>livre</span>
     <span><i style="background:var(--pickup)"></i>indo buscar</span>
     <span><i style="background:var(--occupied)"></i>ocupado</span>
+    <span data-agents hidden><i style="background:var(--repos)"></i>reposicionando (seta tracejada até o destino escolhido)</span>
+    <span data-agents hidden><i style="background:var(--heat);opacity:.4"></i>pedidos recentes por zona</span>
+    <span data-agents hidden>○ pulso = decisão · clique num carro para ver a ficha</span>
     <span><i class="dot" style="background:var(--person)"></i>pessoa esperando (o halo cresce com a espera)</span>
     <span><i class="dot" style="background:var(--late)"></i>passou da meta</span>
     <span>✕ desistiu</span>
@@ -132,10 +151,31 @@ const runs = DATA.runs.map((run, idx) => {
     <div class="kpis">Na janela ${fmtClock(run.window[0])}–${fmtClock(run.window[1])}:
       espera p90 <span class="${cls("p90_wait_min")}">${k.p90_wait_min.toFixed(1)} min</span>${s.p90_wait_min !== undefined ? " (meta ≤ " + s.p90_wait_min + ")" : ""} ·
       abandono <span class="${cls("abandon_rate")}">${pct(k.abandon_rate)}</span>${s.abandon_rate !== undefined ? " (meta ≤ " + pct(s.abandon_rate) + ")" : ""} ·
-      utilização ${pct(k.utilization)} · ${k.n_requests} pedidos</div>`;
+      utilização ${pct(k.utilization)} · ${k.n_requests} pedidos</div>
+    ${run.agents ? `<div class="kpis">Motoristas: <b>${run.agents.behavior}</b> · livres agora: <b data-k="freec">0</b> no centro, <b data-k="freep">0</b> na periferia</div><div class="free" data-k="freechart"></div>` : ""}
+    <div class="card" data-k="card"></div>`;
   $("panels").appendChild(panel);
-  return { run, byV, panel, canvas: panel.querySelector("canvas"), stat: (key) => panel.querySelector(`[data-k="${key}"]`) };
+  const decByV = new Map();
+  if (run.agents) for (const d of run.agents.decisions) { if (!decByV.has(d[1])) decByV.set(d[1], []); decByV.get(d[1]).push(d); }
+  const view = { run, byV, decByV, panel, canvas: panel.querySelector("canvas"), stat: (key) => panel.querySelector(`[data-k="${key}"]`), pos: new Map(), selected: null };
+  if (run.agents) {
+    view.central = new Set(run.agents.central);
+    freeChart(view);
+  }
+  view.canvas.addEventListener("click", (e) => {
+    const rect = view.canvas.getBoundingClientRect();
+    const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+    let best = null, bd = 18 * 18;
+    for (const [vid, [x, y]] of view.pos) { const d = (x - cx) ** 2 + (y - cy) ** 2; if (d < bd) { bd = d; best = vid; } }
+    for (const v of runs) v.selected = best;  // mesmo carro nos dois lados do par
+    render();
+  });
+  return view;
 });
+if (DATA.runs.some((r) => r.agents)) {
+  $("toggles").hidden = false;
+  for (const el of document.querySelectorAll ? document.querySelectorAll("[data-agents]") : []) el.hidden = false;
+}
 
 function legAt(arr, t) {
   let lo = 0, hi = arr.length - 1;
@@ -151,6 +191,83 @@ function position(leg, t) {
   return [r[2 * i] + (r[2 * i + 2] - r[2 * i]) * f, r[2 * i + 1] + (r[2 * i + 3] - r[2 * i + 1]) * f];
 }
 
+function zoneOf(ag, x, y) { return Math.floor(x / ag.zone_k) + ag.zones_per_side * Math.floor(y / ag.zone_k); }
+
+function zoneDemand(run, t) {
+  const ag = run.agents, counts = new Array(ag.zones_per_side * ag.zones_per_side).fill(0);
+  for (const r of run.requests) if (r[0] <= t && r[0] > t - ag.memory_min) counts[zoneOf(ag, r[1], r[2])]++;
+  return counts;
+}
+
+function lastDecision(decs, t) {
+  let lo = 0, hi = decs.length - 1, best = null;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (decs[mid][0] <= t) { best = decs[mid]; lo = mid + 1; } else hi = mid - 1; }
+  return best;
+}
+
+const STATE_NAMES = ["livre", "indo buscar", "ocupado", "reposicionando"];
+
+function zoneName(view, z) { return `zona ${z}` + (view.central && view.central.has(z) ? " (centro)" : ""); }
+
+function decisionText(view, d) {
+  const [td, , go, , , zf, zt, nf, nt, sf, st] = d;
+  const seenHere = `${nf} pedido${nf === 1 ? "" : "s"}` + (sf >= 0 ? `, ${sf} livre${sf === 1 ? "" : "s"}` : "");
+  if (!go) return `<b>${fmtClock(td)}</b> viu ${seenHere} na ${zoneName(view, zf)} → <b>ficou</b>`;
+  const seenThere = `${nt} pedido${nt === 1 ? "" : "s"}` + (st >= 0 ? `, ${st} livre${st === 1 ? "" : "s"}` : "");
+  return `<b>${fmtClock(td)}</b> viu ${seenHere} aqui e ${seenThere} na ${zoneName(view, zt)} → <b>foi para lá</b>`;
+}
+
+function cardData(view, vid, t) {
+  const legs = view.byV.get(vid) || [];
+  let trips = 0, emptyKm = 0, free = 0;
+  for (const leg of legs) {
+    if (leg[2] >= t) break;
+    const end = Math.min(leg[3], t), nodes = leg[4].length / 2;
+    if (leg[1] === 2 && leg[3] <= t) trips++;
+    if (leg[1] === 0 || leg[1] === 3) free += end - leg[2];
+    if (leg[1] === 1 || leg[1] === 3) {
+      const steps = Math.min(nodes - 1, (end - leg[2]) * STEP_PER_MIN);
+      emptyKm += steps * DATA.cell_km;
+    }
+  }
+  const decs = (view.decByV.get(vid) || []).filter((d) => d[0] <= t);
+  return { trips, emptyKm, freeShare: t > 0 ? free / t : 0, decisions: decs.length, state: legs.length ? legAt(legs, t)[1] : 0 };
+}
+
+function renderCard(view, t) {
+  const el = view.stat("card");
+  if (view.selected === null || !view.byV.has(view.selected)) { el.innerHTML = ""; return; }
+  const vid = view.selected, c = cardData(view, vid, t), legs = view.byV.get(vid);
+  const W = 460, H = 16, X = (tt) => (tt / DATA.horizon) * W;
+  let strip = `<svg viewBox="0 0 ${W} ${H + 4}" width="100%" aria-label="linha do tempo do motorista">`;
+  for (const leg of legs) strip += `<rect x="${X(leg[2])}" y="2" width="${Math.max(0.5, X(leg[3]) - X(leg[2]))}" height="${H}" fill="var(${["--idle", "--pickup", "--occupied", "--repos"][leg[1]]})"/>`;
+  strip += `<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H + 4}" stroke="var(--ink)" stroke-width="1.5"/></svg>`;
+  const decs = (view.decByV.get(vid) || []).filter((d) => d[0] <= t).slice(-6).reverse();
+  const list = decs.length ? `<ol>${decs.map((d) => `<li>${decisionText(view, d)}</li>`).join("")}</ol>` : `<div class="kpis">Sem decisões registradas${view.run.agents ? " até agora" : " (motoristas sem comportamento próprio)"}.</div>`;
+  el.innerHTML = `<h3>Motorista ${vid} · ${STATE_NAMES[c.state]}</h3>${strip}
+    <div class="kpis">corridas: <b>${c.trips}</b> · km vazio: <b>${c.emptyKm.toFixed(1)}</b> · tempo livre: <b>${pct(c.freeShare)}</b> · decisões: <b>${c.decisions}</b></div>${list}`;
+}
+
+function freeChart(view) {
+  const s = view.run.agents.free_series;
+  if (!s.length) return;
+  const W = 460, H = 90, L = 30, R = 8, T = 8, B = 18;
+  const mx = Math.max(1, ...s.map((p) => Math.max(p[1], p[2])));
+  const X = (tt) => L + (tt / DATA.horizon) * (W - L - R), Y = (v) => H - B - (v / mx) * (H - T - B);
+  const line = (i) => s.map((p) => `${X(p[0])},${Y(p[i])}`).join(" ");
+  const el = view.stat("freechart");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="carros livres no centro e na periferia ao longo do tempo">
+    <text x="${L}" y="${T + 2}">carros livres: <tspan style="fill:var(--repos)">centro</tspan> × <tspan style="fill:var(--idle)">periferia</tspan></text>
+    <line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>
+    <text x="${L - 4}" y="${Y(mx) + 4}" text-anchor="end">${mx}</text><text x="${L - 4}" y="${Y(0) + 4}" text-anchor="end">0</text>
+    <polyline points="${line(2)}" fill="none" stroke="var(--idle)" stroke-width="1.5"/>
+    <polyline points="${line(1)}" fill="none" stroke="var(--repos)" stroke-width="2"/>
+    <line data-cursor x1="${X(0)}" x2="${X(0)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1"/>
+  </svg>`;
+  view.cursor = el.querySelector ? el.querySelector("[data-cursor]") : null;
+  view.cursorX = X;
+}
+
 function jitter(id) { const a = (id * 2.399963) % (2 * Math.PI); return [Math.cos(a), Math.sin(a)]; }
 
 function draw(view, t) {
@@ -161,7 +278,7 @@ function draw(view, t) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const pad = 14, cell = (W - 2 * pad) / (G - 1);
   const px = (x) => pad + x * cell, py = (y) => pad + (G - 1 - y) * cell;
-  const colors = { road: css("--road"), block: css("--block"), win: css("--window"), state: [css("--idle"), css("--pickup"), css("--occupied")], person: css("--person"), late: css("--late") };
+  const colors = { road: css("--road"), block: css("--block"), win: css("--window"), state: [css("--idle"), css("--pickup"), css("--occupied"), css("--repos")], heat: css("--heat"), select: css("--select"), person: css("--person"), late: css("--late") };
 
   ctx.fillStyle = colors.road; ctx.fillRect(0, 0, W, W);
   const gap = Math.max(2, cell * 0.16);
@@ -174,6 +291,20 @@ function draw(view, t) {
   const [w0, w1] = view.run.window;
   if (t >= w0 && t < w1) { ctx.strokeStyle = colors.win; ctx.lineWidth = 4; ctx.strokeRect(2, 2, W - 4, W - 4); }
 
+  const ag = view.run.agents;
+  if (ag && $("heat").checked !== false) {
+    const counts = zoneDemand(view.run, t);
+    const mx = Math.max(1, ...counts), K = ag.zone_k;
+    ctx.fillStyle = colors.heat;
+    counts.forEach((c, z) => {
+      if (!c) return;
+      const zx = (z % ag.zones_per_side) * K, zy = Math.floor(z / ag.zones_per_side) * K;
+      const x1 = Math.min(zx + K, G) - 1, y1 = Math.min(zy + K, G) - 1;
+      ctx.globalAlpha = 0.07 + 0.33 * (c / mx);
+      ctx.fillRect(px(zx) - cell / 2, py(y1) - cell / 2, (x1 - zx + 1) * cell, (y1 - zy + 1) * cell);
+    });
+    ctx.globalAlpha = 1;
+  }
   const target = (view.run.sla && view.run.sla.p90_wait_min) || 10;
   let waiting = 0, served = 0, aband = 0;
   for (const r of view.run.requests) {
@@ -203,17 +334,48 @@ function draw(view, t) {
     ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 2 * Math.PI); ctx.fill();
   }
 
-  let busy = 0;
+  let busy = 0, freeC = 0, freeP = 0;
   const size = Math.max(5, Math.min(10, cell * 0.32));
+  const showIntent = ag && $("intent").checked !== false;
   for (const [vid, arr] of view.byV) {
     const leg = legAt(arr, t);
-    if (leg[1] !== 0) busy++;
+    if (leg[1] === 1 || leg[1] === 2) busy++;
     const [gx, gy] = position(leg, t);
+    if (ag && (leg[1] === 0 || leg[1] === 3) && t < leg[3]) {
+      const z = zoneOf(ag, Math.floor(gx + 0.5), Math.floor(gy + 0.5));
+      if (view.central.has(z)) freeC++; else freeP++;
+    }
     const [jx, jy] = jitter(vid + 0.5);
     const x = px(gx) + jx * 2.5, y = py(gy) + jy * 2.5;
+    view.pos.set(vid, [x, y]);
+    if (showIntent && leg[1] === 3) {
+      const r = leg[4], ex = px(r[r.length - 2]), ey = py(r[r.length - 1]);
+      ctx.strokeStyle = colors.state[3]; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.7;
+      ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(ex, ey, 3, 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
+    }
     ctx.fillStyle = colors.state[leg[1]];
     ctx.beginPath(); ctx.roundRect(x - size / 2, y - size / 2, size, size, 2); ctx.fill();
+    const decs = view.decByV.get(vid);
+    if (decs) {
+      const d = lastDecision(decs, t);
+      if (d && t - d[0] < 0.8) {
+        ctx.strokeStyle = colors.state[3]; ctx.lineWidth = 1.5; ctx.globalAlpha = 1 - (t - d[0]) / 0.8;
+        ctx.beginPath(); ctx.arc(x, y, size * (0.8 + (t - d[0]) * 1.5), 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+    }
+    if (vid === view.selected) {
+      ctx.strokeStyle = colors.select; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, size + 3, 0, 2 * Math.PI); ctx.stroke();
+    }
   }
+  if (ag) {
+    view.stat("freec").textContent = freeC;
+    view.stat("freep").textContent = freeP;
+    if (view.cursor && view.cursor.setAttribute) { const X = view.cursorX(t); view.cursor.setAttribute("x1", X); view.cursor.setAttribute("x2", X); }
+  }
+  view.free = [freeC, freeP];
+  renderCard(view, t);
   view.stat("wait").textContent = waiting;
   view.stat("served").textContent = served;
   view.stat("aband").textContent = aband;
@@ -241,6 +403,7 @@ slider.oninput = () => { t = Number(slider.value); render(); };
 $("jump").onclick = () => { t = DATA.runs[0].window[0]; render(); };
 window.addEventListener("resize", render);
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+for (const id of ["heat", "intent"]) $(id).onchange = render;
 
 // --- curvas atendimento × frota -------------------------------------------------
 function chart(title, key, fmt, limit, hwKey) {

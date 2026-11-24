@@ -4,7 +4,10 @@ A posição de um veículo num instante t sai do trecho ativo: ele percorre a ro
 velocidade constante, a partir de t_start. ``position_at`` é a referência em Python da mesma
 interpolação que o visualizador faz em JavaScript.
 
-Ver docs/VISUALIZACAO.md.
+Esquema v2 (E12): com motoristas agentes, cada réplica traz também as decisões, a geometria das
+zonas e a série de carros livres no centro e na periferia. Logs sem agentes continuam abrindo.
+
+Ver docs/VISUALIZACAO.md §3 e §6.
 """
 
 from __future__ import annotations
@@ -14,10 +17,39 @@ from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
 
+from urbansim.agents.zones import ZoneGrid
 from urbansim.core.eventlog import EventLog, Leg
 from urbansim.core.kpis import KPIs
 
+SCHEMA = 2
 STATES = ("idle", "to_pickup", "occupied", "repositioning")
+FREE_STATES = ("idle", "repositioning")
+
+
+def central_zones(zones: ZoneGrid, size: int) -> list[int]:
+    """Zonas do 'centro': centro a até size/5 nós (Chebyshev) do meio da grade. No cenário base, 3 × 3."""
+    mid, r = (size - 1) / 2, size / 5
+    return [z for z, (x, y) in enumerate(zones.centers) if max(abs(x - mid), abs(y - mid)) <= r]
+
+
+def free_by_area(log: EventLog, t: float, zones: ZoneGrid, central: set[int]) -> tuple[int, int]:
+    """Carros livres (parados ou reposicionando) no centro e na periferia no instante t.
+
+    Referência em Python da conta que o visualizador faz em JavaScript. A zona é a do nó mais
+    próximo da posição interpolada.
+    """
+    cfg = log.config
+    center = periphery = 0
+    for leg in log.legs:
+        if leg.state not in FREE_STATES or not leg.t_start <= t < leg.t_end:
+            continue
+        x, y = position_at(leg, t, cfg["speed_kmh"], cfg["cell_km"])
+        z = zones.zone_of((int(x + 0.5), int(y + 0.5)))
+        if z in central:
+            center += 1
+        else:
+            periphery += 1
+    return center, periphery
 
 
 def position_at(leg: Leg, t: float, speed_kmh: float, cell_km: float) -> tuple[float, float]:
@@ -80,9 +112,11 @@ def replay_data(runs: list[ReplayRun], title: str, curve: list[dict] | None = No
                 "sla": run.sla,
                 "legs": legs,
                 "requests": reqs,
+                "agents": _agents_block(run.log),
             }
         )
     return {
+        "schema": SCHEMA,
         "title": title,
         "grid_size": cfg["grid_size"],
         "cell_km": cfg["cell_km"],
@@ -90,6 +124,43 @@ def replay_data(runs: list[ReplayRun], title: str, curve: list[dict] | None = No
         "horizon": runs[0].log.horizon,
         "runs": out_runs,
         "curve": curve or [],
+    }
+
+
+def _agents_block(log: EventLog) -> dict | None:
+    """Decisões, zonas e série de livres centro × periferia. None para logs sem agentes."""
+    if log.agents is None:
+        return None
+    cfg = log.config
+    zones = ZoneGrid(cfg["grid_size"], cfg["cell_km"], log.agents["zone_km"])
+    central = central_zones(zones, cfg["grid_size"])
+    cset = set(central)
+    series = [[t, *free_by_area(log, t, zones, cset)] for t in range(int(log.horizon))]
+    mem = log.agents["memory_min"]
+    decisions = [
+        [
+            round(d.t, 4),
+            d.vehicle_id,
+            1 if d.action == "goto" else 0,
+            *(d.target if d.target is not None else (-1, -1)),
+            d.zone_from,
+            d.zone_to,
+            round(d.demand_from * mem),  # pedidos vistos nos últimos memory_min
+            round(d.demand_to * mem),
+            -1 if d.supply_from is None else d.supply_from,
+            -1 if d.supply_to is None else d.supply_to,
+        ]
+        for d in log.decisions or []
+    ]
+    return {
+        "behavior": log.agents["behavior"],
+        "memory_min": mem,
+        "zone_k": zones.k,
+        "zones_per_side": zones.per_side,
+        "central": central,
+        "free_series": series,  # [minuto, livres no centro, livres na periferia]
+        "decisions": decisions,  # [t, veículo, 1=ir/0=ficar, alvo x, alvo y, zona de, zona para,
+        #  pedidos vistos lá, pedidos vistos no destino, livres vistos lá, livres no destino (-1 = não vê)]
     }
 
 
