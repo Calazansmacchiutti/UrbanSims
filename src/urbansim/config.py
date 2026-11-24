@@ -1,4 +1,9 @@
-"""Parâmetros de um cenário. Unidade de tempo da simulação: minutos."""
+"""Parâmetros internos do motor.
+
+Unidades (RNF-1): tempo em minutos, distância em km, velocidade em km/h,
+demanda em pedidos por hora. Os cenários em YAML (experiments/scenario.py)
+são validados e convertidos para esta estrutura.
+"""
 
 from dataclasses import dataclass
 

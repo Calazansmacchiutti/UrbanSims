@@ -3,8 +3,8 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 
-from urbansim.entities import Request, Vehicle
-from urbansim.network import GridNetwork
+from urbansim.core.entities import Request, Vehicle
+from urbansim.world.network.grid import GridNetwork
 
 Assignment = tuple[Vehicle, Request]
 

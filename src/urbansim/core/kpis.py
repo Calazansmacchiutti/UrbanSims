@@ -4,8 +4,8 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from urbansim.entities import RequestStatus
-from urbansim.simulation import SimulationResult
+from urbansim.core.engine import SimulationResult
+from urbansim.core.entities import RequestStatus
 
 
 @dataclass(frozen=True)

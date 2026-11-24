@@ -3,9 +3,9 @@ from collections.abc import Sequence
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
-from urbansim.dispatch.base import Assignment, DispatchPolicy
-from urbansim.entities import Request, Vehicle
-from urbansim.network import GridNetwork
+from urbansim.core.entities import Request, Vehicle
+from urbansim.policies.dispatch.base import Assignment, DispatchPolicy
+from urbansim.world.network.grid import GridNetwork
 
 
 class BatchHungarianPolicy(DispatchPolicy):
@@ -31,6 +31,6 @@ class BatchHungarianPolicy(DispatchPolicy):
         rows, cols = linear_sum_assignment(cost)
         return [
             (vehicles[i], requests[j])
-            for i, j in zip(rows, cols)
+            for i, j in zip(rows, cols, strict=True)
             if self.max_pickup_min is None or cost[i, j] <= self.max_pickup_min
         ]

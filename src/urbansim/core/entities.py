@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from enum import Enum
 
-from urbansim.network import Location
+from urbansim.world.network.grid import Location
 
 
 class RequestStatus(Enum):

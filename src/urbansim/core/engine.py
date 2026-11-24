@@ -13,10 +13,10 @@ import numpy as np
 import simpy
 
 from urbansim.config import SimConfig
-from urbansim.demand import generate_requests
-from urbansim.dispatch.base import DispatchPolicy
-from urbansim.entities import Request, RequestStatus, Vehicle, VehicleStatus
-from urbansim.network import GridNetwork
+from urbansim.core.entities import Request, RequestStatus, Vehicle, VehicleStatus
+from urbansim.policies.dispatch.base import DispatchPolicy
+from urbansim.world.demand import generate_requests
+from urbansim.world.network.grid import GridNetwork
 
 
 @dataclass

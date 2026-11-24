@@ -6,9 +6,9 @@ from dataclasses import replace
 import numpy as np
 
 from urbansim.config import SimConfig
-from urbansim.dispatch.base import DispatchPolicy
-from urbansim.metrics import KPIs, compute_kpis
-from urbansim.simulation import Simulation
+from urbansim.core.engine import Simulation
+from urbansim.core.kpis import KPIs, compute_kpis
+from urbansim.policies.dispatch.base import DispatchPolicy
 
 PolicyFactory = Callable[[], DispatchPolicy]
 

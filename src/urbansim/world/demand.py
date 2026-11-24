@@ -3,8 +3,8 @@
 import numpy as np
 
 from urbansim.config import SimConfig
-from urbansim.entities import Request
-from urbansim.network import GridNetwork
+from urbansim.core.entities import Request
+from urbansim.world.network.grid import GridNetwork
 
 
 def rate_per_min(cfg: SimConfig, t: float) -> float:

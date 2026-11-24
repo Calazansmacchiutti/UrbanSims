@@ -48,9 +48,10 @@ uv run urbansim --vehicles 50 --demand 120 --seeds 5
 ```python
 from urbansim.dispatch import DispatchPolicy
 
+
 class MinhaPolitica(DispatchPolicy):
     name = "minha"
-    batch_interval = 2.0          # None = decide a cada evento
+    batch_interval = 2.0  # None = decide a cada evento
 
     def assign(self, now, requests, vehicles, network):
         return [(vehicles[0], requests[0])]  # pares (veículo, pedido)

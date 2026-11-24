@@ -1,8 +1,8 @@
 from collections.abc import Sequence
 
-from urbansim.dispatch.base import Assignment, DispatchPolicy
-from urbansim.entities import Request, Vehicle
-from urbansim.network import GridNetwork
+from urbansim.core.entities import Request, Vehicle
+from urbansim.policies.dispatch.base import Assignment, DispatchPolicy
+from urbansim.world.network.grid import GridNetwork
 
 
 class NearestVehiclePolicy(DispatchPolicy):

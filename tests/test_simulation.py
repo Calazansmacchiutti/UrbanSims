@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 
 from urbansim import SimConfig, Simulation, compute_kpis
-from urbansim.demand import generate_requests
-from urbansim.dispatch import BatchHungarianPolicy, NearestVehiclePolicy
-from urbansim.entities import Request, RequestStatus, Vehicle
-from urbansim.network import GridNetwork
+from urbansim.core.entities import Request, RequestStatus, Vehicle
+from urbansim.policies.dispatch import BatchHungarianPolicy, NearestVehiclePolicy
+from urbansim.world.demand import generate_requests
+from urbansim.world.network.grid import GridNetwork
 
 CFG = SimConfig(horizon_min=120, n_vehicles=10, demand_per_hour=90)
 

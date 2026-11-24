@@ -1,6 +1,6 @@
-from urbansim.dispatch.base import Assignment, DispatchPolicy
-from urbansim.dispatch.batch import BatchHungarianPolicy
-from urbansim.dispatch.nearest import NearestVehiclePolicy
+from urbansim.policies.dispatch.base import Assignment, DispatchPolicy
+from urbansim.policies.dispatch.batch import BatchHungarianPolicy
+from urbansim.policies.dispatch.nearest import NearestVehiclePolicy
 
 POLICIES: dict[str, type[DispatchPolicy]] = {
     "nearest": NearestVehiclePolicy,

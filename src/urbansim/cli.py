@@ -2,8 +2,8 @@ import argparse
 import sys
 
 from urbansim.config import SimConfig
-from urbansim.dispatch import BatchHungarianPolicy, NearestVehiclePolicy
-from urbansim.experiments import run_experiment, summarize
+from urbansim.experiments.runner import run_experiment, summarize
+from urbansim.policies.dispatch import BatchHungarianPolicy, NearestVehiclePolicy
 
 
 def main(argv: list[str] | None = None) -> None:
