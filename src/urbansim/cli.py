@@ -52,6 +52,27 @@ def _run_ci(sc: Scenario, a: argparse.Namespace) -> None:
         print(f"  {name:<16} {est}")
 
 
+def cmd_verify(a: argparse.Namespace) -> None:
+    from urbansim.config import SimConfig
+    from urbansim.verification.checks import little, v1_erlang_c, v5_common_random_numbers
+
+    print("V1 Erlang C (fila M/M/10, serviço médio 10 min, sem desistência)")
+    for rho in tol.ERLANG_RHOS:
+        r = v1_erlang_c(rho)
+        ok = "passa" if r.passed else "FALHA"
+        print(f"  ρ = {rho:.1f}: teoria {r.theory_min:6.3f} min · simulação {r.simulated} min · {ok}")
+    sc = load_scenario(a.scenario)
+    log = Simulation(sc.to_config(), sc.policy()).run().log
+    v3 = little(log, resolve_window(sc, log))
+    ok = "passa" if v3.passed else "FALHA"
+    print(
+        f"V3 Lei de Little ({sc.name}): L = {v3.L:.3f} · λW = {v3.lam * v3.W:.3f}"
+        f" · erro {v3.rel_error:.2%} · {ok}"
+    )
+    problems = v5_common_random_numbers(SimConfig(horizon_min=120))
+    print("V5 Sementes comuns: " + ("passa" if not problems else "FALHA: " + "; ".join(problems)))
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="urbansim", description="Dimensionamento de frotas sob demanda.")
     sub = p.add_subparsers(dest="command", required=True)
@@ -64,6 +85,10 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--out", default="outputs", help="pasta de saída")
     run.add_argument("--ci", action="store_true", help="réplicas adaptativas com IC")
     run.set_defaults(func=cmd_run)
+
+    ver = sub.add_parser("verify", help="roda a suíte de verificação V1, V3 e V5")
+    ver.add_argument("scenario", nargs="?", default="scenarios/estacionario.yaml", help="cenário para a V3")
+    ver.set_defaults(func=cmd_verify)
     return p
 
 
