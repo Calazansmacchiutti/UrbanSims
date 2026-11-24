@@ -204,12 +204,21 @@ flowchart LR
 | # | Caso | Esperado | Pega qual erro |
 | --- | --- | --- | --- |
 | V1 | Sem espaço: busca instantânea, viagens exponenciais | Espera = Erlang C (M/M/c) dentro do IC | Fila e processos do motor |
-| V2 | Com espaço, demanda em 4+ níveis | Inclinação de log(N\* − carga) × log(λ) perto de 2/3, longe de 1/2 | Tempo de busca e escala espacial |
+| V2 | Com espaço, atribuições feitas na chegada do pedido | Distância de busca ∝ (veículos livres)^−1/2: inclinação log-log em [−0,65; −0,35] (medida: −0,43) | Tempo de busca e geometria da rede |
 | V3 | Qualquer rodada | Lei de Little no EventLog: L = λ·W em cada estado | Contabilidade de tempo (o bug atual do `busy_min`) |
-| V4 | Qualquer dimensionamento | N_offline ≤ N\* | Motor, despacho ou limite offline |
+| V4 | Qualquer dimensionamento | Reencadear as viagens realizadas (instantes reais de embarque) usa ≤ N veículos | Contabilidade do motor e o cálculo do limite offline |
 | V5 | Política trocada, mesma semente | Demanda e frota inicial idênticas | Quebra dos números aleatórios comuns |
 
-V2 é um teste estatístico de tendência, não de igualdade: a escala 2/3 é assintótica.
+V2 foi reformulada na E9. A versão original (inclinação de log(N\* − carga) × log(λ) perto de 2/3) vale
+quando a frota é escolhida pelo **custo**, que troca tempo de busca por veículos (Besbes 2022). Com uma meta
+**fixa** de espera, a busca fica presa no limite da meta e, pela análise (não medida ainda), o excesso tende a crescer quase linearmente com λ; o
+teste poderia falhar sem haver erro no motor. A V2 atual testa a lei geométrica que gera o 2/3: a distância até o
+livre mais próximo cai com a raiz do número de livres.
+
+V4 também mudou de forma: o piso de Vazifeh com atraso igual à meta p90 não é um limite garantido para N\*
+(a meta tolera desistências e 10% de esperas acima dela), então ele é **reportado**. A V4 reencadeia as
+viagens que o simulador fez nos instantes reais; a solução do próprio simulador é viável nesse grafo, então
+o resultado nunca pode passar da frota.
 
 ## 6. Pacote-alvo
 

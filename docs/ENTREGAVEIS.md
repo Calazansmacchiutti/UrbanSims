@@ -37,7 +37,7 @@ revisão; "—" indica trabalho próprio.
 | ID | Micro entregável | Critério de aceite | Apoio |
 | --- | --- | --- | --- |
 | M0.1 | Aquecimento por MSER-5; tempo contado por trecho até o horizonte | KPIs não mudam ao alongar o aquecimento; V3 (Lei de Little) passa | salabim (monitores); Welch, MSER-5 |
-| M0.2 | Suíte de verificação V1–V5 (ARQUITETURA §5) | Erlang C sem espaço; escala ≈ λ^(2/3) com espaço; Little; N_offline ≤ N\*; sementes comuns | Besbes 2022 |
+| M0.2 | Suíte de verificação V1–V5 (ARQUITETURA §5) | Erlang C sem espaço; lei de busca (distância ∝ livres^−1/2, base da escala λ^(2/3)); Little; N_offline ≤ N\*; sementes comuns | Besbes 2022 |
 | M0.6 | DecisionScheduler: evento, periódico, autoagendado | `nearest` e `batch` atuais rodam sobre ele sem mudar resultado | OpenHail (ideia, não dependência) |
 | M0.3 | EventLog por pedido e veículo, com a rota de cada trecho | Todos os KPIs recalculáveis só pelo log; cada trecho traz a sequência de nós (VISUALIZACAO §2) | FleetPy (saídas) |
 | M0.4 | Cenário em arquivo | Mesmo arquivo e semente geram resultado idêntico | FleetPy (cenários) |
@@ -71,11 +71,23 @@ revisão; "—" indica trabalho próprio.
 | M6.3 | Versão multiagente | Um agente por zona ou veículo na API PettingZoo | PettingZoo, MAMR, on-policy |
 | M7.1 | Relatório de dimensionamento | Por cenário: N\*, IC, custo, sensibilidade, premissas e o replay N\*−1 contra N\* | — |
 
-## Estado atual do protótipo
+## Estado atual (24/11/2026)
 
-| Item | Situação |
+Execução detalhada, etapa por etapa, em [PLANO.md](PLANO.md#5-execução-24112026).
+
+| Entregável | Situação |
 | --- | --- |
-| Motor SimPy, despacho `nearest` e `batch`, sementes comuns | Existe; serve de base para M0 |
-| `busy_min` só conta viagens concluídas | Corrigir em M0.1 |
+| M0.1 Aquecimento por MSER-5; tempo por trecho até o horizonte | Feito (E2, E4). Bug de `busy_min` corrigido |
+| M0.2 Suíte V1–V5 | Feito: V1, V3, V5 (E6); V2 reformulada como lei de busca e V4 (E9) |
+| M0.3 EventLog com rota por trecho | Feito (E2) |
+| M0.4 Cenário em arquivo (YAML + pydantic) | Feito (E1) |
+| M0.5 Réplicas adaptativas com IC | Feito (E5) |
+| M0.6 DecisionScheduler | Feito (E3); hash do log idêntico antes e depois |
+| M0.7 Replay na grade | Feito (E7) |
+| M1.1 Varredura de N | Feito (E8) |
+| M1.2 N\* por bisseção com IC | Feito (E9). Meia-largura de ±1 veículo não é atingida com 200 réplicas no cenário base (ver PLANO §5) |
+| M1.3 Perfis de serviço | Feito (E8). `transporte_sob_demanda` e `locadora` são recusados até M2.4 e M3.2 |
+| M1.4 Camada de custo | Não começado |
+| M1.5 AnalyticSizer | Feito em versão simplificada (carga oferecida); falhou no cenário base e o alargamento foi registrado |
+| M1.6 OfflineBound | Feito (E9); igual à força bruta em instâncias pequenas |
 | Paciência fixa de 10 min | Substituir em M2.1 |
-| Saída de KPIs para um N fixo | Substituir por M1.1 e M1.2 |

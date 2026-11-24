@@ -1,0 +1,19 @@
+cenário base · perfil ride_hailing · meta: p90 ≤ 7.0 min, abandono ≤ 5%
+  R = 10: N* = 117, IC [103, 124], 520 simulações
+  R = 20: N* = 114, IC [104, 123], 1040 simulações
+  R = 40: N* = 113, IC [108, 121], 2040 simulações
+  R = 80: N* = 112, IC [108, 117], 4040 simulações
+  R = 160: N* = 111, IC [108, 114], 8040 simulações
+  R = 200: N* = 113, IC [111, 116], 10200 simulações
+N* = 113 motoristas ativos na janela
+  IC de 95%: [111, 116] · 200 réplicas por N
+  faixa analítica inicial (41, 84) · carga oferecida 44.0 veículos
+  alargamento: R = 10: hi = 84 não cumpre a meta; sobe para 168
+  piso com futuro conhecido (Vazifeh, atraso ≤ 7.0 min): 55.2
+  V4 reencadeamento das viagens realizadas: 79 ≤ N* ✓
+  em N*:   p90 6.96 min · abandono 0.0% · utilização 44.4%
+  em N*−1: p90 7.02 min · abandono 0.0% · utilização 44.8%
+  aviso: IC de N* com meia-largura 2.5 > 1.0 veículo mesmo com 200 réplicas
+  aviso: a faixa analítica (41, 84) não continha N* = 113
+  11000 simulações
+relatório em docs\resultados\base_ride_hailing\relatorio.md (gráficos e replays na mesma pasta)

@@ -161,9 +161,9 @@ Sem estes números, os critérios de aceite do M0 e do M1 não podem ser verific
 
 - [x] **P1 Primeiro commit** do estado atual (protótipo + docs), aprovado e feito em 23/11/2026.
 - [ ] **P2 Aprovar ou ajustar** as tolerâncias da seção 6.
-- [ ] **P3** Configurar ruff (lint + formatação) e marcadores do pytest (`verification`) no `pyproject.toml`.
-- [ ] **P4** Declarar os extras `geo`, `traffic`, `meta`, `parallel`, `rl` no `pyproject.toml`, sem instalar.
-- [ ] **P5** Cenários em YAML lidos com `safe_load` e validados por esquema pydantic (D6); adicionar `pyyaml` e `pydantic` ao núcleo.
-- [ ] **P6** Registrar as unidades (RNF-1) nos docstrings de `config.py` e das interfaces.
+- [x] **P3** Configurar ruff (lint + formatação) e marcadores do pytest (`verification`) no `pyproject.toml`.
+- [x] **P4** Declarar os extras `geo`, `traffic`, `meta`, `parallel`, `rl` no `pyproject.toml`, sem instalar.
+- [x] **P5** Cenários em YAML lidos com `safe_load` e validados por esquema pydantic (D6); adicionar `pyyaml` e `pydantic` ao núcleo.
+- [x] **P6** Registrar as unidades (RNF-1) nos docstrings de `config.py` e das interfaces.
 
-P3 a P6 são mudanças de configuração e documentação, e podem ser o primeiro passo do M0.
+P3 a P6 foram feitas na E0 e na E1 (24/11/2026). A P2 continua aberta: o código usa os valores propostos como provisórios, todos em `src/urbansim/tolerances.py`.

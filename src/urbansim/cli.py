@@ -54,13 +54,25 @@ def _run_ci(sc: Scenario, a: argparse.Namespace) -> None:
 
 def cmd_verify(a: argparse.Namespace) -> None:
     from urbansim.config import SimConfig
-    from urbansim.verification.checks import little, v1_erlang_c, v5_common_random_numbers
+    from urbansim.verification.checks import (
+        V2_SLOPE_RANGE,
+        little,
+        v1_erlang_c,
+        v2_pickup_scaling,
+        v5_common_random_numbers,
+    )
 
     print("V1 Erlang C (fila M/M/10, serviço médio 10 min, sem desistência)")
     for rho in tol.ERLANG_RHOS:
         r = v1_erlang_c(rho)
         ok = "passa" if r.passed else "FALHA"
         print(f"  ρ = {rho:.1f}: teoria {r.theory_min:6.3f} min · simulação {r.simulated} min · {ok}")
+    v2 = v2_pickup_scaling()
+    ok = "passa" if v2.passed else "FALHA"
+    print(
+        f"V2 Lei de busca (distância ∝ livres^−1/2): inclinação {v2.slope:.3f},"
+        f" faixa aceita {V2_SLOPE_RANGE} · {ok}"
+    )
     sc = load_scenario(a.scenario)
     log = Simulation(sc.to_config(), sc.policy()).run().log
     v3 = little(log, resolve_window(sc, log))
@@ -71,6 +83,7 @@ def cmd_verify(a: argparse.Namespace) -> None:
     )
     problems = v5_common_random_numbers(SimConfig(horizon_min=120))
     print("V5 Sementes comuns: " + ("passa" if not problems else "FALHA: " + "; ".join(problems)))
+    print("V4 (piso offline ≤ N*) roda dentro de cada `urbansim size`.")
 
 
 def cmd_replay(a: argparse.Namespace) -> None:
@@ -200,6 +213,11 @@ def cmd_size(a: argparse.Namespace) -> None:
     for w in res.warnings:
         print(f"  aviso: {w}")
     print(f"  {res.n_runs} simulações")
+    if not a.no_report:
+        from urbansim.analysis.report import write_report
+
+        path = write_report(res, sc, profile, Path(a.out) / f"{sc.name}_{profile.name}")
+        print(f"relatório em {path} (gráficos e replays na mesma pasta)")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -238,9 +256,10 @@ def build_parser() -> argparse.ArgumentParser:
     sz.add_argument("--workers", type=int, default=1)
     sz.add_argument("--allow-incomplete", action="store_true", help="aceita perfil com módulo faltante")
     sz.add_argument("--out", default="outputs")
+    sz.add_argument("--no-report", action="store_true", help="não escreve relatório, gráficos e replays")
     sz.set_defaults(func=cmd_size)
 
-    ver = sub.add_parser("verify", help="roda a suíte de verificação V1, V3 e V5")
+    ver = sub.add_parser("verify", help="roda a suíte de verificação V1, V2, V3 e V5")
     ver.add_argument("scenario", nargs="?", default="scenarios/estacionario.yaml", help="cenário para a V3")
     ver.set_defaults(func=cmd_verify)
     return p
