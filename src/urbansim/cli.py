@@ -247,6 +247,32 @@ def cmd_size(a: argparse.Namespace) -> None:
         print(f"relatório em {path} (gráficos e replays na mesma pasta)")
 
 
+def cmd_compare(a: argparse.Namespace) -> None:
+    import time
+
+    from urbansim.sizing.compare import compare_behaviors, write_comparison_report
+    from urbansim.sizing.profiles import get_profile
+
+    sc = _load(a.scenario)
+    profile = get_profile(a.profile)
+    behaviors = [b.strip() for b in a.behaviors.split(",") if b.strip()]
+    print(f"cenário {sc.name} · perfil {profile.name} · comportamentos: {', '.join(behaviors)}")
+    t0 = time.time()
+    cmp = compare_behaviors(sc, profile, behaviors, workers=a.workers, progress=print)
+    print(f"\n{'comportamento':20s} {'N*':>4s}  IC        p90   util   preço da anarquia")
+    for b, r in cmp.results.items():
+        poa = cmp.price_of_anarchy(b)
+        k = r.kpis_at_n_star
+        print(
+            f"{b:20s} {r.n_star:4d}  [{r.ci[0]:.0f}, {r.ci[1]:.0f}]  {k['p90_wait_min']:.2f}  {k['utilization']:.1%}"
+            f"  {'' if poa is None or b == 'plataforma' else f'{poa:.2f}'}"
+        )
+    print(f"{sum(r.n_runs for r in cmp.results.values())} simulações em {(time.time() - t0) / 60:.1f} min")
+    if not a.no_report:
+        path = write_comparison_report(cmp, sc, profile, Path(a.out) / f"{sc.name}_{profile.name}_agentes")
+        print(f"relatório em {path}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="urbansim", description="Dimensionamento de frotas sob demanda.")
     sub = p.add_subparsers(dest="command", required=True)
@@ -290,6 +316,19 @@ def build_parser() -> argparse.ArgumentParser:
     sz.add_argument("--out", default="outputs")
     sz.add_argument("--no-report", action="store_true", help="não escreve relatório, gráficos e replays")
     sz.set_defaults(func=cmd_size)
+
+    cp = sub.add_parser("compare", help="N* de cada comportamento dos motoristas e o preço da anarquia")
+    cp.add_argument("scenario")
+    cp.add_argument("--profile", default="ride_hailing")
+    cp.add_argument(
+        "--behaviors",
+        default="parado,segue_demanda,segue_oportunidade,plataforma",
+        help="lista separada por vírgula",
+    )
+    cp.add_argument("--workers", type=int, default=1)
+    cp.add_argument("--out", default="outputs")
+    cp.add_argument("--no-report", action="store_true")
+    cp.set_defaults(func=cmd_compare)
 
     ver = sub.add_parser("verify", help="roda a suíte de verificação V1, V2, V3 e V5")
     ver.add_argument("scenario", nargs="?", default="scenarios/estacionario.yaml", help="cenário para a V3")

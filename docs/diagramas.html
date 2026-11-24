@@ -288,6 +288,13 @@ flowchart TD
     P --&gt; C[&quot;Ocupado&quot;] --&gt; D
     B -.-&gt; LOG[(&quot;EventLog: decisão,&lt;br/&gt;motivo, o que observou&quot;)]
 </pre>
+<h2>PLANO.md · Resultado: N\* por comportamento</h2>
+<pre class="mermaid">
+flowchart LR
+    P[&quot;parado&lt;br/&gt;N* = 111&quot;] --&gt;|&quot;−9: o motorista&lt;br/&gt;vê só os pedidos&quot;| D[&quot;segue_demanda&lt;br/&gt;N* = 102&quot;]
+    D --&gt;|&quot;−23: ele vê também&lt;br/&gt;os carros livres&quot;| O[&quot;segue_oportunidade&lt;br/&gt;N* = 79&quot;]
+    O -.-&gt;|&quot;empate (ICs se sobrepõem)&quot;| PL[&quot;plataforma&lt;br/&gt;N* = 80&quot;]
+</pre>
 <h2>REQUISITOS.md · Resumo</h2>
 <pre class="mermaid">
 flowchart LR

@@ -204,3 +204,64 @@ Regras de projeto que valem agora e permitem escalar depois:
 
 A escada D1–D4 (zona mediadora, mais tipos de agente, várias plataformas, aprendizado) está em
 [MULTIAGENTE.md](MULTIAGENTE.md). As etapas E11 a E15 são o degrau D1.
+
+## 7. Execução da fase de agentes (24/11/2026)
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| Docs | `ca2b600` | Plano revisado, [MULTIAGENTE.md](MULTIAGENTE.md), precisão de N\* de ±3 (P2) |
+| E11 | `b5f2ebe` | Zona mediadora, estado `repositioning`, decisões no log; com `parado`, hash idêntico ao da E2 |
+| E12 | `ed842b7` | Replay v2: intenções, mapa de calor, ficha do motorista, livres centro × periferia |
+| E13 | `367b823` | V6 passa: mercado estático 30:10 (esperado 30:10); simulação 2,71 e 2,65 (meta 3 ± 35%) |
+| E14 | `02f1085` | `segue_demanda` e `segue_oportunidade`; replay lado a lado por comportamento |
+| E15 | este commit | `plataforma` (problema de transporte) e `urbansim compare` |
+
+### Resultado: N\* por comportamento
+
+O `parado` deu 111 aqui e 113 na §5: a diferença está dentro dos ICs (agora a parada é em ±3, não ±1).
+Cenário base, perfil `ride_hailing`, mesmas sementes. Relatório em
+[resultados/base_ride_hailing_agentes/](resultados/base_ride_hailing_agentes/relatorio.md).
+
+| Comportamento | N\* | IC 95% | Utilização em N\* | Km reposicionando | Réplicas por N |
+| --- | --- | --- | --- | --- | --- |
+| `parado` | **111** | [108, 114] | 45% | 0% | 160 |
+| `segue_demanda` | **102** | [99, 106] | 49% | 36% | 200 |
+| `segue_oportunidade` | **79** | [76, 81] | 65% | 27% | 10 |
+| `plataforma` | **80** | [78, 83] | 63% | 34% | 10 |
+
+```mermaid
+flowchart LR
+    P["parado<br/>N* = 111"] -->|"−9: o motorista<br/>vê só os pedidos"| D["segue_demanda<br/>N* = 102"]
+    D -->|"−23: ele vê também<br/>os carros livres"| O["segue_oportunidade<br/>N* = 79"]
+    O -.->|"empate (ICs se sobrepõem)"| PL["plataforma<br/>N* = 80"]
+```
+
+### O que a execução revelou (para discutir)
+
+1. **Reposicionar corta cerca de 29% da frota** (111 → 79), e quase todo o ganho vem de o motorista enxergar
+   os outros carros livres. Ver só a demanda dá −9; ver a oferta dá −32. Confirma a leitura do item 2 da §5.
+2. **Preço da anarquia ≈ 1 (79 / 80 = 0,99), contra a minha hipótese.** A plataforma desta fase é uma regra
+   simples: divide os livres na proporção da demanda. Os motoristas que veem a oferta chegam sozinhos a esse
+   mesmo equilíbrio (é o que a V6 mede), então empatam. Uma plataforma que antecipe a demanda ou pese o tempo
+   de busca pode ganhar; isso ainda não foi testado. Conclusão honesta: com esta régua, coordenar não custou
+   nem rendeu carros.
+3. **A manada é real, mas depende da escala.** Em `segue_demanda` a curva centro × periferia oscila no
+   replay, e o N\* só cai 9. Na V6b, a manada apareceu com demanda baixa (razão 4,99) e sumiu com demanda alta
+   (1,82): ela só acontece quando a fila que o motorista não vê pesa mais que o deslocamento. A hipótese
+   inicial da E13 ("todos vão para a zona quente") virou informação reportada, não critério.
+4. **Mais km vazio:** a fatia de km sem passageiro sobe de 20% para 40–48%. A frota menor roda mais vazia;
+   entra na camada de custo (M1.4) quando ela existir.
+5. **Custo:** 29.850 simulações em 108 min. `segue_demanda` levou ~70 min sozinho (200 réplicas, 20 mil
+   simulações), acima da proposta de ≤ 10 min por N\*. `segue_oportunidade` e `plataforma` atingiram ±3 com
+   10 réplicas, em cerca de 1 min cada. Uma réplica com agentes custa ~0,3 s, contra 0,05 s parada.
+6. **Ressalva de precisão:** os N\* de `segue_oportunidade` e `plataforma` vêm de 10 réplicas (a curva é
+   íngreme perto da meta e o IC fecha cedo). Estão dentro da tolerância aprovada, mas são os resultados com
+   menos réplicas da tabela.
+
+### Pendências deixadas para você
+
+- Olhar os replays de `docs/resultados/agentes/` e `docs/resultados/base_ride_hailing_agentes/` (clique nos
+  carros para abrir a ficha).
+- Decidir se a plataforma deve ficar mais esperta (antecipar demanda, pesar tempo de busca) antes de concluir
+  sobre o preço da anarquia, ou se seguimos para o degrau D2 (aceitar e recusar corridas).
+- As demais tolerâncias da P2 seguem provisórias.

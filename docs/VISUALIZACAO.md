@@ -94,7 +94,7 @@ O Google Maps continua fora, pelos mesmos termos de uso da decisão anterior.
   painel deve mostrar sempre o N\* com IC ao lado.
 - Para logs grandes (cidade real, dia inteiro), o visualizador carrega só a janela de tempo pedida.
 
-## 6. Dinâmica de agentes (E11–E13, proposta)
+## 6. Dinâmica de agentes (E11–E14, implementada)
 
 Quando o motorista passa a decidir para onde ir (PLANO §6), o replay precisa mostrar **o que ele viu, o que
 decidiu e por quê**, além de como ele se move. O replay continua lendo só o log. Por isso cada decisão é gravada
@@ -102,8 +102,19 @@ com o motivo e a observação.
 
 ### Tela: comportamento A contra comportamento B
 
-O par lado a lado continua, mas agora compara **comportamentos** com a mesma frota e a mesma semente
-(`parado` contra `segue_demanda`), além de N\*−1 contra N\*.
+O par lado a lado continua, mas agora compara **comportamentos** com a mesma frota e a mesma semente,
+além de N\*−1 contra N\*:
+
+```bash
+uv run urbansim replay scenarios/base.yaml --vehicles 90 --behavior segue_demanda \
+    --compare-behavior segue_oportunidade --profile ride_hailing
+```
+
+Captura real (Edge sem tela) de `docs/resultados/agentes/`: à esquerda a manada, à direita o equilíbrio.
+
+![Manada contra equilíbrio](resultados/agentes/captura_manada_x_equilibrio.png)
+
+Esboço original:
 
 ```
 ┌──────── parado · N = 113 ────────────┬──────── segue_demanda · N = 113 ─────┐
@@ -119,6 +130,12 @@ O par lado a lado continua, mas agora compara **comportamentos** com a mesma fro
 ```
 
 ### Clicar num carro: a ficha do agente
+
+Captura real: o motorista 7 nos dois lados do par (parado à esquerda, `segue_oportunidade` à direita).
+
+![Ficha do motorista](resultados/agentes/captura_ficha_do_motorista.png)
+
+Esboço original:
 
 ```
 ┌─ Motorista 47 ──────────────────────────────────────────────────────────┐

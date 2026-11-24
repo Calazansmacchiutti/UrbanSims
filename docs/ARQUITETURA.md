@@ -208,6 +208,7 @@ flowchart LR
 | V3 | Qualquer rodada | Lei de Little no EventLog: L = λ·W em cada estado | Contabilidade de tempo (o bug atual do `busy_min`) |
 | V4 | Qualquer dimensionamento | Reencadear as viagens realizadas (instantes reais de embarque) usa ≤ N veículos | Contabilidade do motor e o cálculo do limite offline |
 | V5 | Política trocada, mesma semente | Demanda e frota inicial idênticas | Quebra dos números aleatórios comuns |
+| V6 | Motoristas agentes em duas zonas com λ 3:1 (E13) | Mercado estático: 30:10 com 40 motoristas que veem a oferta; simulação: carros livres na razão 3 ± 35% | Erro na zona mediadora, na observação ou na escolha logit |
 
 V2 foi reformulada na E9. A versão original (inclinação de log(N\* − carga) × log(λ) perto de 2/3) vale
 quando a frota é escolhida pelo **custo**, que troca tempo de busca por veículos (Besbes 2022). Com uma meta
@@ -250,7 +251,7 @@ src/urbansim/
 │   ├── runner.py*           MSER-5, réplicas adaptativas, IC (R8)      (hoje: experiments.py)
 │   ├── portfolio.py*        hipercubo latino, execução paralela
 │   └── metamodel.py*        kriging estocástico (R7)
-├── verification/*           V1–V5 (R3)
+├── verification/*           V1–V6 (R3)
 ├── economics/cost.py*
 ├── rl/*                     gym_env.py sobre o scheduler, two_level.py (R6)
 └── analysis/report.py*

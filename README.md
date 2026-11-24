@@ -7,6 +7,9 @@ meta, com intervalo de confiança, piso teórico com futuro conhecido e replay v
 **Primeiro resultado:** [docs/resultados/](docs/resultados/) (relatório, curvas e replays do perfil
 `ride_hailing` no cenário base).
 
+**Motoristas como agentes:** [docs/resultados/base_ride_hailing_agentes/](docs/resultados/base_ride_hailing_agentes/relatorio.md)
+(N\* cai de 111 para 79 quando o motorista livre escolhe a zona vendo pedidos e carros livres).
+
 ## Documentação
 
 - [docs/PLANO.md](docs/PLANO.md): etapas E0–E10 até o primeiro resultado, com o que foi entregue em cada uma
@@ -24,7 +27,7 @@ meta, com intervalo de confiança, piso teórico com futuro conhecido e replay v
 ```bash
 uv sync
 uv run pytest                      # 100+ testes; -m verification roda só a suíte V1–V5
-uv run urbansim verify             # V1 Erlang C, V2 lei de busca, V3 Little, V5 sementes comuns
+uv run urbansim verify             # V1 Erlang C, V2 lei de busca, V3 Little, V5 sementes comuns, V6 equilíbrio
 
 uv run urbansim run scenarios/base.yaml                  # uma réplica, KPIs na janela de pico
 uv run urbansim run scenarios/base.yaml --ci             # réplicas adaptativas com IC de 95%
@@ -32,6 +35,8 @@ uv run urbansim run scenarios/base.yaml --save           # grava o EventLog em o
 uv run urbansim replay scenarios/base.yaml --vehicles 80 --compare 113   # HTML lado a lado
 uv run urbansim sweep scenarios/base.yaml --n 60:160:10 --profile ride_hailing --workers 8
 uv run urbansim size scenarios/base.yaml --profile ride_hailing --workers 12   # N* + relatório
+uv run urbansim compare scenarios/base.yaml --workers 12   # N* por comportamento dos motoristas
+uv run urbansim replay scenarios/base.yaml --vehicles 90 --behavior segue_demanda --compare-behavior segue_oportunidade
 ```
 
 Cenários ficam em `scenarios/*.yaml` e são validados por esquema (campo desconhecido, tipo errado ou horário
@@ -51,6 +56,8 @@ src/urbansim/
 │   └── entities.py        Request, Vehicle
 ├── world/                 grade sintética (rota e tempo de viagem), demanda por thinning
 ├── policies/dispatch/     nearest (guloso), batch (húngaro)
+├── agents/                motoristas como agentes: zona mediadora, segue_demanda,
+│                          segue_oportunidade, plataforma (PLANO §6, MULTIAGENTE.md)
 ├── experiments/
 │   ├── scenario.py        cenário YAML validado por pydantic
 │   └── replications.py    réplicas adaptativas com IC
@@ -60,7 +67,7 @@ src/urbansim/
 │   ├── bisection.py       FleetSizer: N* com IC por bootstrap
 │   ├── offline_bound.py   piso com futuro conhecido (Vazifeh 2018) e V4
 │   └── analytic.py        faixa inicial pela carga oferecida
-├── verification/          V1, V2, V3, V5
+├── verification/          V1, V2, V3, V5, V6 (equilíbrio em duas zonas)
 └── analysis/              MSER-5, replay (HTML + Canvas), gráficos SVG, relatório
 ```
 
