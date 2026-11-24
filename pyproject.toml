@@ -48,3 +48,4 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/*" = ["E501"]   # modelo HTML embutido
+"src/urbansim/analysis/plots.py" = ["E501"]   # marcação SVG

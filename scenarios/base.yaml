@@ -1,4 +1,4 @@
-# Cenário base: grade sintética 10 x 10 km, pico na terceira hora.
+# Cenário base: cidade sintética de 10 x 10 km (grade 21 x 21, quadras de 500 m), pico na terceira hora.
 # Unidades: minutos, km, km/h, pedidos por hora. Horários "HH:MM" entre aspas,
 # contados do início da simulação.
 name: base
@@ -7,8 +7,8 @@ horizon_min: 240
 
 network:
   kind: grid
-  size: 10          # nós por lado
-  cell_km: 1.0
+  size: 21          # nós por lado
+  cell_km: 0.5      # quadra de 500 m: tempo de busca em passos de 1,2 min
   speed_kmh: 25
 
 fleet:
