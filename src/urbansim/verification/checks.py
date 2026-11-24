@@ -142,3 +142,77 @@ def v5_common_random_numbers(cfg: SimConfig, sizes: tuple[int, ...] = (10, 11, 3
         if b[: len(a)] != a:
             problems.append(f"frota {big} não contém a frota {small}")
     return problems
+
+
+# --- V2 ------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class V2Result:
+    slope: float  # inclinação de log(distância de busca) × log(veículos livres)
+    n_points: int
+    bins: list[tuple[float, float, int]]  # (livres médios, km médio de busca, atribuições)
+
+    @property
+    def passed(self) -> bool:
+        return V2_SLOPE_RANGE[0] <= self.slope <= V2_SLOPE_RANGE[1]
+
+
+# Distância ao livre mais próximo entre I pontos espalhados numa área cai como I^(−1/2).
+# Fronteira da cidade e livres mal distribuídos (demanda no centro) puxam a inclinação para
+# perto de zero; por isso a faixa aceita é assimétrica em torno de −0,5.
+V2_SLOPE_RANGE = (-0.65, -0.35)
+
+
+def v2_pickup_scaling(
+    sizes: tuple[int, ...] = (60, 120, 250),
+    seeds: int = 2,
+    warmup_min: float = 60.0,
+) -> V2Result:
+    """Lei de busca: atribuições feitas na chegada do pedido, distância × veículos livres.
+
+    É a base geométrica da escala λ^(2/3) de Besbes et al. (2022): o excesso de frota sobre a carga
+    cresce como λ^(2/3) quando a frota é escolhida pelo custo, porque a busca cai como I^(−1/2).
+    Com uma meta fixa de espera, N* NÃO segue λ^(2/3); por isso a V2 testa a lei de busca.
+    """
+    import numpy as np
+
+    cfg = SimConfig(
+        grid_size=41,
+        cell_km=0.25,
+        speed_kmh=25.0,
+        horizon_min=240.0,
+        demand_per_hour=120.0,
+        demand_profile=(1.0,),
+        patience_min=10.0,
+    )
+    pairs = []
+    for n in sizes:
+        for seed in range(seeds):
+            log = (
+                Simulation(
+                    SimConfig(**{**cfg.__dict__, "n_vehicles": n, "seed": seed}), NearestVehiclePolicy()
+                )
+                .run()
+                .log
+            )
+            km = {
+                leg.request_id: leg.km for leg in log.legs if leg.state == "to_pickup" and not leg.truncated
+            }
+            by_id = {r.request_id: r for r in log.requests}
+            for e in log.events:
+                if e.kind != "assigned" or e.t < warmup_min or e.request_id not in km:
+                    continue
+                if by_id[e.request_id].t_assigned == by_id[e.request_id].t_request:
+                    pairs.append((e.n_idle, km[e.request_id]))
+    a = np.array(pairs, dtype=float)
+    edges = np.unique(np.geomspace(4, a[:, 0].max() + 1, 12).astype(int))
+    bins = []
+    for lo, hi in zip(edges, edges[1:], strict=False):
+        m = (a[:, 0] >= lo) & (a[:, 0] < hi)
+        if m.sum() >= 30:
+            bins.append((float(a[m, 0].mean()), float(a[m, 1].mean()), int(m.sum())))
+    x = np.log([b[0] for b in bins])
+    y = np.log([b[1] for b in bins])
+    slope = float(np.polyfit(x, y, 1)[0])
+    return V2Result(slope, len(a), bins)

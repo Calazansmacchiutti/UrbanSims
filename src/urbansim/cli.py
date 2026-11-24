@@ -156,6 +156,52 @@ def cmd_sweep(a: argparse.Namespace) -> None:
     print(f"tabela em {csv}; gráficos em {out}/{sc.name}_sweep_*.svg · {ev.n_runs} simulações")
 
 
+def cmd_size(a: argparse.Namespace) -> None:
+    from urbansim.sizing.bisection import FleetSizer, ProfileNotSupported
+    from urbansim.sizing.profiles import get_profile
+
+    sc = _load(a.scenario)
+    profile = get_profile(a.profile)
+    try:
+        sizer = FleetSizer(
+            sc,
+            profile,
+            workers=a.workers,
+            allow_incomplete=a.allow_incomplete,
+            progress=lambda m: print("  " + m),
+        )
+    except ProfileNotSupported as e:
+        sys.exit(f"{e}\nuse --allow-incomplete para um resultado provisório")
+    sla = profile.sla
+    print(
+        f"cenário {sc.name} · perfil {profile.name} · meta: p90 ≤ {sla.p90_wait_max_min} min, abandono ≤ {sla.abandon_max:.0%}"
+    )
+    try:
+        res = sizer.min_fleet()
+    finally:
+        sizer.evaluator.close()
+    print(f"N* = {res.n_star} {res.unit}")
+    print(f"  IC de {tol.CONFIDENCE:.0%}: [{res.ci[0]:.0f}, {res.ci[1]:.0f}] · {res.replicas} réplicas por N")
+    print(f"  faixa analítica inicial {res.bracket_initial} · carga oferecida {res.load:.1f} veículos")
+    for w in res.widenings:
+        print(f"  alargamento: {w}")
+    print(
+        f"  piso com futuro conhecido (Vazifeh, atraso ≤ {sla.p90_wait_max_min} min): {res.reference_floor:.1f}"
+    )
+    print(f"  V4 reencadeamento das viagens realizadas: {res.realized_bound_max} ≤ N* ✓")
+    k, kb = res.kpis_at_n_star, res.kpis_below
+    print(
+        f"  em N*:   p90 {k['p90_wait_min']:.2f} min · abandono {k['abandon_rate']:.1%} · utilização {k['utilization']:.1%}"
+    )
+    if kb:
+        print(
+            f"  em N*−1: p90 {kb['p90_wait_min']:.2f} min · abandono {kb['abandon_rate']:.1%} · utilização {kb['utilization']:.1%}"
+        )
+    for w in res.warnings:
+        print(f"  aviso: {w}")
+    print(f"  {res.n_runs} simulações")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="urbansim", description="Dimensionamento de frotas sob demanda.")
     sub = p.add_subparsers(dest="command", required=True)
@@ -185,6 +231,14 @@ def build_parser() -> argparse.ArgumentParser:
     sw.add_argument("--workers", type=int, default=1, help="processos em paralelo")
     sw.add_argument("--out", default="outputs")
     sw.set_defaults(func=cmd_sweep)
+
+    sz = sub.add_parser("size", help="menor frota N* que cumpre a meta do perfil, com IC")
+    sz.add_argument("scenario")
+    sz.add_argument("--profile", default="ride_hailing")
+    sz.add_argument("--workers", type=int, default=1)
+    sz.add_argument("--allow-incomplete", action="store_true", help="aceita perfil com módulo faltante")
+    sz.add_argument("--out", default="outputs")
+    sz.set_defaults(func=cmd_size)
 
     ver = sub.add_parser("verify", help="roda a suíte de verificação V1, V3 e V5")
     ver.add_argument("scenario", nargs="?", default="scenarios/estacionario.yaml", help="cenário para a V3")
