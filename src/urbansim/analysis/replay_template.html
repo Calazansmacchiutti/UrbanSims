@@ -114,7 +114,9 @@ const pct = (x) => (100 * x).toFixed(1) + "%";
 $("title").textContent = DATA.title;
 $("sub").textContent = `Grade ${DATA.grid_size} × ${DATA.grid_size} nós · quadra de ${DATA.cell_km} km · ${DATA.speed_kmh} km/h · horizonte ${DATA.horizon} min · política ${DATA.runs[0].policy}`;
 if (DATA.runs.length === 2) {
-  $("pairnote").textContent = "Mesma semente nos dois lados: os mesmos pedidos chegam nas mesmas horas e lugares. A única diferença é o tamanho da frota. Um replay é uma réplica só; a conclusão vem do IC.";
+  const [ra, rb] = DATA.runs, beh = (r) => (r.agents ? r.agents.behavior : "parado");
+  const diff = ra.n_vehicles !== rb.n_vehicles ? "o tamanho da frota" : beh(ra) !== beh(rb) ? "o comportamento dos motoristas (mesma frota)" : "nada além do rótulo";
+  $("pairnote").textContent = `Mesma semente nos dois lados: os mesmos pedidos chegam nas mesmas horas e lugares. A única diferença é ${diff}. Um replay é uma réplica só; a conclusão vem do IC.`;
 }
 
 const G = DATA.grid_size;
@@ -251,13 +253,13 @@ function renderCard(view, t) {
 function freeChart(view) {
   const s = view.run.agents.free_series;
   if (!s.length) return;
-  const W = 460, H = 90, L = 30, R = 8, T = 8, B = 18;
+  const W = 460, H = 104, L = 30, R = 8, T = 24, B = 18;
   const mx = Math.max(1, ...s.map((p) => Math.max(p[1], p[2])));
   const X = (tt) => L + (tt / DATA.horizon) * (W - L - R), Y = (v) => H - B - (v / mx) * (H - T - B);
   const line = (i) => s.map((p) => `${X(p[0])},${Y(p[i])}`).join(" ");
   const el = view.stat("freechart");
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="carros livres no centro e na periferia ao longo do tempo">
-    <text x="${L}" y="${T + 2}">carros livres: <tspan style="fill:var(--repos)">centro</tspan> × <tspan style="fill:var(--idle)">periferia</tspan></text>
+    <text x="${L}" y="12">carros livres: <tspan style="fill:var(--repos)">centro</tspan> × <tspan style="fill:var(--idle)">periferia</tspan></text>
     <line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>
     <text x="${L - 4}" y="${Y(mx) + 4}" text-anchor="end">${mx}</text><text x="${L - 4}" y="${Y(0) + 4}" text-anchor="end">0</text>
     <polyline points="${line(2)}" fill="none" stroke="var(--idle)" stroke-width="1.5"/>

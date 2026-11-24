@@ -26,12 +26,12 @@ from urbansim.agents.behavior import Action, DriverBehavior, GoTo, Observation, 
 
 def expected_times(obs: Observation) -> np.ndarray:
     """T_z para cada zona (min); infinito onde não houve pedidos na memória."""
-    out = np.full(len(obs.zones), math.inf)
-    for i, z in enumerate(obs.zones):
-        if z.demand_per_min > 0:
-            queue = (z.supply if z.supply is not None else 0) + 1
-            out[i] = z.travel_min + queue / z.demand_per_min
-    return out
+    return np.array(
+        [
+            z.travel_min + ((z.supply or 0) + 1) / z.demand_per_min if z.demand_per_min > 0 else math.inf
+            for z in obs.zones
+        ]
+    )
 
 
 def logit_choice(times: np.ndarray, temperature: float, rng: np.random.Generator) -> int | None:
@@ -41,7 +41,8 @@ def logit_choice(times: np.ndarray, temperature: float, rng: np.random.Generator
         return None
     t_min = times[finite].min()
     w = np.where(finite, np.exp(-(np.where(finite, times, t_min) - t_min) / temperature), 0.0)
-    return int(rng.choice(len(times), p=w / w.sum()))
+    cum = np.cumsum(w)
+    return int(min(np.searchsorted(cum, rng.random() * cum[-1], side="right"), len(times) - 1))
 
 
 class _ExpectedTime(DriverBehavior):

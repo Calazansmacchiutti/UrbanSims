@@ -77,6 +77,7 @@ class ZoneMediator:
         self._idle_since: dict[int, float] = {v.id: 0.0 for v in sim.vehicles}
         self._supply = np.zeros(self.zones.n, dtype=int)
         self.decisions: list[Decision] = []
+        self._travel: dict = {}
 
     # --- avisos do motor ---------------------------------------------------------
 
@@ -139,19 +140,28 @@ class ZoneMediator:
         """Carros livres por zona (parados nela ou indo para ela), já com as decisões da rodada."""
         return self._supply.copy()
 
+    def _travel_from(self, node) -> list[float]:
+        """Deslocamento (min) de um nó até o centro de cada zona, calculado uma vez por nó."""
+        row = self._travel.get(node)
+        if row is None:
+            net = self.sim.network
+            row = [net.travel_time(node, c) for c in self.zones.centers]
+            row[self.zones.zone_of(node)] = 0.0
+            self._travel[node] = row
+        return row
+
     def observe(self, v) -> Observation:
-        net, zones = self.sim.network, self.zones
+        zones = self.zones
         here = zones.zone_of(v.location)
-        demand = self.demand_per_min()
-        sees = self.behavior.sees_supply
-        views = []
-        for z in range(zones.n):
-            supply = None
-            if sees:
-                supply = int(self._supply[z]) - (1 if z == here else 0)
-            travel = 0.0 if z == here else net.travel_time(v.location, zones.centers[z])
-            views.append(ZoneView(z, zones.centers[z], float(demand[z]), supply, travel))
-        return Observation(self.sim.env.now, v.id, v.location, here, self._idle_since[v.id], tuple(views))
+        demand = (self._counts / self.cfg.memory_min).tolist()
+        travel = self._travel_from(v.location)
+        if self.behavior.sees_supply:
+            supply = self._supply.tolist()
+            supply[here] -= 1
+        else:
+            supply = [None] * zones.n
+        views = tuple(map(ZoneView, range(zones.n), zones.centers, demand, supply, travel))
+        return Observation(self.sim.env.now, v.id, v.location, here, self._idle_since[v.id], views)
 
     def apply(self, v, action: Action, obs: Observation | None = None) -> None:
         now = self.sim.env.now

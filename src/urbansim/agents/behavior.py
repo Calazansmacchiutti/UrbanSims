@@ -15,14 +15,14 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from typing import NamedTuple
 
 import numpy as np
 
 from urbansim.world.network import Location
 
 
-@dataclass(frozen=True)
-class ZoneView:
+class ZoneView(NamedTuple):  # tupla nomeada: criada milhares de vezes por réplica
     zone: int
     center: Location
     demand_per_min: float  # pedidos com origem na zona nos últimos memory_min, por minuto

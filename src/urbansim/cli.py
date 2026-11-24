@@ -107,17 +107,27 @@ def cmd_replay(a: argparse.Namespace) -> None:
     from urbansim.analysis.replay import ReplayRun, export_replay
 
     sc = _load(a.scenario)
-    sizes = [a.vehicles if a.vehicles is not None else sc.fleet.n_vehicles]
+    n0 = a.vehicles if a.vehicles is not None else sc.fleet.n_vehicles
+    b0 = a.behavior or sc.drivers.behavior
+    sides = [(n0, b0)]
     if a.compare is not None:
-        sizes.append(a.compare)
+        sides.append((a.compare, b0))
+    if a.compare_behavior is not None:
+        sides.append((n0, a.compare_behavior))
+    if len(sides) > 2:
+        sys.exit("use --compare (outra frota) ou --compare-behavior (outro comportamento), não os dois")
+    from urbansim.sizing.profiles import PROFILES
+
+    sla = PROFILES[a.profile].sla.as_viewer_dict() if a.profile else {}
     runs = []
-    for n in sizes:
-        log = sc.simulation(n_vehicles=n, seed=a.seed).run().log
+    for n, b in sides:
+        log = sc.simulation(n_vehicles=n, seed=a.seed, behavior=b).run().log
         window = resolve_window(sc, log)
-        runs.append(ReplayRun(f"N = {n}", log, window, compute_kpis(log, window)))
+        label = f"{b} · N = {n}" if len({s[1] for s in sides}) > 1 or b != "parado" else f"N = {n}"
+        runs.append(ReplayRun(label, log, window, compute_kpis(log, window), sla))
     seed = sc.seed if a.seed is None else a.seed
-    name = "_".join(str(n) for n in sizes)
-    path = export_replay(runs, Path(a.out) / f"{sc.name}_replay_N{name}_s{seed}.html", f"Replay · {sc.name}")
+    name = "_".join(f"{b}{n}" for n, b in sides)
+    path = export_replay(runs, Path(a.out) / f"{sc.name}_replay_{name}_s{seed}.html", f"Replay · {sc.name}")
     print(f"replay salvo em {path} (abra no navegador)")
 
 
@@ -255,6 +265,11 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--vehicles", type=int, default=None)
     rep.add_argument("--compare", type=int, default=None, help="segunda frota, mesma semente, lado a lado")
     rep.add_argument("--seed", type=int, default=None)
+    rep.add_argument("--behavior", default=None, help="comportamento dos motoristas (sobrescreve o cenário)")
+    rep.add_argument(
+        "--compare-behavior", default=None, help="mesmo N e semente, outro comportamento ao lado"
+    )
+    rep.add_argument("--profile", default=None, help="perfil cuja meta aparece no painel (ex.: ride_hailing)")
     rep.add_argument("--out", default="outputs")
     rep.set_defaults(func=cmd_replay)
 
