@@ -6,6 +6,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from urbansim.analysis.warmup import resolve_window
 from urbansim.core.engine import Simulation
 from urbansim.core.kpis import compute_kpis
 from urbansim.experiments.scenario import Scenario, ScenarioError, load_scenario
@@ -22,11 +23,13 @@ def cmd_run(a: argparse.Namespace) -> None:
     sc = _load(a.scenario)
     cfg = sc.to_config(n_vehicles=a.vehicles, seed=a.seed)
     res = Simulation(cfg, sc.policy()).run()
-    window = sc.fixed_window()
+    window = resolve_window(sc, res.log)
     k = compute_kpis(res, window)
+    how = "MSER-5" if sc.fixed_window() is None else "do cenário"
     print(f"cenário {sc.name} · N = {cfg.n_vehicles} · semente {cfg.seed} · política {res.policy}")
-    if window is not None:
-        print(f"  janela de medição {window[0]:.0f}–{window[1]:.0f} min")
+    print(f"  janela de medição {window[0]:.0f}–{window[1]:.0f} min (aquecimento {how})")
+    if sc.fixed_window() is None and window[0] >= 0.45 * cfg.horizon_min:
+        print("  aviso: MSER-5 cortou perto do limite; série curta, perto da saturação ou não estacionária")
     for name, value in k.as_dict().items():
         print(f"  {name:<16} {value:.3f}" if isinstance(value, float) else f"  {name:<16} {value}")
     if a.save:

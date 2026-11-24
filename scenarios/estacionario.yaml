@@ -2,7 +2,7 @@
 name: estacionario
 seed: 0
 horizon_min: 480
-fleet: {n_vehicles: 40}
+fleet: {n_vehicles: 50}
 demand: {per_hour: 100, profile: [1.0], patience_min: 10}
 dispatch: {policy: batch, interval_min: 1.0}
 measurement:
