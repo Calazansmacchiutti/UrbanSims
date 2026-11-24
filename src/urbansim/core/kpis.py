@@ -1,36 +1,60 @@
-"""KPIs de um resultado de simulação."""
+"""KPIs calculados só a partir do EventLog, numa janela de medição.
+
+Pedidos entram se foram feitos dentro da janela [t0, t1); trechos de veículo contam a parte
+que cai dentro dela (km proporcional ao tempo). Unidades: minutos e km.
+"""
+
+from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from urbansim.core.engine import SimulationResult
-from urbansim.core.entities import RequestStatus
+from urbansim.core.eventlog import IDLE, EventLog
+
+Window = tuple[float, float]
 
 
 @dataclass(frozen=True)
 class KPIs:
     n_requests: int
-    served_rate: float  # embarcaram / total
-    abandon_rate: float  # desistiram / total
+    served_rate: float  # embarcaram / pedidos da janela
+    abandon_rate: float  # desistiram / pedidos da janela
     mean_wait_min: float  # pedido -> embarque, só quem embarcou
     p90_wait_min: float
-    empty_km_share: float  # km sem passageiro / km totais
-    utilization: float  # tempo ocupado ou buscando / (frota x horizonte)
+    empty_km_share: float  # km sem passageiro / km rodados na janela
+    utilization: float  # tempo buscando ou ocupado / (frota x duração da janela)
 
     def as_dict(self) -> dict[str, float]:
         return asdict(self)
 
 
-def compute_kpis(result: SimulationResult) -> KPIs:
-    reqs = result.requests
+def compute_kpis(source, window: Window | None = None) -> KPIs:
+    """Aceita um EventLog ou um SimulationResult (usa o log dele)."""
+    log: EventLog = source if isinstance(source, EventLog) else source.log
+    t0, t1 = window if window is not None else (0.0, log.horizon)
+    if not 0 <= t0 < t1 <= log.horizon:
+        raise ValueError(f"janela inválida {window} para horizonte {log.horizon}")
+
+    reqs = [r for r in log.requests if t0 <= r.t_request < t1]
     n = len(reqs)
-    waits = np.array([r.wait_time for r in reqs if r.wait_time is not None])
-    abandoned = sum(r.status is RequestStatus.ABANDONED for r in reqs)
-    empty = sum(v.empty_km for v in result.vehicles)
-    loaded = sum(v.loaded_km for v in result.vehicles)
-    busy = sum(v.busy_min for v in result.vehicles)
-    capacity = len(result.vehicles) * result.config.horizon_min
+    waits = np.array([r.wait for r in reqs if r.wait is not None])
+    abandoned = sum(r.outcome == "abandoned" for r in reqs)
+
+    empty = loaded = busy = 0.0
+    for leg in log.legs:
+        overlap = min(leg.t_end, t1) - max(leg.t_start, t0)
+        if overlap <= 0:
+            continue
+        km = leg.km * overlap / leg.duration
+        if leg.state == IDLE:
+            continue
+        busy += overlap
+        if leg.state == "to_pickup":
+            empty += km
+        else:
+            loaded += km
+    capacity = log.n_vehicles * (t1 - t0)
     return KPIs(
         n_requests=n,
         served_rate=len(waits) / n if n else 0.0,
@@ -38,6 +62,5 @@ def compute_kpis(result: SimulationResult) -> KPIs:
         mean_wait_min=float(waits.mean()) if len(waits) else float("nan"),
         p90_wait_min=float(np.percentile(waits, 90)) if len(waits) else float("nan"),
         empty_km_share=empty / (empty + loaded) if empty + loaded else 0.0,
-        # busy_min só soma viagens concluídas: viagens em curso no fim do horizonte ficam de fora.
-        utilization=min(busy / capacity, 1.0) if capacity else 0.0,
+        utilization=busy / capacity if capacity else 0.0,
     )

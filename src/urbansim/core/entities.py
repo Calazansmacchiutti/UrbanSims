@@ -31,6 +31,7 @@ class Request:
     assigned_at: float | None = None
     pickup_at: float | None = None
     dropoff_at: float | None = None
+    abandoned_at: float | None = None
     vehicle_id: int | None = None
 
     @property
@@ -46,7 +47,4 @@ class Vehicle:
     id: int
     location: Location
     status: VehicleStatus = VehicleStatus.IDLE
-    empty_km: float = 0.0
-    loaded_km: float = 0.0
-    busy_min: float = 0.0
-    trips: int = 0
+    trips: int = 0  # km e tempo ocupado ficam no EventLog, não aqui

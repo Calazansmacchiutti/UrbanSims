@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+from pathlib import Path
 
 from pydantic import ValidationError
 
@@ -21,10 +22,17 @@ def cmd_run(a: argparse.Namespace) -> None:
     sc = _load(a.scenario)
     cfg = sc.to_config(n_vehicles=a.vehicles, seed=a.seed)
     res = Simulation(cfg, sc.policy()).run()
-    k = compute_kpis(res)
+    window = sc.fixed_window()
+    k = compute_kpis(res, window)
     print(f"cenário {sc.name} · N = {cfg.n_vehicles} · semente {cfg.seed} · política {res.policy}")
+    if window is not None:
+        print(f"  janela de medição {window[0]:.0f}–{window[1]:.0f} min")
     for name, value in k.as_dict().items():
         print(f"  {name:<16} {value:.3f}" if isinstance(value, float) else f"  {name:<16} {value}")
+    if a.save:
+        path = Path(a.out) / f"{sc.name}_N{cfg.n_vehicles}_s{cfg.seed}.log.json"
+        res.log.save(path)
+        print(f"  log salvo em {path}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -35,6 +43,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("scenario", help="arquivo YAML do cenário")
     run.add_argument("--vehicles", type=int, default=None, help="sobrescreve fleet.n_vehicles")
     run.add_argument("--seed", type=int, default=None, help="sobrescreve a semente")
+    run.add_argument("--save", action="store_true", help="salva o EventLog em JSON")
+    run.add_argument("--out", default="outputs", help="pasta de saída")
     run.set_defaults(func=cmd_run)
     return p
 

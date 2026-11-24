@@ -4,19 +4,26 @@ Processos:
 - chegada de pedidos (lidos da demanda pré-gerada);
 - paciência de cada pedido (desiste se não for atribuído a tempo);
 - viagem de cada veículo atribuído (busca -> embarque -> destino);
-- laço de despacho em lote, quando a política usa batch_interval.
+- laço de despacho em lote, quando a política usa batch_interval;
+- monitor que amostra, a cada minuto, veículos ocupados e pedidos pendentes.
+
+Tudo o que acontece é gravado no EventLog (core/eventlog.py), de onde saem os KPIs.
+Unidades: minutos e km.
 """
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 import numpy as np
 import simpy
 
 from urbansim.config import SimConfig
 from urbansim.core.entities import Request, RequestStatus, Vehicle, VehicleStatus
+from urbansim.core.eventlog import Event, EventLog, Leg, RequestRecord
 from urbansim.policies.dispatch.base import DispatchPolicy
 from urbansim.world.demand import generate_requests
-from urbansim.world.network.grid import GridNetwork
+from urbansim.world.network import GridNetwork, Location
+
+SAMPLE_EVERY_MIN = 1.0
 
 
 @dataclass
@@ -25,6 +32,17 @@ class SimulationResult:
     policy: str
     requests: list[Request]
     vehicles: list[Vehicle]
+    log: EventLog
+
+
+@dataclass
+class _OpenLeg:
+    state: VehicleStatus
+    t_start: float
+    planned_end: float  # infinito para trechos livres
+    route: tuple[Location, ...]
+    km: float
+    request_id: int | None
 
 
 class Simulation:
@@ -46,20 +64,59 @@ class Simulation:
         # (sementes comuns entre tamanhos de frota, V5).
         fleet_rng = np.random.default_rng(fleet_ss)
         starts = [self.network.sample(fleet_rng, 1)[0] for _ in range(cfg.n_vehicles)]
+        self.vehicles = [Vehicle(id=i, location=loc) for i, loc in enumerate(starts)]
         # Modo de teste M/M/c: duração de serviço por pedido, sorteada antes, independente da frota.
         self.service_min: dict[int, float] = {}
         if cfg.service_mean_min is not None:
             draws = np.random.default_rng(service_ss).exponential(cfg.service_mean_min, len(self.requests))
             self.service_min = {r.id: float(d) for r, d in zip(self.requests, draws, strict=True)}
-        self.vehicles = [Vehicle(id=i, location=loc) for i, loc in enumerate(starts)]
-        self.pending: dict[int, Request] = {}
 
-    # --- processos -------------------------------------------------------
+        self.pending: dict[int, Request] = {}
+        self._legs: list[Leg] = []
+        self._events: list[Event] = []
+        self._samples: list[tuple[float, int, int]] = []
+        self._open: dict[int, _OpenLeg] = {}
+        for v in self.vehicles:
+            self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
+
+    # --- trechos ---------------------------------------------------------------
+
+    def _start_leg(self, v, state, duration, route, km, request_id) -> None:
+        v.status = state
+        now = self.env.now
+        self._open[v.id] = _OpenLeg(state, now, now + duration, route, km, request_id)
+
+    def _close_leg(self, v: Vehicle, truncate: bool = False) -> None:
+        leg = self._open.pop(v.id)
+        t_end = self.env.now
+        if t_end <= leg.t_start:
+            return  # trecho de duração zero (modo de teste): não entra na linha do tempo
+        km = leg.km
+        if truncate and t_end < leg.planned_end:
+            km = leg.km * (t_end - leg.t_start) / (leg.planned_end - leg.t_start) if leg.km else 0.0
+        self._legs.append(
+            Leg(
+                vehicle_id=v.id,
+                state=leg.state.value,
+                t_start=leg.t_start,
+                t_end=t_end,
+                route=leg.route,
+                km=km,
+                request_id=leg.request_id,
+                truncated=truncate and t_end < leg.planned_end,
+            )
+        )
+
+    def _event(self, kind: str, r: Request, v: Vehicle | None = None, n_idle: int | None = None) -> None:
+        self._events.append(Event(self.env.now, kind, r.id, None if v is None else v.id, n_idle))
+
+    # --- processos -------------------------------------------------------------
 
     def _arrivals(self):
         for r in self.requests:
             yield self.env.timeout(r.requested_at - self.env.now)
             self.pending[r.id] = r
+            self._event("request_created", r)
             if r.patience is not None:
                 self.env.process(self._patience(r))
             if self.policy.batch_interval is None:
@@ -68,37 +125,53 @@ class Simulation:
     def _patience(self, r: Request):
         yield self.env.timeout(r.patience)
         if r.status is RequestStatus.PENDING:
-            r.status = RequestStatus.ABANDONED
+            r.status, r.abandoned_at = RequestStatus.ABANDONED, self.env.now
             self.pending.pop(r.id, None)
+            self._event("abandoned", r)
 
     def _batch_loop(self):
         while True:
             yield self.env.timeout(self.policy.batch_interval)
             self._dispatch()
 
+    def _monitor(self):
+        while True:
+            busy = sum(v.status is not VehicleStatus.IDLE for v in self.vehicles)
+            self._samples.append((self.env.now, busy, len(self.pending)))
+            yield self.env.timeout(SAMPLE_EVERY_MIN)
+
     def _trip(self, v: Vehicle, r: Request):
         net = self.network
         test_mode = r.id in self.service_min
-        to_pickup = 0.0 if test_mode else net.travel_time(v.location, r.origin)
-        v.empty_km += 0.0 if test_mode else net.distance_km(v.location, r.origin)
-        yield self.env.timeout(to_pickup)
-        v.location = r.origin
-        v.status = VehicleStatus.OCCUPIED
-        r.status, r.pickup_at = RequestStatus.ONBOARD, self.env.now
 
+        to_pickup = 0.0 if test_mode else net.travel_time(v.location, r.origin)
+        pickup_route = (v.location,) if test_mode else net.route(v.location, r.origin)
+        pickup_km = 0.0 if test_mode else net.distance_km(v.location, r.origin)
+        self._close_leg(v)
+        self._start_leg(v, VehicleStatus.TO_PICKUP, to_pickup, pickup_route, pickup_km, r.id)
+        yield self.env.timeout(to_pickup)
+
+        v.location = r.origin
+        r.status, r.pickup_at = RequestStatus.ONBOARD, self.env.now
+        self._event("pickup", r, v)
         ride = self.service_min[r.id] if test_mode else net.travel_time(r.origin, r.destination)
-        v.loaded_km += 0.0 if test_mode else net.distance_km(r.origin, r.destination)
+        ride_route = (r.origin,) if test_mode else net.route(r.origin, r.destination)
+        ride_km = 0.0 if test_mode else net.distance_km(r.origin, r.destination)
+        self._close_leg(v)
+        self._start_leg(v, VehicleStatus.OCCUPIED, ride, ride_route, ride_km, r.id)
         yield self.env.timeout(ride)
+
         v.location = r.destination
-        v.status = VehicleStatus.IDLE
-        v.busy_min += to_pickup + ride
         v.trips += 1
         r.status, r.dropoff_at = RequestStatus.COMPLETED, self.env.now
+        self._event("dropoff", r, v)
+        self._close_leg(v)
+        self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
 
         if self.policy.batch_interval is None:
             self._dispatch()
 
-    # --- decisão -----------------------------------------------------------
+    # --- decisão ---------------------------------------------------------------
 
     def _dispatch(self) -> None:
         idle = [v for v in self.vehicles if v.status is VehicleStatus.IDLE]
@@ -106,18 +179,50 @@ class Simulation:
             return
         pairs = self.policy.assign(self.env.now, list(self.pending.values()), idle, self.network)
         used_v: set[int] = set()
+        n_idle = len(idle)
         for v, r in pairs:
             if v.id in used_v or r.id not in self.pending or v.status is not VehicleStatus.IDLE:
                 raise ValueError(f"{self.policy.name}: atribuição inválida (veículo {v.id}, pedido {r.id})")
             used_v.add(v.id)
             del self.pending[r.id]
             r.status, r.assigned_at, r.vehicle_id = RequestStatus.ASSIGNED, self.env.now, v.id
-            v.status = VehicleStatus.TO_PICKUP
+            v.status = VehicleStatus.TO_PICKUP  # reservado já; o trecho abre quando o processo começa
+            self._event("assigned", r, v, n_idle)
             self.env.process(self._trip(v, r))
+
+    # --- execução --------------------------------------------------------------
 
     def run(self) -> SimulationResult:
         self.env.process(self._arrivals())
         if self.policy.batch_interval is not None:
             self.env.process(self._batch_loop())
+        self.env.process(self._monitor())
         self.env.run(until=self.cfg.horizon_min)
-        return SimulationResult(self.cfg, self.policy.name, self.requests, self.vehicles)
+        for v in self.vehicles:
+            self._close_leg(v, truncate=True)
+        log = EventLog(
+            horizon=self.cfg.horizon_min,
+            n_vehicles=len(self.vehicles),
+            policy=self.policy.name,
+            config=asdict(self.cfg),
+            legs=sorted(self._legs, key=lambda x: (x.vehicle_id, x.t_start)),
+            requests=[_record(r) for r in self.requests],
+            events=self._events,
+            samples=self._samples,
+        )
+        return SimulationResult(self.cfg, self.policy.name, self.requests, self.vehicles, log)
+
+
+def _record(r: Request) -> RequestRecord:
+    return RequestRecord(
+        request_id=r.id,
+        t_request=r.requested_at,
+        origin=r.origin,
+        destination=r.destination,
+        outcome=r.status.value,
+        vehicle_id=r.vehicle_id,
+        t_assigned=r.assigned_at,
+        t_pickup=r.pickup_at,
+        t_dropoff=r.dropoff_at,
+        t_abandon=r.abandoned_at,
+    )

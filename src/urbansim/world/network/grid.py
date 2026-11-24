@@ -19,6 +19,15 @@ class GridNetwork:
         """Tempo de viagem em minutos, velocidade constante (sem congestionamento)."""
         return self.distance_km(a, b) / self.speed_kmh * 60.0
 
+    def route(self, a: Location, b: Location) -> tuple[Location, ...]:
+        """Caminho mínimo na grade: anda em x e depois em y. Inclui a origem e o destino."""
+        (x0, y0), (x1, y1) = a, b
+        sx = 1 if x1 >= x0 else -1
+        sy = 1 if y1 >= y0 else -1
+        path = [(x, y0) for x in range(x0, x1 + sx, sx)]
+        path += [(x1, y) for y in range(y0 + sy, y1 + sy, sy)]
+        return tuple(path)
+
     def center_weights(self, spread: float = 3.0) -> np.ndarray:
         """Pesos de amostragem concentrados no centro (um 'centro comercial')."""
         c = (self.size - 1) / 2
