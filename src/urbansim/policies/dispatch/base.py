@@ -2,11 +2,21 @@
 
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from urbansim.core.entities import Request, Vehicle
-from urbansim.world.network.grid import GridNetwork
+from urbansim.core.scheduler import DecisionTiming
+from urbansim.world.network import GridNetwork
 
 Assignment = tuple[Vehicle, Request]
+
+
+@dataclass(frozen=True)
+class SystemState:
+    now: float  # min
+    pending: Sequence[Request]
+    idle: Sequence[Vehicle]
+    network: GridNetwork
 
 
 class DispatchPolicy(ABC):
@@ -14,6 +24,19 @@ class DispatchPolicy(ABC):
     # None = decide a cada evento (chegada de pedido, veículo livre).
     # Número = decide em lote a cada N minutos.
     batch_interval: float | None = None
+
+    @property
+    def timing(self) -> DecisionTiming:
+        """Quando a política é chamada. Sobrescreva para SELF_SCHEDULED."""
+        return DecisionTiming.ON_EVENT if self.batch_interval is None else DecisionTiming.PERIODIC
+
+    first_decision_at: float = 0.0  # só no modo SELF_SCHEDULED
+
+    def decide(self, state: SystemState) -> tuple[list[Assignment], float | None]:
+        """Ações e, no modo SELF_SCHEDULED, o próximo instante de decisão (min)."""
+        if not state.pending or not state.idle:
+            return [], None
+        return self.assign(state.now, list(state.pending), list(state.idle), state.network), None
 
     @abstractmethod
     def assign(

@@ -4,7 +4,7 @@ Processos:
 - chegada de pedidos (lidos da demanda pré-gerada);
 - paciência de cada pedido (desiste se não for atribuído a tempo);
 - viagem de cada veículo atribuído (busca -> embarque -> destino);
-- laço de despacho em lote, quando a política usa batch_interval;
+- decisões da política, no ritmo definido pelo DecisionScheduler (core/scheduler.py);
 - monitor que amostra, a cada minuto, veículos ocupados e pedidos pendentes.
 
 Tudo o que acontece é gravado no EventLog (core/eventlog.py), de onde saem os KPIs.
@@ -19,7 +19,8 @@ import simpy
 from urbansim.config import SimConfig
 from urbansim.core.entities import Request, RequestStatus, Vehicle, VehicleStatus
 from urbansim.core.eventlog import Event, EventLog, Leg, RequestRecord
-from urbansim.policies.dispatch.base import DispatchPolicy
+from urbansim.core.scheduler import DecisionScheduler
+from urbansim.policies.dispatch.base import DispatchPolicy, SystemState
 from urbansim.world.demand import generate_requests
 from urbansim.world.network import GridNetwork, Location
 
@@ -76,6 +77,13 @@ class Simulation:
         self._events: list[Event] = []
         self._samples: list[tuple[float, int, int]] = []
         self._open: dict[int, _OpenLeg] = {}
+        self.scheduler = DecisionScheduler(
+            self.env,
+            policy.timing,
+            self._dispatch,
+            interval=policy.batch_interval,
+            first_at=policy.first_decision_at,
+        )
         for v in self.vehicles:
             self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
 
@@ -119,8 +127,7 @@ class Simulation:
             self._event("request_created", r)
             if r.patience is not None:
                 self.env.process(self._patience(r))
-            if self.policy.batch_interval is None:
-                self._dispatch()
+            self.scheduler.notify()
 
     def _patience(self, r: Request):
         yield self.env.timeout(r.patience)
@@ -128,11 +135,6 @@ class Simulation:
             r.status, r.abandoned_at = RequestStatus.ABANDONED, self.env.now
             self.pending.pop(r.id, None)
             self._event("abandoned", r)
-
-    def _batch_loop(self):
-        while True:
-            yield self.env.timeout(self.policy.batch_interval)
-            self._dispatch()
 
     def _monitor(self):
         while True:
@@ -168,16 +170,14 @@ class Simulation:
         self._close_leg(v)
         self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
 
-        if self.policy.batch_interval is None:
-            self._dispatch()
+        self.scheduler.notify()
 
     # --- decisão ---------------------------------------------------------------
 
-    def _dispatch(self) -> None:
+    def _dispatch(self) -> float | None:
         idle = [v for v in self.vehicles if v.status is VehicleStatus.IDLE]
-        if not self.pending or not idle:
-            return
-        pairs = self.policy.assign(self.env.now, list(self.pending.values()), idle, self.network)
+        state = SystemState(self.env.now, list(self.pending.values()), idle, self.network)
+        pairs, next_at = self.policy.decide(state)
         used_v: set[int] = set()
         n_idle = len(idle)
         for v, r in pairs:
@@ -189,13 +189,13 @@ class Simulation:
             v.status = VehicleStatus.TO_PICKUP  # reservado já; o trecho abre quando o processo começa
             self._event("assigned", r, v, n_idle)
             self.env.process(self._trip(v, r))
+        return next_at
 
     # --- execução --------------------------------------------------------------
 
     def run(self) -> SimulationResult:
         self.env.process(self._arrivals())
-        if self.policy.batch_interval is not None:
-            self.env.process(self._batch_loop())
+        self.scheduler.start()
         self.env.process(self._monitor())
         self.env.run(until=self.cfg.horizon_min)
         for v in self.vehicles:
