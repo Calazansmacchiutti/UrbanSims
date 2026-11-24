@@ -2,11 +2,14 @@
 
 from urbansim.agents.behavior import Action, DriverBehavior, GoTo, Observation, Parado, Stay, ZoneView
 from urbansim.agents.mediator import DriversConfig, ZoneMediator
+from urbansim.agents.opportunity import SegueDemanda, SegueOportunidade, expected_times, logit_choice
 from urbansim.agents.zones import ZoneGrid
 
 # Nome no YAML -> fábrica que recebe o DriversConfig.
 BEHAVIORS = {
     "parado": lambda cfg: Parado(),
+    "segue_demanda": lambda cfg: SegueDemanda(cfg.temperature_min),
+    "segue_oportunidade": lambda cfg: SegueOportunidade(cfg.temperature_min),
 }
 
 __all__ = [
@@ -17,8 +20,12 @@ __all__ = [
     "GoTo",
     "Observation",
     "Parado",
+    "SegueDemanda",
+    "SegueOportunidade",
     "Stay",
     "ZoneGrid",
     "ZoneMediator",
     "ZoneView",
+    "expected_times",
+    "logit_choice",
 ]

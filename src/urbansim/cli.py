@@ -84,6 +84,24 @@ def cmd_verify(a: argparse.Namespace) -> None:
     print("V5 Sementes comuns: " + ("passa" if not problems else "FALHA: " + "; ".join(problems)))
     print("V4 (piso offline ≤ N*) roda dentro de cada `urbansim size`.")
 
+    from urbansim.verification.v6 import RATIO, V6B_REL_TOL, v6a_static, v6b_simulation
+
+    v6a = v6a_static()
+    print(
+        f"V6a Equilíbrio, mercado estático (λ 3:1, {sum(v6a.supply_aware)} motoristas): vendo a oferta"
+        f" {v6a.supply_aware[0]}:{v6a.supply_aware[1]} (esperado {v6a.expected[0]:.0f}:{v6a.expected[1]:.0f});"
+        f" só a demanda {v6a.demand_only[0]}:{v6a.demand_only[1]} (manada) · {'passa' if v6a.passed else 'FALHA'}"
+    )
+    v6b = v6b_simulation()
+    for i, rates in enumerate(v6b.rates):
+        r = {b: v6b.ratio(b, i) for b in v6b.free}
+        print(
+            f"V6b Equilíbrio na simulação, demanda {rates[0] * 60:.0f}+{rates[1] * 60:.0f}/h: livres zona quente/fria"
+            f" = {r['segue_oportunidade']:.2f} vendo a oferta (meta {RATIO:.0f} ± {V6B_REL_TOL:.0%}),"
+            f" {r['segue_demanda']:.2f} só a demanda, {r['parado']:.2f} parado"
+        )
+    print("V6b: " + ("passa" if v6b.passed else "FALHA"))
+
 
 def cmd_replay(a: argparse.Namespace) -> None:
     from urbansim.analysis.replay import ReplayRun, export_replay
