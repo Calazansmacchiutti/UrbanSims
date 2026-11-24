@@ -73,6 +73,24 @@ def cmd_verify(a: argparse.Namespace) -> None:
     print("V5 Sementes comuns: " + ("passa" if not problems else "FALHA: " + "; ".join(problems)))
 
 
+def cmd_replay(a: argparse.Namespace) -> None:
+    from urbansim.analysis.replay import ReplayRun, export_replay
+
+    sc = _load(a.scenario)
+    sizes = [a.vehicles if a.vehicles is not None else sc.fleet.n_vehicles]
+    if a.compare is not None:
+        sizes.append(a.compare)
+    runs = []
+    for n in sizes:
+        log = Simulation(sc.to_config(n_vehicles=n, seed=a.seed), sc.policy()).run().log
+        window = resolve_window(sc, log)
+        runs.append(ReplayRun(f"N = {n}", log, window, compute_kpis(log, window)))
+    seed = sc.seed if a.seed is None else a.seed
+    name = "_".join(str(n) for n in sizes)
+    path = export_replay(runs, Path(a.out) / f"{sc.name}_replay_N{name}_s{seed}.html", f"Replay · {sc.name}")
+    print(f"replay salvo em {path} (abra no navegador)")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="urbansim", description="Dimensionamento de frotas sob demanda.")
     sub = p.add_subparsers(dest="command", required=True)
@@ -85,6 +103,14 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--out", default="outputs", help="pasta de saída")
     run.add_argument("--ci", action="store_true", help="réplicas adaptativas com IC")
     run.set_defaults(func=cmd_run)
+
+    rep = sub.add_parser("replay", help="gera o HTML de replay de uma réplica (ou de duas lado a lado)")
+    rep.add_argument("scenario")
+    rep.add_argument("--vehicles", type=int, default=None)
+    rep.add_argument("--compare", type=int, default=None, help="segunda frota, mesma semente, lado a lado")
+    rep.add_argument("--seed", type=int, default=None)
+    rep.add_argument("--out", default="outputs")
+    rep.set_defaults(func=cmd_replay)
 
     ver = sub.add_parser("verify", help="roda a suíte de verificação V1, V3 e V5")
     ver.add_argument("scenario", nargs="?", default="scenarios/estacionario.yaml", help="cenário para a V3")
