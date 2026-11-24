@@ -1,17 +1,17 @@
 # Entregáveis
 
 > Arquitetura e fluxograma dos elementos lógicos: [ARQUITETURA.md](ARQUITETURA.md).
-> Análise crítica e cenários (versão visual): documento "Plano do projeto" no Claude Docs.
+> Visualização (replay do log): [VISUALIZACAO.md](VISUALIZACAO.md).
 
 ## Macro entregáveis e portões
 
 ```mermaid
 flowchart TD
-    M0["M0 Fundação e verificação<br/>aquecimento, log, réplicas com IC,<br/>cenários em arquivo, verificação analítica"]
+    M0["M0 Fundação e verificação<br/>aquecimento, log, réplicas com IC,<br/>cenários em arquivo, verificação analítica,<br/>replay na grade"]
     M1["M1 Dimensionamento base<br/>varredura de N, N* por bisseção,<br/>meta de serviço, camada de custo"]
     M2["M2 Operação que reduz N<br/>rebalanceamento, lote, pooling,<br/>paciência estocástica"]
     M3["M3 Oferta realista<br/>turnos, energia, recarga, mix"]
-    M4["M4 Cidade real<br/>OSMnx, altitude, pico, H3,<br/>demanda calibrada"]
+    M4["M4 Cidade real<br/>OSMnx, altitude, pico, H3,<br/>demanda calibrada, replay no mapa"]
     M5["M5 Carteira de cenários e metamodelo<br/>hipercubo latino, paralelo,<br/>N* = f(cenário), frota robusta"]
     M6["M6 RL e multiagente (opcional)"]
     M7["M7 Relatório de dimensionamento"]
@@ -39,9 +39,10 @@ revisão; "—" indica trabalho próprio.
 | M0.1 | Aquecimento por MSER-5; tempo contado por trecho até o horizonte | KPIs não mudam ao alongar o aquecimento; V3 (Lei de Little) passa | salabim (monitores); Welch, MSER-5 |
 | M0.2 | Suíte de verificação V1–V5 (ARQUITETURA §5) | Erlang C sem espaço; escala ≈ λ^(2/3) com espaço; Little; N_offline ≤ N\*; sementes comuns | Besbes 2022 |
 | M0.6 | DecisionScheduler: evento, periódico, autoagendado | `nearest` e `batch` atuais rodam sobre ele sem mudar resultado | OpenHail (ideia, não dependência) |
-| M0.3 | EventLog por pedido e veículo | Todos os KPIs recalculáveis só pelo log | FleetPy (saídas) |
+| M0.3 | EventLog por pedido e veículo, com a rota de cada trecho | Todos os KPIs recalculáveis só pelo log; cada trecho traz a sequência de nós (VISUALIZACAO §2) | FleetPy (saídas) |
 | M0.4 | Cenário em arquivo | Mesmo arquivo e semente geram resultado idêntico | FleetPy (cenários) |
 | M0.5 | Réplicas adaptativas com IC | Para quando a meia-largura do IC fica abaixo da tolerância | — |
+| M0.7 | Visualizador de replay na grade (HTML + Canvas) | Reproduz uma réplica ou o par N\*−1 contra N\* com a mesma semente; KPIs do painel iguais aos do log | — |
 | M1.1 | Varredura de N e curva serviço × frota | Curva monótona em 3 cenários de demanda | ridepy, amod-abm |
 | M1.2 | Bisseção de N\* com sementes comuns | N\* com IC; repetível | — |
 | M1.3 | Perfis de serviço (`ServiceProfile`): `locadora`, `ride_hailing`, `transporte_sob_demanda` | Cada perfil roda pelo mesmo FleetSizer e reporta N\* na própria unidade; metas conforme DECISOES.md | Via, Alonso-Mora 2017 |
@@ -60,6 +61,7 @@ revisão; "—" indica trabalho próprio.
 | M4.3 | Velocidade por hora do dia | Pico mais lento que fora do pico | UXsim, SUMO |
 | M4.4 | Zonas hexagonais | Demanda e rebalanceamento agregados por zona | h3-py |
 | M4.5 | Demanda calibrada, população inteira (sem amostra) | Volumes por zona e hora próximos da fonte | Hörl e Balac 2021; ActivitySim (método) |
+| M4.6 | Visualizador de replay no mapa real | Trilhas sobre o mapa OSM com atribuição ODbL; carrega só a janela de tempo pedida | deck.gl (TripsLayer), MapLibre |
 | M5.1 | Gerador de carteira | Hipercubo latino nos eixos relevantes | scipy.stats.qmc |
 | M5.2 | Execução paralela | Carteira roda em tempo aceitável | Ray |
 | M5.3 | Metamodelo de N\* por kriging estocástico | Erro fora da amostra abaixo da tolerância | Ankenman 2010 |
@@ -67,7 +69,7 @@ revisão; "—" indica trabalho próprio.
 | M6.1 | Ambiente Gymnasium sobre o DecisionScheduler (semi-Markov) | Passa o verificador de ambientes do Gymnasium | sumo-rl, RL4AMOD; OpenHail como benchmark |
 | M6.2 | RL de dois níveis: agente define alvo por zona, LP executa | Reduz N\* ou km vazio frente ao LP puro, com IC que não cruza zero | Gammelli 2021, Xu 2018; stable-baselines3, gnn-rl-for-amod |
 | M6.3 | Versão multiagente | Um agente por zona ou veículo na API PettingZoo | PettingZoo, MAMR, on-policy |
-| M7.1 | Relatório de dimensionamento | Por cenário: N\*, IC, custo, sensibilidade, premissas | — |
+| M7.1 | Relatório de dimensionamento | Por cenário: N\*, IC, custo, sensibilidade, premissas e o replay N\*−1 contra N\* | — |
 
 ## Estado atual do protótipo
 

@@ -154,11 +154,11 @@ flowchart LR
 <h2>ENTREGAVEIS.md · Macro entregáveis e portões</h2>
 <pre class="mermaid">
 flowchart TD
-    M0[&quot;M0 Fundação e verificação&lt;br/&gt;aquecimento, log, réplicas com IC,&lt;br/&gt;cenários em arquivo, verificação analítica&quot;]
+    M0[&quot;M0 Fundação e verificação&lt;br/&gt;aquecimento, log, réplicas com IC,&lt;br/&gt;cenários em arquivo, verificação analítica,&lt;br/&gt;replay na grade&quot;]
     M1[&quot;M1 Dimensionamento base&lt;br/&gt;varredura de N, N* por bisseção,&lt;br/&gt;meta de serviço, camada de custo&quot;]
     M2[&quot;M2 Operação que reduz N&lt;br/&gt;rebalanceamento, lote, pooling,&lt;br/&gt;paciência estocástica&quot;]
     M3[&quot;M3 Oferta realista&lt;br/&gt;turnos, energia, recarga, mix&quot;]
-    M4[&quot;M4 Cidade real&lt;br/&gt;OSMnx, altitude, pico, H3,&lt;br/&gt;demanda calibrada&quot;]
+    M4[&quot;M4 Cidade real&lt;br/&gt;OSMnx, altitude, pico, H3,&lt;br/&gt;demanda calibrada, replay no mapa&quot;]
     M5[&quot;M5 Carteira de cenários e metamodelo&lt;br/&gt;hipercubo latino, paralelo,&lt;br/&gt;N* = f(cenário), frota robusta&quot;]
     M6[&quot;M6 RL e multiagente (opcional)&quot;]
     M7[&quot;M7 Relatório de dimensionamento&quot;]
@@ -220,6 +220,34 @@ flowchart LR
     L9 --&gt; B11
     L10 --&gt; B12
 </pre>
+<h2>PLANO.md · 1. Sequência</h2>
+<pre class="mermaid">
+flowchart TD
+    E0[&quot;E0 Configuração e pacote-alvo&quot;] --&gt; E1[&quot;E1 Cenário em YAML&quot;]
+    E1 --&gt; E2[&quot;E2 EventLog e correção do tempo ocupado&quot;]
+    E2 --&gt; E3[&quot;E3 DecisionScheduler&quot;]
+    E3 --&gt; E4[&quot;E4 Aquecimento e janela de pico&quot;]
+    E4 --&gt; E5[&quot;E5 Réplicas com IC&quot;]
+    E5 --&gt; E6[&quot;E6 Verificação V1, V3, V5&quot;]
+    E2 --&gt; E7[&quot;E7 Replay na grade&quot;]
+    E6 --&gt; G0{{&quot;Portão M0&quot;}}
+    E7 --&gt; G0
+    G0 --&gt; E8[&quot;E8 Perfis de serviço e varredura de N&quot;]
+    E8 --&gt; E9[&quot;E9 N* por bisseção, piso offline,&lt;br/&gt;faixa analítica, V2 e V4&quot;]
+    E9 --&gt; E10[&quot;E10 Primeiro resultado&quot;]
+    E10 --&gt; G1{{&quot;Portão M1&quot;}}
+</pre>
+<h2>PLANO.md · 3. Como cada etapa anda</h2>
+<pre class="mermaid">
+flowchart LR
+    A[&quot;Meta visível&lt;br/&gt;da etapa&quot;] --&gt; B[&quot;Escrevo o código&quot;]
+    B --&gt; C[&quot;Escrevo os testes&quot;]
+    C --&gt; D{&quot;pytest e ruff&lt;br/&gt;passam?&quot;}
+    D --&gt;|&quot;não&quot;| B
+    D --&gt;|&quot;sim&quot;| E[&quot;Rodo a meta visível&lt;br/&gt;e registro a saída&quot;]
+    E --&gt; F[&quot;Um commit por etapa&quot;]
+    F --&gt; G[&quot;Resumo curto para você&quot;]
+</pre>
 <h2>REQUISITOS.md · Resumo</h2>
 <pre class="mermaid">
 flowchart LR
@@ -253,6 +281,31 @@ flowchart LR
         L4[&quot;Validação: dados de um serviço real&quot;]
     end
     M0 -.-&gt; DEPOIS
+</pre>
+<h2>VISUALIZACAO.md · 1. Princípio: replay a partir do log, nunca dentro do motor</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph Motor[&quot;Motor SimPy (sem tela)&quot;]
+        SIM[&quot;Réplicas da bisseção de N*&quot;]
+    end
+    SIM --&gt; LOG[(&quot;EventLog&lt;br/&gt;trechos com rota&quot;)]
+    SIM --&gt; KPI[&quot;KPIs, N*, IC&quot;]
+    LOG --&gt; SEL{&quot;Escolher réplicas&lt;br/&gt;para assistir&quot;}
+    SEL --&gt; PAR[&quot;Par N*−1 contra N*&lt;br/&gt;(mesma semente)&quot;]
+    SEL --&gt; UNI[&quot;Réplica única&quot;]
+    PAR --&gt; VIEW[&quot;Visualizador de replay&quot;]
+    UNI --&gt; VIEW
+    KPI --&gt; PAINEL[&quot;Painel: KPIs ao vivo&lt;br/&gt;e curva atendimento × N&quot;]
+    VIEW --- PAINEL
+    VIEW --&gt; REL[&quot;Relatório M7.1&lt;br/&gt;link ou vídeo do replay&quot;]
+</pre>
+<h2>VISUALIZACAO.md · 4. Tecnologia por fase</h2>
+<pre class="mermaid">
+flowchart TD
+    G[&quot;M0.7 Grade sintética&lt;br/&gt;HTML + Canvas, lê o log em JSON&quot;] --&gt;|&quot;M4.1 rede real&quot;| M[&quot;M4.6 Mapa real&lt;br/&gt;deck.gl TripsLayer + MapLibre + mapa OSM&quot;]
+    M -.-&gt;|&quot;só se o tráfego entrar no modelo&quot;| T[&quot;Tráfego microscópico&lt;br/&gt;SUMO-GUI ou animação do UXsim&quot;]
+    G --&gt; R[&quot;M7.1 Relatório&quot;]
+    M --&gt; R
 </pre>
 <script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
