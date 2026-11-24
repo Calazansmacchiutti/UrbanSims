@@ -1,0 +1,27 @@
+# Cenário base: grade sintética 10 x 10 km, pico na terceira hora.
+# Unidades: minutos, km, km/h, pedidos por hora. Horários "HH:MM" entre aspas,
+# contados do início da simulação.
+name: base
+seed: 0
+horizon_min: 240
+
+network:
+  kind: grid
+  size: 10          # nós por lado
+  cell_km: 1.0
+  speed_kmh: 25
+
+fleet:
+  n_vehicles: 50
+
+demand:
+  per_hour: 120
+  profile: [0.6, 1.0, 1.4, 1.0]   # multiplicador por hora
+  patience_min: 10
+
+dispatch:
+  policy: nearest
+
+measurement:
+  window: {start: "02:00", end: "03:00"}   # pico medido como regime próprio (D4)
+  warmup: {method: fixed, min: 60}

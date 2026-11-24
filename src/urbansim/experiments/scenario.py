@@ -1,0 +1,192 @@
+"""Cenário em YAML, validado por pydantic (D6).
+
+O arquivo é lido com ``yaml.safe_load`` e validado com campos estritos: campo desconhecido
+ou tipo errado é erro, não conversão silenciosa. Horários usam o formato "HH:MM" entre aspas,
+contados a partir do início da simulação; um ``7:30`` sem aspas vira o inteiro 450 no YAML 1.1
+e é rejeitado.
+
+Unidades: minutos, km, km/h, pedidos por hora.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Annotated, Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+
+from urbansim.config import SimConfig
+from urbansim.policies.dispatch import BatchHungarianPolicy, NearestVehiclePolicy
+from urbansim.policies.dispatch.base import DispatchPolicy
+
+HHMM = Annotated[str, StringConstraints(pattern=r"^\d{1,3}:[0-5]\d$")]
+
+
+def hhmm_to_min(value: str) -> float:
+    h, m = re.fullmatch(r"(\d{1,3}):(\d{2})", value).groups()
+    return int(h) * 60.0 + int(m)
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+
+class NetworkSpec(_Strict):
+    kind: Literal["grid"] = "grid"
+    size: int = Field(10, ge=2)
+    cell_km: float = Field(1.0, gt=0)
+    speed_kmh: float = Field(25.0, gt=0)
+
+
+class FleetSpec(_Strict):
+    n_vehicles: int = Field(50, ge=1)
+
+
+class DemandSpec(_Strict):
+    per_hour: float = Field(120.0, gt=0)
+    profile: tuple[float, ...] = (0.6, 1.0, 1.4, 1.0)
+    patience_min: float | None = Field(10.0, gt=0)
+
+    @field_validator("profile")
+    @classmethod
+    def _profile_positive(cls, v: tuple[float, ...]) -> tuple[float, ...]:
+        if not v or any(x < 0 for x in v) or max(v) <= 0:
+            raise ValueError("o perfil precisa de ao menos um multiplicador positivo e nenhum negativo")
+        return v
+
+
+class ServiceSpec(_Strict):
+    """Modo de teste: 'travel' usa a rede; 'exponential' vira fila M/M/c (verificação V1)."""
+
+    kind: Literal["travel", "exponential"] = "travel"
+    mean_min: float | None = Field(None, gt=0)
+
+    @model_validator(mode="after")
+    def _mean_when_exponential(self) -> ServiceSpec:
+        if (self.kind == "exponential") != (self.mean_min is not None):
+            raise ValueError("mean_min é obrigatório com kind 'exponential' e proibido com 'travel'")
+        return self
+
+
+class DispatchSpec(_Strict):
+    policy: Literal["nearest", "batch"] = "nearest"
+    interval_min: float | None = Field(None, gt=0)
+    max_pickup_min: float | None = Field(None, gt=0)
+
+    @model_validator(mode="after")
+    def _batch_fields(self) -> DispatchSpec:
+        if self.policy == "nearest" and (self.interval_min is not None or self.max_pickup_min is not None):
+            raise ValueError("interval_min e max_pickup_min só valem para a política 'batch'")
+        return self
+
+    def factory(self):
+        if self.policy == "nearest":
+            return NearestVehiclePolicy
+        interval = self.interval_min if self.interval_min is not None else 1.0
+        return lambda: BatchHungarianPolicy(batch_interval=interval, max_pickup_min=self.max_pickup_min)
+
+
+class WindowSpec(_Strict):
+    start: HHMM
+    end: HHMM
+
+
+class WarmupSpec(_Strict):
+    method: Literal["mser5", "fixed"] = "mser5"
+    min: float = Field(60.0, ge=0)
+
+
+class MeasurementSpec(_Strict):
+    """Janela de medição. Com ``window`` (pico, D4) o aquecimento é fixo e precisa caber antes dela."""
+
+    window: WindowSpec | None = None
+    warmup: WarmupSpec = WarmupSpec()
+
+
+class Scenario(_Strict):
+    name: str
+    seed: int = Field(0, ge=0)
+    horizon_min: float = Field(240.0, gt=0)
+    network: NetworkSpec = NetworkSpec()
+    fleet: FleetSpec = FleetSpec()
+    demand: DemandSpec = DemandSpec()
+    service: ServiceSpec = ServiceSpec()
+    dispatch: DispatchSpec = DispatchSpec()
+    measurement: MeasurementSpec = MeasurementSpec()
+
+    @model_validator(mode="after")
+    def _window_inside_horizon(self) -> Scenario:
+        w = self.measurement.window
+        if w is not None:
+            start, end = hhmm_to_min(w.start), hhmm_to_min(w.end)
+            if not start < end <= self.horizon_min:
+                raise ValueError(f"janela {w.start}–{w.end} precisa ter início < fim ≤ horizonte")
+            if self.measurement.warmup.method != "fixed":
+                raise ValueError("com janela de pico o aquecimento é 'fixed' (MSER-5 supõe estacionariedade)")
+            if start < self.measurement.warmup.min:
+                raise ValueError("o aquecimento fixo precisa caber antes do início da janela")
+        elif self.measurement.warmup.min >= self.horizon_min:
+            raise ValueError("aquecimento maior que o horizonte")
+        return self
+
+    # --- conversões --------------------------------------------------------
+
+    def to_config(self, n_vehicles: int | None = None, seed: int | None = None) -> SimConfig:
+        return SimConfig(
+            grid_size=self.network.size,
+            cell_km=self.network.cell_km,
+            speed_kmh=self.network.speed_kmh,
+            n_vehicles=self.fleet.n_vehicles if n_vehicles is None else n_vehicles,
+            horizon_min=self.horizon_min,
+            demand_per_hour=self.demand.per_hour,
+            demand_profile=self.demand.profile,
+            patience_min=self.demand.patience_min,
+            service_mean_min=self.service.mean_min,
+            seed=self.seed if seed is None else seed,
+        )
+
+    def policy(self) -> DispatchPolicy:
+        return self.dispatch.factory()()
+
+    def fixed_window(self) -> tuple[float, float] | None:
+        """Janela de medição definida no arquivo, ou None se ela depende do aquecimento detectado."""
+        w = self.measurement.window
+        if w is not None:
+            return hhmm_to_min(w.start), hhmm_to_min(w.end)
+        if self.measurement.warmup.method == "fixed":
+            return self.measurement.warmup.min, self.horizon_min
+        return None
+
+
+@dataclass(frozen=True)
+class ScenarioError(Exception):
+    path: str
+    message: str
+
+    def __str__(self) -> str:
+        return f"{self.path}: {self.message}"
+
+
+def load_scenario(path: str | Path) -> Scenario:
+    text = Path(path).read_text(encoding="utf-8")
+    return parse_scenario(text, source=str(path))
+
+
+def parse_scenario(text: str, source: str = "<texto>") -> Scenario:
+    data = yaml.safe_load(text)
+    if not isinstance(data, dict):
+        raise ScenarioError(source, "o cenário precisa ser um mapeamento YAML")
+    _lists_to_tuples(data)
+    return Scenario.model_validate(data)
+
+
+def _lists_to_tuples(d: dict) -> None:
+    # YAML só tem listas; o modo estrito do pydantic exige tupla para campos tuple.
+    for k, v in d.items():
+        if isinstance(v, dict):
+            _lists_to_tuples(v)
+        elif isinstance(v, list):
+            d[k] = tuple(v)

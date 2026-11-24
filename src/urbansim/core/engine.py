@@ -36,9 +36,21 @@ class Simulation:
 
         # Fluxos aleatórios separados: demanda e frota iniciais dependem só da semente,
         # não da política, então políticas diferentes enfrentam o mesmo cenário.
-        demand_rng, fleet_rng = (np.random.default_rng(s) for s in np.random.SeedSequence(cfg.seed).spawn(2))
-        self.requests = requests if requests is not None else generate_requests(cfg, self.network, demand_rng)
-        starts = self.network.sample(fleet_rng, cfg.n_vehicles)
+        demand_ss, fleet_ss, service_ss = np.random.SeedSequence(cfg.seed).spawn(3)
+        self.requests = (
+            requests
+            if requests is not None
+            else generate_requests(cfg, self.network, np.random.default_rng(demand_ss))
+        )
+        # Posições iniciais sorteadas uma a uma: a frota N+1 é a frota N mais um veículo
+        # (sementes comuns entre tamanhos de frota, V5).
+        fleet_rng = np.random.default_rng(fleet_ss)
+        starts = [self.network.sample(fleet_rng, 1)[0] for _ in range(cfg.n_vehicles)]
+        # Modo de teste M/M/c: duração de serviço por pedido, sorteada antes, independente da frota.
+        self.service_min: dict[int, float] = {}
+        if cfg.service_mean_min is not None:
+            draws = np.random.default_rng(service_ss).exponential(cfg.service_mean_min, len(self.requests))
+            self.service_min = {r.id: float(d) for r, d in zip(self.requests, draws, strict=True)}
         self.vehicles = [Vehicle(id=i, location=loc) for i, loc in enumerate(starts)]
         self.pending: dict[int, Request] = {}
 
@@ -48,7 +60,8 @@ class Simulation:
         for r in self.requests:
             yield self.env.timeout(r.requested_at - self.env.now)
             self.pending[r.id] = r
-            self.env.process(self._patience(r))
+            if r.patience is not None:
+                self.env.process(self._patience(r))
             if self.policy.batch_interval is None:
                 self._dispatch()
 
@@ -65,15 +78,16 @@ class Simulation:
 
     def _trip(self, v: Vehicle, r: Request):
         net = self.network
-        to_pickup = net.travel_time(v.location, r.origin)
-        v.empty_km += net.distance_km(v.location, r.origin)
+        test_mode = r.id in self.service_min
+        to_pickup = 0.0 if test_mode else net.travel_time(v.location, r.origin)
+        v.empty_km += 0.0 if test_mode else net.distance_km(v.location, r.origin)
         yield self.env.timeout(to_pickup)
         v.location = r.origin
         v.status = VehicleStatus.OCCUPIED
         r.status, r.pickup_at = RequestStatus.ONBOARD, self.env.now
 
-        ride = net.travel_time(r.origin, r.destination)
-        v.loaded_km += net.distance_km(r.origin, r.destination)
+        ride = self.service_min[r.id] if test_mode else net.travel_time(r.origin, r.destination)
+        v.loaded_km += 0.0 if test_mode else net.distance_km(r.origin, r.destination)
         yield self.env.timeout(ride)
         v.location = r.destination
         v.status = VehicleStatus.IDLE

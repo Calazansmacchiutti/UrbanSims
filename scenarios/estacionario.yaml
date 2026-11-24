@@ -1,0 +1,9 @@
+# Demanda constante, sem janela de pico: o aquecimento é detectado por MSER-5.
+name: estacionario
+seed: 0
+horizon_min: 480
+fleet: {n_vehicles: 40}
+demand: {per_hour: 100, profile: [1.0], patience_min: 10}
+dispatch: {policy: batch, interval_min: 1.0}
+measurement:
+  warmup: {method: mser5}

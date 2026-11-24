@@ -26,7 +26,7 @@ class Request:
     requested_at: float
     origin: Location
     destination: Location
-    patience: float
+    patience: float | None  # min; None = nunca desiste
     status: RequestStatus = RequestStatus.PENDING
     assigned_at: float | None = None
     pickup_at: float | None = None

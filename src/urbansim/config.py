@@ -18,7 +18,7 @@ class SimConfig:
     # Frota
     n_vehicles: int = 50
 
-    # Horizonte simulado
+    # Horizonte simulado (min)
     horizon_min: float = 240.0
 
     # Demanda: taxa média por hora, modulada por um perfil horário
@@ -26,7 +26,11 @@ class SimConfig:
     demand_per_hour: float = 120.0
     demand_profile: tuple[float, ...] = (0.6, 1.0, 1.4, 1.0)
 
-    # Tempo máximo que um pedido espera ser atribuído antes de desistir.
-    patience_min: float = 10.0
+    # Tempo máximo (min) que um pedido espera ser atribuído antes de desistir. None = nunca desiste.
+    patience_min: float | None = 10.0
+
+    # Modo de teste (V1): se definido, a busca dura zero e a viagem dura Exp(média) minutos,
+    # independentemente da rede. Transforma o sistema numa fila M/M/c.
+    service_mean_min: float | None = None
 
     seed: int = 0
