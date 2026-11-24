@@ -5,7 +5,9 @@ Processos:
 - paciência de cada pedido (desiste se não for atribuído a tempo);
 - viagem de cada veículo atribuído (busca -> embarque -> destino);
 - decisões da política, no ritmo definido pelo DecisionScheduler (core/scheduler.py);
-- monitor que amostra, a cada minuto, veículos ocupados e pedidos pendentes.
+- monitor que amostra, a cada minuto, veículos ocupados e pedidos pendentes;
+- com motoristas agentes (agents/): a zona mediadora, em rodadas, e o reposicionamento de cada
+  carro livre que decide mudar de zona. Com o comportamento ``parado`` nada disso é criado.
 
 Tudo o que acontece é gravado no EventLog (core/eventlog.py), de onde saem os KPIs.
 Unidades: minutos e km.
@@ -16,8 +18,9 @@ from dataclasses import asdict, dataclass
 import numpy as np
 import simpy
 
+from urbansim.agents.mediator import DriversConfig, ZoneMediator
 from urbansim.config import SimConfig
-from urbansim.core.entities import Request, RequestStatus, Vehicle, VehicleStatus
+from urbansim.core.entities import AVAILABLE, Request, RequestStatus, Vehicle, VehicleStatus
 from urbansim.core.eventlog import Event, EventLog, Leg, RequestRecord
 from urbansim.core.scheduler import DecisionScheduler
 from urbansim.policies.dispatch.base import DispatchPolicy, SystemState
@@ -47,7 +50,13 @@ class _OpenLeg:
 
 
 class Simulation:
-    def __init__(self, cfg: SimConfig, policy: DispatchPolicy, requests: list[Request] | None = None) -> None:
+    def __init__(
+        self,
+        cfg: SimConfig,
+        policy: DispatchPolicy,
+        requests: list[Request] | None = None,
+        drivers: DriversConfig | None = None,
+    ) -> None:
         self.cfg = cfg
         self.policy = policy
         self.env = simpy.Environment()
@@ -86,6 +95,12 @@ class Simulation:
         )
         for v in self.vehicles:
             self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
+        self.drivers = drivers
+        behavior = drivers.make_behavior() if drivers is not None else None
+        self.mediator = (
+            ZoneMediator(self, drivers, behavior) if behavior is not None and behavior.active else None
+        )
+        self._per_cell = cfg.cell_km / cfg.speed_kmh * 60.0
 
     # --- trechos ---------------------------------------------------------------
 
@@ -125,6 +140,8 @@ class Simulation:
             yield self.env.timeout(r.requested_at - self.env.now)
             self.pending[r.id] = r
             self._event("request_created", r)
+            if self.mediator is not None:
+                self.mediator.on_request(r.origin)
             if r.patience is not None:
                 self.env.process(self._patience(r))
             self.scheduler.notify()
@@ -138,7 +155,8 @@ class Simulation:
 
     def _monitor(self):
         while True:
-            busy = sum(v.status is not VehicleStatus.IDLE for v in self.vehicles)
+            # Ocupado = buscando ou com passageiro (um carro chamado durante o reposicionamento já conta).
+            busy = sum(v.status not in AVAILABLE for v in self.vehicles)
             self._samples.append((self.env.now, busy, len(self.pending)))
             yield self.env.timeout(SAMPLE_EVERY_MIN)
 
@@ -146,10 +164,20 @@ class Simulation:
         net = self.network
         test_mode = r.id in self.service_min
 
+        repositioned = v.free_at is not None
+        if repositioned:
+            # Chamado durante o reposicionamento: termina a quadra antes de ir buscar.
+            if v.free_at > self.env.now:
+                yield self.env.timeout(v.free_at - self.env.now)
+            v.free_at = v.reposition_target = None
+            self._close_reposition(v)
+        v.reposition_target = None
+
         to_pickup = 0.0 if test_mode else net.travel_time(v.location, r.origin)
         pickup_route = (v.location,) if test_mode else net.route(v.location, r.origin)
         pickup_km = 0.0 if test_mode else net.distance_km(v.location, r.origin)
-        self._close_leg(v)
+        if not repositioned:
+            self._close_leg(v)
         self._start_leg(v, VehicleStatus.TO_PICKUP, to_pickup, pickup_route, pickup_km, r.id)
         yield self.env.timeout(to_pickup)
 
@@ -169,19 +197,69 @@ class Simulation:
         self._event("dropoff", r, v)
         self._close_leg(v)
         self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
+        if self.mediator is not None:
+            self.mediator.flag(v)
 
         self.scheduler.notify()
+
+    # --- reposicionamento (agents/) ----------------------------------------------
+
+    def start_reposition(self, v: Vehicle, target) -> None:
+        """Chamado pela zona mediadora: o carro livre vai, por conta própria, até ``target``."""
+        if v.status is not VehicleStatus.IDLE:
+            raise ValueError(f"veículo {v.id} não está livre para reposicionar")
+        route = self.network.route(v.location, target)
+        if len(route) == 1:
+            return
+        self._close_leg(v)
+        steps = len(route) - 1
+        self._start_leg(
+            v, VehicleStatus.REPOSITIONING, steps * self._per_cell, route, steps * self.cfg.cell_km, None
+        )
+        v.reposition_target = target
+        self.env.process(self._reposition(v, route))
+
+    def _reposition(self, v: Vehicle, route):
+        for node in route[1:]:
+            if v.status is not VehicleStatus.REPOSITIONING:
+                return  # chamado pelo despachante: o processo da viagem fecha o trecho
+            v.location, v.free_at = node, self.env.now + self._per_cell
+            yield self.env.timeout(self._per_cell)
+        if v.status is not VehicleStatus.REPOSITIONING:
+            return
+        v.free_at = v.reposition_target = None
+        self._close_leg(v)
+        self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
+        self.mediator.flag(v)
+
+    def _close_reposition(self, v: Vehicle) -> None:
+        """Fecha o reposicionamento no nó em que o carro está agora (rota cortada nas quadras feitas)."""
+        leg = self._open.pop(v.id)
+        steps = round((self.env.now - leg.t_start) / self._per_cell)
+        if steps == 0:
+            return
+        self._legs.append(
+            Leg(
+                vehicle_id=v.id,
+                state=leg.state.value,
+                t_start=leg.t_start,
+                t_end=self.env.now,
+                route=leg.route[: steps + 1],
+                km=steps * self.cfg.cell_km,
+                request_id=None,
+            )
+        )
 
     # --- decisão ---------------------------------------------------------------
 
     def _dispatch(self) -> float | None:
-        idle = [v for v in self.vehicles if v.status is VehicleStatus.IDLE]
+        idle = [v for v in self.vehicles if v.status in AVAILABLE]
         state = SystemState(self.env.now, list(self.pending.values()), idle, self.network)
         pairs, next_at = self.policy.decide(state)
         used_v: set[int] = set()
         n_idle = len(idle)
         for v, r in pairs:
-            if v.id in used_v or r.id not in self.pending or v.status is not VehicleStatus.IDLE:
+            if v.id in used_v or r.id not in self.pending or v.status not in AVAILABLE:
                 raise ValueError(f"{self.policy.name}: atribuição inválida (veículo {v.id}, pedido {r.id})")
             used_v.add(v.id)
             del self.pending[r.id]
@@ -197,6 +275,8 @@ class Simulation:
         self.env.process(self._arrivals())
         self.scheduler.start()
         self.env.process(self._monitor())
+        if self.mediator is not None:
+            self.env.process(self.mediator.process())
         self.env.run(until=self.cfg.horizon_min)
         for v in self.vehicles:
             self._close_leg(v, truncate=True)
@@ -209,6 +289,10 @@ class Simulation:
             requests=[_record(r) for r in self.requests],
             events=self._events,
             samples=self._samples,
+            agents=None
+            if self.mediator is None
+            else {**self.drivers.as_dict(), "zones": self.mediator.zones.as_dict()},
+            decisions=None if self.mediator is None else self.mediator.decisions,
         )
         return SimulationResult(self.cfg, self.policy.name, self.requests, self.vehicles, log)
 

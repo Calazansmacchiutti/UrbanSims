@@ -20,7 +20,6 @@ from urbansim import tolerances as tol
 from urbansim.analysis.plots import line_chart_svg
 from urbansim.analysis.replay import ReplayRun, export_replay
 from urbansim.analysis.warmup import resolve_window
-from urbansim.core.engine import Simulation
 from urbansim.core.kpis import compute_kpis
 
 
@@ -41,7 +40,7 @@ def _contrast_size(result, sla) -> int | None:
 def _replay(scenario, sizes, seed, sla, curve, path, title):
     runs = []
     for n in sizes:
-        log = Simulation(scenario.to_config(n_vehicles=n, seed=seed), scenario.policy()).run().log
+        log = scenario.simulation(n_vehicles=n, seed=seed).run().log
         window = resolve_window(scenario, log)
         runs.append(ReplayRun(f"N = {n}", log, window, compute_kpis(log, window), sla.as_viewer_dict()))
     return export_replay(runs, path, title, curve)

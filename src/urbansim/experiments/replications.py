@@ -16,7 +16,6 @@ from scipy import stats
 
 from urbansim import tolerances as tol
 from urbansim.analysis.warmup import resolve_window
-from urbansim.core.engine import Simulation
 from urbansim.core.kpis import compute_kpis
 
 
@@ -84,7 +83,7 @@ def scenario_runner(scenario, n_vehicles: int | None = None) -> Callable[[int], 
     """KPIs de uma réplica do cenário na janela de medição dele."""
 
     def run_one(seed: int) -> dict[str, float]:
-        log = Simulation(scenario.to_config(n_vehicles=n_vehicles, seed=seed), scenario.policy()).run().log
+        log = scenario.simulation(n_vehicles=n_vehicles, seed=seed).run().log
         return compute_kpis(log, resolve_window(scenario, log)).as_dict()
 
     return run_one

@@ -17,7 +17,7 @@ from pathlib import Path
 from urbansim.core.eventlog import EventLog, Leg
 from urbansim.core.kpis import KPIs
 
-STATES = ("idle", "to_pickup", "occupied")
+STATES = ("idle", "to_pickup", "occupied", "repositioning")
 
 
 def position_at(leg: Leg, t: float, speed_kmh: float, cell_km: float) -> tuple[float, float]:

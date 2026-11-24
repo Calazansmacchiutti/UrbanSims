@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from urbansim.core.eventlog import IDLE, EventLog
+from urbansim.core.eventlog import IDLE, REPOSITIONING, EventLog
 
 Window = tuple[float, float]
 
@@ -24,6 +24,7 @@ class KPIs:
     p90_wait_min: float
     empty_km_share: float  # km sem passageiro / km rodados na janela
     utilization: float  # tempo buscando ou ocupado / (frota x duração da janela)
+    reposition_km_share: float = 0.0  # km reposicionando por conta própria / km rodados (agents/)
 
     def as_dict(self) -> dict[str, float]:
         return asdict(self)
@@ -41,13 +42,17 @@ def compute_kpis(source, window: Window | None = None) -> KPIs:
     waits = np.array([r.wait for r in reqs if r.wait is not None])
     abandoned = sum(r.outcome == "abandoned" for r in reqs)
 
-    empty = loaded = busy = 0.0
+    empty = loaded = busy = repos = 0.0
     for leg in log.legs:
         overlap = min(leg.t_end, t1) - max(leg.t_start, t0)
         if overlap <= 0:
             continue
         km = leg.km * overlap / leg.duration
         if leg.state == IDLE:
+            continue
+        if leg.state == REPOSITIONING:  # livre, rodando sem passageiro: km vazio, mas não ocupado
+            empty += km
+            repos += km
             continue
         busy += overlap
         if leg.state == "to_pickup":
@@ -63,4 +68,5 @@ def compute_kpis(source, window: Window | None = None) -> KPIs:
         p90_wait_min=float(np.percentile(waits, 90)) if len(waits) else float("nan"),
         empty_km_share=empty / (empty + loaded) if empty + loaded else 0.0,
         utilization=busy / capacity if capacity else 0.0,
+        reposition_km_share=repos / (empty + loaded) if empty + loaded else 0.0,
     )

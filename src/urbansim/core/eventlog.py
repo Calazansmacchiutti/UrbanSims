@@ -23,7 +23,7 @@ from pathlib import Path
 
 from urbansim.world.network import Location
 
-IDLE, TO_PICKUP, OCCUPIED = "idle", "to_pickup", "occupied"
+IDLE, TO_PICKUP, OCCUPIED, REPOSITIONING = "idle", "to_pickup", "occupied", "repositioning"
 
 
 @dataclass(frozen=True)
@@ -69,6 +69,24 @@ class Event:
     n_idle: int | None = None  # veículos livres no momento da decisão (só em 'assigned')
 
 
+@dataclass(frozen=True)
+class Decision:
+    """Decisão de um motorista livre (agents/), com o que ele observou."""
+
+    t: float
+    vehicle_id: int
+    action: str  # stay ou goto
+    at: Location
+    target: Location | None
+    zone_from: int
+    zone_to: int
+    demand_from: float  # pedidos por minuto observados na zona de origem
+    demand_to: float
+    supply_from: int | None = None  # carros livres vistos (None = o comportamento não vê a oferta)
+    supply_to: int | None = None
+    reason: str = ""
+
+
 @dataclass
 class EventLog:
     horizon: float
@@ -79,6 +97,10 @@ class EventLog:
     requests: list[RequestRecord] = field(default_factory=list)
     events: list[Event] = field(default_factory=list)
     samples: list[tuple[float, int, int]] = field(default_factory=list)
+    # Só com motoristas agentes (agents/). Sem eles ficam None e não entram no JSON: o log e o
+    # hash continuam idênticos aos de antes da E11.
+    agents: dict | None = None
+    decisions: list[Decision] | None = None
 
     # --- consultas -----------------------------------------------------------
 
@@ -97,7 +119,11 @@ class EventLog:
             "requests": [asdict(x) for x in self.requests],
             "events": [asdict(x) for x in self.events],
             "samples": [list(s) for s in self.samples],
-        }
+        } | (
+            {}
+            if self.agents is None
+            else {"agents": self.agents, "decisions": [asdict(x) for x in self.decisions or []]}
+        )
 
     @classmethod
     def from_dict(cls, d: dict) -> EventLog:
@@ -118,6 +144,15 @@ class EventLog:
             requests=reqs,
             events=[Event(**x) for x in d["events"]],
             samples=[tuple(s) for s in d["samples"]],
+            agents=d.get("agents"),
+            decisions=None
+            if "decisions" not in d
+            else [
+                Decision(
+                    **{**x, "at": loc(x["at"]), "target": None if x["target"] is None else loc(x["target"])}
+                )
+                for x in d["decisions"]
+            ],
         )
 
     def to_json(self) -> str:

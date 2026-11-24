@@ -22,6 +22,14 @@ demand:
 dispatch:
   policy: nearest
 
+drivers:
+  behavior: parado      # parado | segue_demanda | segue_oportunidade | plataforma (PLANO §6)
+  zone_km: 1.5          # 7 x 7 zonas de 3 x 3 nós
+  memory_min: 15        # mapa de calor: pedidos dos últimos 15 min
+  round_min: 0.5        # rodada da zona mediadora
+  reconsider_min: 5     # parado há 5 min, decide de novo
+  temperature_min: 2    # logit: quanto o motorista "erra" ao escolher
+
 measurement:
   window: {start: "02:00", end: "03:00"}   # pico medido como regime próprio (D4)
   warmup: {method: fixed, min: 60}

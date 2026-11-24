@@ -11,13 +11,14 @@ Unidades: minutos, km, km/h, pedidos por hora.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Annotated, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
+from urbansim.agents.mediator import DriversConfig
 from urbansim.config import SimConfig
 from urbansim.policies.dispatch import BatchHungarianPolicy, NearestVehiclePolicy
 from urbansim.policies.dispatch.base import DispatchPolicy
@@ -89,6 +90,29 @@ class DispatchSpec(_Strict):
         return lambda: BatchHungarianPolicy(batch_interval=interval, max_pickup_min=self.max_pickup_min)
 
 
+class DriversSpec(_Strict):
+    """Motoristas como agentes (PLANO §6). ``parado`` é o comportamento de antes da E11."""
+
+    behavior: str = "parado"
+    zone_km: float = Field(1.5, gt=0)
+    memory_min: float = Field(15.0, gt=0)
+    round_min: float = Field(0.5, gt=0)
+    reconsider_min: float = Field(5.0, gt=0)
+    temperature_min: float = Field(2.0, gt=0)
+
+    @field_validator("behavior")
+    @classmethod
+    def _known_behavior(cls, v: str) -> str:
+        from urbansim.agents import BEHAVIORS
+
+        if v not in BEHAVIORS:
+            raise ValueError(f"comportamento desconhecido '{v}'; opções: {', '.join(BEHAVIORS)}")
+        return v
+
+    def config(self) -> DriversConfig:
+        return DriversConfig(**self.model_dump())
+
+
 class WindowSpec(_Strict):
     start: HHMM
     end: HHMM
@@ -115,6 +139,7 @@ class Scenario(_Strict):
     demand: DemandSpec = DemandSpec()
     service: ServiceSpec = ServiceSpec()
     dispatch: DispatchSpec = DispatchSpec()
+    drivers: DriversSpec = DriversSpec()
     measurement: MeasurementSpec = MeasurementSpec()
 
     @model_validator(mode="after")
@@ -150,6 +175,15 @@ class Scenario(_Strict):
 
     def policy(self) -> DispatchPolicy:
         return self.dispatch.factory()()
+
+    def simulation(self, n_vehicles: int | None = None, seed: int | None = None, behavior: str | None = None):
+        """Monta a simulação de uma réplica. ``behavior`` troca o comportamento dos motoristas."""
+        from urbansim.core.engine import Simulation
+
+        drivers = self.drivers.config()
+        if behavior is not None:
+            drivers = replace(drivers, behavior=behavior)
+        return Simulation(self.to_config(n_vehicles=n_vehicles, seed=seed), self.policy(), drivers=drivers)
 
     def fixed_window(self) -> tuple[float, float] | None:
         """Janela de medição definida no arquivo, ou None se ela depende do aquecimento detectado."""

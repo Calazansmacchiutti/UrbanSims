@@ -21,7 +21,6 @@ import numpy as np
 
 from urbansim import tolerances as tol
 from urbansim.analysis.warmup import resolve_window
-from urbansim.core.engine import Simulation
 from urbansim.sizing import analytic
 from urbansim.sizing.offline_bound import realized_bound, reference_floor
 from urbansim.sizing.profiles import ServiceProfile
@@ -194,7 +193,7 @@ class FleetSizer:
         # Pisos com futuro conhecido, nas réplicas de N* (até 10, para não pesar).
         floors, realized = [], []
         for seed in list(seeds)[:10]:
-            sim = Simulation(sc.to_config(n_vehicles=n_hat, seed=seed), sc.policy())
+            sim = sc.simulation(n_vehicles=n_hat, seed=seed)
             log = sim.run().log
             w = resolve_window(sc, log)
             floors.append(reference_floor(log, sim.network, w, sla.p90_wait_max_min).n_vehicles)

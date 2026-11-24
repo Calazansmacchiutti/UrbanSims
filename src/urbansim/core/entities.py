@@ -18,6 +18,11 @@ class VehicleStatus(Enum):
     IDLE = "idle"
     TO_PICKUP = "to_pickup"
     OCCUPIED = "occupied"
+    REPOSITIONING = "repositioning"  # livre, indo por conta própria para outra zona (agents/)
+
+
+# Veículos que o despachante pode chamar.
+AVAILABLE = (VehicleStatus.IDLE, VehicleStatus.REPOSITIONING)
 
 
 @dataclass
@@ -48,3 +53,7 @@ class Vehicle:
     location: Location
     status: VehicleStatus = VehicleStatus.IDLE
     trips: int = 0  # km e tempo ocupado ficam no EventLog, não aqui
+    # Durante o reposicionamento, ``location`` é o próximo nó da rota e ``free_at`` o instante em que
+    # o carro chega nele: chamado no meio da quadra, ele termina a quadra e só então vai buscar.
+    free_at: float | None = None
+    reposition_target: tuple[int, int] | None = None

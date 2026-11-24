@@ -8,7 +8,6 @@ from pydantic import ValidationError
 
 from urbansim import tolerances as tol
 from urbansim.analysis.warmup import resolve_window
-from urbansim.core.engine import Simulation
 from urbansim.core.kpis import compute_kpis
 from urbansim.experiments.replications import adaptive_replications, scenario_runner
 from urbansim.experiments.scenario import Scenario, ScenarioError, load_scenario
@@ -26,7 +25,7 @@ def cmd_run(a: argparse.Namespace) -> None:
     if a.ci:
         return _run_ci(sc, a)
     cfg = sc.to_config(n_vehicles=a.vehicles, seed=a.seed)
-    res = Simulation(cfg, sc.policy()).run()
+    res = sc.simulation(n_vehicles=a.vehicles, seed=a.seed).run()
     window = resolve_window(sc, res.log)
     k = compute_kpis(res, window)
     how = "MSER-5" if sc.fixed_window() is None else "do cenário"
@@ -74,7 +73,7 @@ def cmd_verify(a: argparse.Namespace) -> None:
         f" faixa aceita {V2_SLOPE_RANGE} · {ok}"
     )
     sc = load_scenario(a.scenario)
-    log = Simulation(sc.to_config(), sc.policy()).run().log
+    log = sc.simulation().run().log
     v3 = little(log, resolve_window(sc, log))
     ok = "passa" if v3.passed else "FALHA"
     print(
@@ -95,7 +94,7 @@ def cmd_replay(a: argparse.Namespace) -> None:
         sizes.append(a.compare)
     runs = []
     for n in sizes:
-        log = Simulation(sc.to_config(n_vehicles=n, seed=a.seed), sc.policy()).run().log
+        log = sc.simulation(n_vehicles=n, seed=a.seed).run().log
         window = resolve_window(sc, log)
         runs.append(ReplayRun(f"N = {n}", log, window, compute_kpis(log, window)))
     seed = sc.seed if a.seed is None else a.seed
