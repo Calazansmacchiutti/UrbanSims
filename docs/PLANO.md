@@ -648,3 +648,57 @@ O gate de não inferioridade é novo: `sentido: nao_pior`, passa se o IC ficar i
 **Piloto de τ (E24, sementes 100–129):** soma das esperas p90 (motorista e plataforma v2, `base` N = 75 e
 `centro_movel` N = 85): τ = 15 → 27,12; 30 → 27,29; 60 → 28,73; 120 → 30,06. **Fica τ = 15 min.** Com τ
 grande o `centro_movel` piora (8,65 min para o motorista com τ = 120), o mesmo defeito do `historico`.
+
+## 13. Resultado: previsão que esquece e motorista que recusa (25/11/2026)
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| Plano | `5dec5ff` | §12, critério registrado antes de rodar |
+| E24 | `532b243` | `demand_view: recente`; piloto escolheu τ = 15 min |
+| E25–E26 | `c4fb6db` | D2 (`reject_pickup_min`), pares proibidos nos despachantes, gate `nao_pior` |
+| E27 | este commit | 7 variantes × 4 desenhos, 19.320 simulações em 29 min (8 processos, sem faltar memória) |
+
+Resumo: [resultados/ab_recente_recusa_ride_hailing_resumo/](resultados/ab_recente_recusa_ride_hailing_resumo/resumo.md),
+com o gráfico de floresta e os relatórios de cada desenho.
+
+| Gate | Pergunta | base | **centro_movel** | demanda_baixa | despacho_lote |
+| --- | --- | --- | --- | --- | --- |
+| E1 | O `recente` corrige o `centro_movel`? (motorista) | — | **passa** −14,6% [−15,8; −11,8] | — | — |
+| E1p | … para a plataforma? | — | **passa** −6,7% [−8,0; −5,6] | — | — |
+| E2 | O `recente` não piora? (motorista) | **não passa** +1,3% [0,0; +2,7] | passa | não passa | não passa |
+| E2p | … para a plataforma? | **não passa** +1,3% [0,0; +2,7] | passa | não passa | não passa |
+| E3 | O `recente` ganha da memória crua? | não passa −1,3% [−1,3; +1,3] | não passa 0,0% | não passa −4,1% [−6,0; 0,0] | não passa |
+| Q3r | A coordenação rende com o `recente`? | não passa 0,0% [0,0; +2,7] | não passa −1,2% | não passa | não passa |
+| D2a | A recusa custa carros? (motorista) | **não passa** −1,3% [−2,7; 0,0] | não passa −2,1% | não passa | não passa |
+| D2p | … com a plataforma? | **não passa** −2,7% [−2,7; 0,0] | não passa **−2,2% [−3,4; −1,1]** | não passa | não passa |
+| Q3d | A coordenação rende com a recusa? | não passa +1,4% [−1,3; +2,7] | **passa** +8,0% [+5,6; +10,3] | não passa | não passa |
+
+(E1 só decide no `centro_movel`, a pergunta dele; nos outros desenhos a mesma comparação é a do E2.)
+
+### O que a execução revelou (para discutir)
+
+1. **O `recente` corrige o `centro_movel`, mas não sai de graça.** Ele devolve 14 carros ao motorista
+   (96 → 82) e 6 à plataforma (89 → 83). No desenho principal, porém, a não inferioridade **não passa**: o IC vai
+   de 0 a +2,7%, então esquecer pode custar até 2 carros onde o padrão é estável.
+2. **Com τ = 15 min, o `recente` virou a memória.** Ele não ganha da memória crua em nenhum desenho (E3), e no
+   `centro_movel` os dois dão o mesmo N\* (82). O piloto escolheu τ curto porque misturou um desenho que pede
+   memória longa com um que pede memória curta. **Nenhuma previsão vence nos dois:** o `historico` é a melhor com
+   padrão estável, a memória (ou o `recente`) com padrão que anda. O próximo passo natural é uma previsão que
+   detecte a mudança e escolha, em vez de uma média fixa.
+3. **A recusa não custa carros; o sinal é o contrário da hipótese.** Nenhum D2 passa no sentido registrado (custo
+   acima de +1%). As estimativas são todas ≤ 0, e no `centro_movel` a plataforma com recusa precisa de **menos**
+   carros, com IC inteiro abaixo de −1% (−2,2% [−3,4; −1,1]). Leitura: recusar buscas longas evita que um carro
+   passe 10 min indo buscar alguém que outro carro, logo ali, pegaria antes. É o mesmo efeito do limite de busca
+   do despacho em lote. Como o sentido não foi o registrado, isso fica como **achado a confirmar**, não como gate.
+4. **A coordenação continua sem ganho demonstrado com padrão estável**, agora também com recusa (Q3d, IC de
+   −1,3% a +2,7% no principal). O único lugar onde ela passa é o `centro_movel` com `historico` (+8%), o mesmo da
+   §11: a plataforma limita o estrago da previsão errada. A hipótese da §9 (coordenar rende mais quando o
+   motorista recusa) **não se confirma** no desenho principal.
+
+### Pendências deixadas para você
+
+- Decidir se vale uma **previsão que detecta mudança** (por exemplo, compara `historico` e memória e usa a que
+  errou menos na última meia hora). É a única ideia que poderia passar no E2 e no E1 ao mesmo tempo.
+- Decidir se o achado 3 (recusar buscas longas reduz a frota) vira um teste registrado: gate com sentido `menor`
+  e uma grade de limites (por exemplo [2, 6], [4, 12], [8, 20] min).
+- A camada de custo (M1.4) continua pendente.
