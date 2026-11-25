@@ -154,3 +154,83 @@ drivers:
     assert cfg.platform == PlatformConfig(count_incoming=True, target_exponent=0.667, max_travel_min=10)
     with pytest.raises(Exception, match="demand_view"):
         parse_scenario("name: t\ndrivers: {demand_view: x}")
+
+
+# --- E18: variantes no compare -------------------------------------------------------
+
+
+def test_with_drivers_merges_platform_fields():
+    from urbansim.sizing.compare import with_drivers
+
+    sc = parse_scenario("name: x\ndrivers: {zone_km: 2.0, platform: {target_exponent: 0.5}}\n")
+    sc2 = with_drivers(sc, {"behavior": "plataforma", "platform": {"count_incoming": True}})
+    assert sc2.drivers.zone_km == 2.0 and sc2.drivers.behavior == "plataforma"
+    assert sc2.drivers.platform.count_incoming and sc2.drivers.platform.target_exponent == 0.5
+    assert sc.drivers.platform.count_incoming is False
+
+
+def test_variant_without_changes_is_the_base_behavior():
+    from urbansim.sizing.compare import with_behavior, with_drivers
+
+    sc = parse_scenario("name: x\nhorizon_min: 90\nnetwork: {size: 9}\nfleet: {n_vehicles: 8}\n")
+    a = with_drivers(sc, {"behavior": "plataforma"}).simulation(seed=1).run().log
+    b = with_behavior(sc, "plataforma").simulation(seed=1).run().log
+    assert a.digest() == b.digest()
+
+
+def test_load_variants_file():
+    from urbansim.sizing.compare import load_variants
+
+    vs = load_variants("scenarios/variantes_plataforma.yaml")
+    assert vs.reference == "plataforma_v2" and vs.replicas_min == 40
+    assert vs.variants["plataforma"] == {"behavior": "plataforma"}
+    sc = parse_scenario("name: x\n")
+    from urbansim.sizing.compare import with_drivers
+
+    for ov in vs.variants.values():  # toda variante é um drivers: válido
+        with_drivers(sc, ov)
+    assert all(a in vs.variants and b in vs.variants for a, b in vs.replays)
+
+
+def test_load_variants_rejects_unknown_reference(tmp_path):
+    from urbansim.sizing.compare import load_variants
+
+    f = tmp_path / "v.yaml"
+    f.write_text("reference: z\nvariants: {a: {behavior: plataforma}}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="referência"):
+        load_variants(f)
+
+
+def test_compare_with_variants_end_to_end(tmp_path):
+    import json
+
+    from urbansim.cli import main
+
+    scenario = tmp_path / "mini.yaml"
+    scenario.write_text(
+        "name: mini\n"
+        "horizon_min: 120\n"
+        "network: {size: 11, cell_km: 0.5, speed_kmh: 25}\n"
+        "demand: {per_hour: 60, profile: [0.6, 1.4], patience_min: 10}\n"
+        "drivers: {zone_km: 1.5}\n"
+        "measurement: {window: {start: '01:00', end: '02:00'}, warmup: {method: fixed, min: 60}}\n",
+        encoding="utf-8",
+    )
+    variants = tmp_path / "escada.yaml"
+    variants.write_text(
+        "reference: v2\n"
+        "variants:\n"
+        "  v1: {behavior: plataforma}\n"
+        "  v2: {behavior: plataforma, demand_view: modelo, platform: {count_incoming: true}}\n"
+        "  motorista: {behavior: segue_oportunidade, demand_view: modelo}\n"
+        "replays: [[v1, v2]]\n",
+        encoding="utf-8",
+    )
+    main(["compare", str(scenario), "--variants", str(variants), "--out", str(tmp_path)])
+    out = tmp_path / "mini_ride_hailing_escada"
+    res = json.loads((out / "resultado.json").read_text(encoding="utf-8"))
+    assert set(res) == {"v1", "v2", "motorista"}
+    md = (out / "relatorio.md").read_text(encoding="utf-8")
+    assert "## Variantes" in md and "`platform.count_incoming: True`" in md
+    assert "`motorista`: " in md and "de `v2`" in md and "--variants" in md
+    assert (out / "replay_v1_x_v2.html").exists()

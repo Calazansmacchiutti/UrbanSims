@@ -6,16 +6,22 @@ comportamentos: os mesmos pedidos chegam nas mesmas horas e lugares.
 
 Preço da anarquia = N* do motorista autônomo / N* da plataforma coordenando. Acima de 1, a falta
 de coordenação custa carros; perto de 1, os motoristas sozinhos já chegam onde a plataforma chegaria.
+
+Variantes (E18, PLANO §8): em vez de só trocar o comportamento, cada variante é um nome e o que ela
+muda em ``drivers:`` (por exemplo a previsão da demanda ou um componente da plataforma). Um arquivo
+YAML lista as variantes, a referência do preço da anarquia, o mínimo de réplicas e os replays.
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from datetime import date
 from html import escape
 from pathlib import Path
+
+import yaml
 
 from urbansim import tolerances as tol
 from urbansim.analysis.replay import ReplayRun, export_replay
@@ -31,10 +37,46 @@ COLORS = {
     "plataforma": "#2f6fdf",
 }
 AUTONOMOUS = ("segue_demanda", "segue_oportunidade")
+PALETTE = ("#7a4fc9", "#c9871f", "#2f9e57", "#c23f86", "#4f7a9e", "#9e4f4f", "#1d1f24")
+
+
+def with_drivers(scenario, overrides: Mapping):
+    """Cópia do cenário com ``drivers`` alterado; ``platform`` é mesclado campo a campo."""
+    from urbansim.experiments.scenario import DriversSpec
+
+    d = scenario.drivers.model_dump()
+    for k, v in overrides.items():
+        d[k] = {**d[k], **v} if k == "platform" else v
+    return scenario.model_copy(update={"drivers": DriversSpec(**d)})
 
 
 def with_behavior(scenario, behavior: str):
-    return scenario.model_copy(update={"drivers": scenario.drivers.model_copy(update={"behavior": behavior})})
+    return with_drivers(scenario, {"behavior": behavior})
+
+
+@dataclass(frozen=True)
+class VariantSet:
+    variants: dict[str, dict]  # nome -> o que muda em drivers:
+    reference: str = "plataforma"  # denominador do preço da anarquia
+    replicas_min: int | None = None
+    replays: tuple[tuple[str, str], ...] = ()  # pares lado a lado, no N* da referência
+
+    @classmethod
+    def from_behaviors(cls, behaviors) -> VariantSet:
+        return cls({b: {"behavior": b} for b in behaviors})
+
+
+def load_variants(path: str | Path) -> VariantSet:
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    variants = {name: dict(ov or {}) for name, ov in data["variants"].items()}
+    ref = data.get("reference", "plataforma")
+    if ref not in variants:
+        raise ValueError(f"a referência '{ref}' não está entre as variantes")
+    replays = tuple(tuple(pair) for pair in data.get("replays", []))
+    for pair in replays:
+        if len(pair) != 2 or any(v not in variants for v in pair):
+            raise ValueError(f"replay inválido {pair}: cada replay é um par de variantes conhecidas")
+    return VariantSet(variants, ref, data.get("replicas_min"), replays)
 
 
 @dataclass(frozen=True)
@@ -42,11 +84,22 @@ class Comparison:
     scenario: str
     profile: str
     results: dict[str, SizingResult]
+    reference: str = "plataforma"
+    variants: dict[str, dict] | None = None  # None = cada nome é um comportamento
+
+    def overrides(self, name: str) -> dict:
+        return (self.variants or {}).get(name, {"behavior": name})
+
+    def behavior_of(self, name: str) -> str:
+        return self.overrides(name).get("behavior", "parado")
+
+    def autonomous(self) -> list[str]:
+        return [n for n in self.results if self.behavior_of(n) in AUTONOMOUS]
 
     def price_of_anarchy(self, behavior: str) -> float | None:
-        if "plataforma" not in self.results or behavior not in self.results:
+        if self.reference not in self.results or behavior not in self.results:
             return None
-        return self.results[behavior].n_star / self.results["plataforma"].n_star
+        return self.results[behavior].n_star / self.results[self.reference].n_star
 
     def saving_vs_parado(self, behavior: str) -> int | None:
         if "parado" not in self.results:
@@ -60,19 +113,28 @@ def compare_behaviors(
     behaviors=BEHAVIORS,
     workers: int = 1,
     progress: Callable[[str], None] | None = None,
+    variants: VariantSet | None = None,
 ) -> Comparison:
     progress = progress or (lambda m: None)
+    vs = variants or VariantSet.from_behaviors(behaviors)
+    extra = {} if vs.replicas_min is None else {"replicas_min": vs.replicas_min}
     results = {}
-    for b in behaviors:
-        progress(f"{b}:")
+    for name, ov in vs.variants.items():
+        progress(f"{name}:")
         sizer = FleetSizer(
-            with_behavior(scenario, b), profile, workers=workers, progress=lambda m: progress("  " + m)
+            with_drivers(scenario, ov),
+            profile,
+            workers=workers,
+            progress=lambda m: progress("  " + m),
+            **extra,
         )
         try:
-            results[b] = sizer.min_fleet()
+            results[name] = sizer.min_fleet()
         finally:
             sizer.evaluator.close()
-    return Comparison(scenario.name, profile.name, results)
+    return Comparison(
+        scenario.name, profile.name, results, vs.reference, None if variants is None else dict(vs.variants)
+    )
 
 
 # --- relatório -------------------------------------------------------------------
@@ -119,7 +181,7 @@ def _curves_svg(
         )
         out.append(f'<text x="{L + 4}" y="{Y(limit) - 5:.1f}" fill="#d23c3c">meta {fmt(limit)}</text>')
     for k, (b, s) in enumerate(series.items()):
-        c = COLORS.get(b, "#1d1f24")
+        c = COLORS.get(b) or PALETTE[k % len(PALETTE)]
         line = " ".join(f"{X(p['n']):.1f},{Y(p[key]):.1f}" for p in sorted(s, key=lambda p: p["n"]))
         out.append(f'<polyline points="{line}" fill="none" stroke="{c}" stroke-width="2"/>')
         n_star = cmp.results[b].n_star
@@ -135,18 +197,27 @@ def _curves_svg(
     return "\n".join(out)
 
 
-def _replay(scenario, sides, seed, sla, path, title):
+def _replay(scenario, sides, seed, sla, path, title, cmp: Comparison | None = None):
+    """Replay lado a lado; cada lado é (N, nome do comportamento ou da variante)."""
     runs = []
     for n, b in sides:
-        log = scenario.simulation(n_vehicles=n, seed=seed, behavior=b).run().log
-        window = resolve_window(scenario, log)
+        sc = with_drivers(scenario, cmp.overrides(b)) if cmp is not None else with_behavior(scenario, b)
+        log = sc.simulation(n_vehicles=n, seed=seed).run().log
+        window = resolve_window(sc, log)
         runs.append(ReplayRun(f"{b} · N = {n}", log, window, compute_kpis(log, window), sla.as_viewer_dict()))
     return export_replay(runs, path, title)
 
 
 def write_comparison_report(
-    cmp: Comparison, scenario, profile, outdir: str | Path, replay_seed: int = 0
+    cmp: Comparison,
+    scenario,
+    profile,
+    outdir: str | Path,
+    replay_seed: int = 0,
+    replays_of: tuple[tuple[str, str], ...] = (),
+    variants_path: str | None = None,
 ) -> Path:
+    variants_arg = f" --variants {Path(variants_path).as_posix()}" if variants_path else ""
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     sla = profile.sla
@@ -167,7 +238,14 @@ def write_comparison_report(
     )
 
     replays = []
-    if "segue_oportunidade" in res:
+    if cmp.variants is not None:
+        n = res[cmp.reference].n_star
+        for a, b in replays_of:
+            fname, what = f"replay_{a}_x_{b}.html", f"{a} contra {b}"
+            title = f"{scenario.name} · {what} · N = {n} · réplica {replay_seed}"
+            _replay(scenario, [(n, a), (n, b)], replay_seed, sla, out / fname, title, cmp)
+            replays.append((fname, what, n))
+    elif "segue_oportunidade" in res:
         n = res["segue_oportunidade"].n_star
         pairs = [
             ("parado", "replay_parado_x_oportunidade.html", "parado contra segue_oportunidade"),
@@ -204,14 +282,14 @@ def write_comparison_report(
             f"| `{b}` | **{r.n_star}** | [{r.ci[0]:.0f}, {r.ci[1]:.0f}] | {k['p90_wait_min']:.2f} | {k['utilization']:.1%} | "
             f"{k['empty_km_share']:.1%} | {k.get('reposition_km_share', 0.0):.1%} | "
             f"{_saving(sav) if b != 'parado' else '—'} | "
-            f"{'—' if poa is None or b == 'plataforma' else f'{poa:.2f}'} |"
+            f"{'—' if poa is None or b == cmp.reference else f'{poa:.2f}'} |"
         )
     reps = "\n".join(f"- `{f}`: {w}, N = {n}, mesma semente" for f, w, n in replays) or "- nenhum"
     poa_lines = []
-    for b in AUTONOMOUS:
+    for b in cmp.autonomous():
         poa = cmp.price_of_anarchy(b)
         if poa is not None:
-            poa_lines.append(f"- `{b}`: {res[b].n_star} / {res['plataforma'].n_star} = **{poa:.2f}**")
+            poa_lines.append(f"- `{b}`: {res[b].n_star} / {res[cmp.reference].n_star} = **{poa:.2f}**")
     warnings = [f"- `{b}`: {w}" for b, r in res.items() for w in r.warnings]
     md = f"""# N\\* por comportamento dos motoristas: {scenario.name} · perfil `{profile.name}`
 
@@ -226,7 +304,7 @@ Mesmo cenário, mesma demanda e mesmas sementes. Só muda quem decide para onde 
 
 Meta: espera p90 ≤ {sla.p90_wait_max_min} min e abandono ≤ {sla.abandon_max:.0%}.
 
-## Preço da anarquia (N\\* do motorista autônomo / N\\* da plataforma)
+## Preço da anarquia (N\\* do motorista autônomo / N\\* de `{cmp.reference}`)
 
 {chr(10).join(poa_lines) or "- não calculado (falta a plataforma)"}
 
@@ -242,14 +320,7 @@ Meta: espera p90 ≤ {sla.p90_wait_max_min} min e abandono ≤ {sla.abandon_max:
 
 Clique num carro para ver a ficha: o que ele observou e o que decidiu.
 
-## Comportamentos
-
-| Nome | Quem decide | O que vê |
-| --- | --- | --- |
-| `parado` | ninguém | — (fica onde deixou o passageiro) |
-| `segue_demanda` | cada motorista | pedidos dos últimos {scenario.drivers.memory_min:.0f} min por zona |
-| `segue_oportunidade` | cada motorista | pedidos e carros livres por zona |
-| `plataforma` | a plataforma, por todos | a frota inteira; divide os livres na proporção da demanda (problema de transporte) |
+{_variants_table(cmp, scenario)}
 
 Zonas de {scenario.drivers.zone_km} km; rodada de {scenario.drivers.round_min} min; reconsideração a cada
 {scenario.drivers.reconsider_min:.0f} min parado; temperatura do logit {scenario.drivers.temperature_min} min.
@@ -261,7 +332,7 @@ Zonas de {scenario.drivers.zone_km} km; rodada de {scenario.drivers.round_min} m
 ## Como reproduzir
 
 ```bash
-uv run urbansim compare scenarios/{scenario.name}.yaml --profile {profile.name} --workers 12
+uv run urbansim compare scenarios/{scenario.name}.yaml --profile {profile.name} --workers 12{variants_arg}
 ```
 
 {sum(r.n_runs for r in res.values())} simulações.
@@ -273,6 +344,31 @@ uv run urbansim compare scenarios/{scenario.name}.yaml --profile {profile.name} 
     path = out / "relatorio.md"
     path.write_text(md, encoding="utf-8")
     return path
+
+
+def _variants_table(cmp: Comparison, scenario) -> str:
+    if cmp.variants is None:
+        mem = f"{scenario.drivers.memory_min:.0f}"
+        return "\n".join(
+            [
+                "## Comportamentos",
+                "",
+                "| Nome | Quem decide | O que vê |",
+                "| --- | --- | --- |",
+                "| `parado` | ninguém | — (fica onde deixou o passageiro) |",
+                f"| `segue_demanda` | cada motorista | pedidos dos últimos {mem} min por zona |",
+                "| `segue_oportunidade` | cada motorista | pedidos e carros livres por zona |",
+                "| `plataforma` | a plataforma, por todos | a frota inteira; divide os livres na proporção"
+                " da demanda (problema de transporte) |",
+            ]
+        )
+    rows = ["## Variantes", "", "| Nome | O que muda em `drivers:` |", "| --- | --- |"]
+    for name, ov in cmp.variants.items():
+        flat = {k: v for k, v in ov.items() if k != "platform"}
+        flat.update({f"platform.{k}": v for k, v in ov.get("platform", {}).items()})
+        what = ", ".join(f"`{k}: {v}`" for k, v in flat.items()) or "—"
+        rows.append(f"| `{name}` | {what} |")
+    return "\n".join(rows)
 
 
 def _saving(sav: int | None) -> str:
