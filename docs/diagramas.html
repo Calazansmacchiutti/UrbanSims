@@ -321,6 +321,16 @@ flowchart LR
     M1[&quot;segue_oportunidade&lt;br/&gt;N* = 77&quot;] --&gt;|&quot;−2: só a previsão historico&quot;| M2[&quot;segue_oportunidade&lt;br/&gt;+ historico · N* = 75&quot;]
     P2 -.-&gt;|&quot;preço da anarquia 75/75 = 1,00&quot;| M2
 </pre>
+<h2>PLANO.md · 10.2 IC pareado de ΔN\* (item 1)</h2>
+<pre class="mermaid">
+flowchart LR
+    S[&quot;Sementes 0…R−1&lt;br/&gt;(as mesmas nos dois braços)&quot;] --&gt; B[&quot;Bootstrap: sorteia R sementes&lt;br/&gt;com reposição, 2.000 vezes&quot;]
+    B --&gt; A[&quot;N*ₐ com essas sementes&lt;br/&gt;(vizinhança de N*ₐ)&quot;]
+    B --&gt; C[&quot;N*_b com as mesmas sementes&lt;br/&gt;(vizinhança de N*_b)&quot;]
+    A --&gt; D[&quot;Δ relativa = (N*_b − N*ₐ) / N*ₐ&quot;]
+    C --&gt; D
+    D --&gt; I[&quot;IC 95% da Δ&quot;]
+</pre>
 <h2>REQUISITOS.md · Resumo</h2>
 <pre class="mermaid">
 flowchart LR

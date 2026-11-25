@@ -404,3 +404,84 @@ flowchart LR
   `replay_segue_oportunidade_modelo_x_plataforma_v2.html`.
 - Decidir o próximo degrau: um cenário em que a coordenação deveria render (demanda que se desloca), D2
   (aceitar e recusar), ou a camada de custo (M1.4), onde B, C e D aparecem.
+
+## 10. Proposta: teste A/B com controle embaralhado, em três desenhos (E20–E23)
+
+> **Aguarda aprovação.** Pedido em 25/11/2026: IC pareado (1), controle embaralhado (3) e mais de um desenho.
+> Inspiração: `logistic-data-assesment` (bootstrap pareado da diferença relativa, efeito mínimo, controle
+> embaralhado, desenho principal e de sensibilidade, critério escrito antes de rodar).
+
+### 10.1 O que os projetos de referência fazem
+
+| Projeto | Réplicas e IC | Controle negativo | Mais de um desenho | Como expõe |
+| --- | --- | --- | --- | --- |
+| FleetPy | uma semente por cenário, sem IC | não | cenários são linhas de parâmetros; liga e desliga `op_repo_method` | `standard_eval.csv` por cenário; replay em pyplot |
+| AMoDeus | não documentado no repositório | não | cenários do MATSim | não documentado no repositório (o README aponta para o `amod`) |
+| amod-abm | uma rodada, médias | não | um cenário (Boston) | `print_results`, animação mp4 |
+| gnn-rl-for-amod | uma semente, sem IC | não | um cenário (NYC 4 × 4) | logs |
+| ridepy | não documenta sementes | não | `SimulationSet` com produto de parâmetros | parquet por rodada |
+| **logistic-data-assesment** | **bootstrap pareado nos cenários, diferença relativa** | **grafo embaralhado, como diagnóstico ou veto** | **desenho principal + dois de sensibilidade** | **linha de gate "passa / não passa" e tabela-resumo por desenho** |
+
+Leitura: os simuladores de frota mostram a política, mas não testam se a diferença é real. O padrão a copiar é o
+do `logistic-data-assesment`. A lição dele que mais pesa aqui: **com números aleatórios comuns, o IC pareado
+fica tão estreito que um efeito irrelevante passa**. Por isso o critério tem um efeito mínimo.
+
+### 10.2 IC pareado de ΔN\* (item 1)
+
+Hoje comparo dois N\* vendo se os ICs se sobrepõem. Com as mesmas sementes, o certo é sortear **as mesmas
+sementes para os dois braços** em cada linha do bootstrap e calcular N\*ₐ e N\*_b com elas:
+
+```mermaid
+flowchart LR
+    S["Sementes 0…R−1<br/>(as mesmas nos dois braços)"] --> B["Bootstrap: sorteia R sementes<br/>com reposição, 2.000 vezes"]
+    B --> A["N*ₐ com essas sementes<br/>(vizinhança de N*ₐ)"]
+    B --> C["N*_b com as mesmas sementes<br/>(vizinhança de N*_b)"]
+    A --> D["Δ relativa = (N*_b − N*ₐ) / N*ₐ"]
+    C --> D
+    D --> I["IC 95% da Δ"]
+```
+
+### 10.3 Controles embaralhados (item 3)
+
+O achado da §9 é "informação rende": o ganho vem do padrão espacial que o `historico` aprende. Dois controles
+testam isso, como o par "sem grafo / grafo embaralhado" do outro projeto:
+
+| Controle | O que a previsão vê | Se der o mesmo N\* que o `historico`, o ganho vinha de… |
+| --- | --- | --- |
+| `uniforme` | o total recente, dividido igualmente entre as zonas (nenhum padrão) | suavizar a memória ruidosa, não do padrão |
+| `embaralhado` | o padrão do `historico`, com as zonas permutadas (uma permutação fixa por réplica) | qualquer padrão estável, mesmo no lugar errado |
+
+### 10.4 Três desenhos (item 4)
+
+| Desenho | O que muda | Por que |
+| --- | --- | --- |
+| **principal** | cenário base | é o da §9; decide |
+| `centro_movel` | o centro da demanda anda de um canto para o outro ao longo do dia | padrão espacial que muda: o `historico` aprende o lugar errado; é onde coordenar e prever devem render |
+| `demanda_baixa` | 60 pedidos por hora em vez de 120 | onde a manada apareceu na V6b; poucos carros livres, a oferta pesa mais |
+
+Variantes em cada desenho: `plataforma` (E15), `plataforma_v2` com `historico` e com `modelo`,
+`segue_oportunidade` com `memoria`, `historico` e `modelo`, e os dois controles nos dois comportamentos.
+Estimativa: 12 variantes × 3 desenhos, cerca de 40 min.
+
+### 10.5 Critério (registrado antes de rodar)
+
+Efeito mínimo de **1%** do N\* (cerca de 1 carro em 75), como no outro projeto. Todos com IC 95% pareado:
+
+| Pergunta | Passa se | Leitura se não passar |
+| --- | --- | --- |
+| **Q1.** A v2 ganha da plataforma E15? | (N\*_v2 − N\*_v1) / N\*_v1 com IC inteiro abaixo de −1% | o ganho de 2 carros da §9 era ruído |
+| **Q2.** A informação rende? | `historico` contra `memoria` com IC abaixo de −1%, nos dois comportamentos | — |
+| **Q2-veto.** O ganho é do padrão espacial? | `historico` também vence `uniforme` **e** `embaralhado` com IC abaixo de −1% | se não vencer, o ganho é de suavizar, não do padrão; a frase "informação rende" da §9 muda |
+| **Q3.** A coordenação rende? | (N\*_motorista − N\*_plataforma) / N\*_plataforma com IC inteiro acima de +1%, com a mesma informação | IC inteiro dentro de [−1%, +1%] = **empate demonstrado**; IC que cruza ±1% = inconclusivo |
+
+Decide o desenho principal. Os outros dois são relatados ao lado e dizem se a conclusão generaliza; uma
+conclusão que muda de sinal entre desenhos vira achado, não é escondida.
+
+### 10.6 Etapas
+
+| Etapa | O que eu escrevo | Testes unitários (com controle negativo) |
+| --- | --- | --- |
+| **E20** IC pareado | `paired_delta(a, b)`: bootstrap com as mesmas linhas de sementes nos dois braços; o `compare` guarda os KPIs por semente na vizinhança de cada N\* | Δ de uma variante contra ela mesma é exatamente 0; com braços **despareados** (sementes trocadas) o IC fica mais largo que o pareado |
+| **E21** Controles | `demand_view: uniforme` e `embaralhado` | `uniforme` dá a mesma demanda em todas as zonas; `embaralhado` preserva o conjunto de frações e muda o lugar; a mesma semente dá a mesma permutação |
+| **E22** Desenhos | `demand.center_path` (centro por hora) e os cenários `centro_movel.yaml` e `demanda_baixa.yaml`; `compare` com vários desenhos | sem `center_path`, a demanda é idêntica à de hoje (hash); o centro da hora h é a média das origens daquela hora |
+| **E23** Resultado | linha de gate por pergunta e por desenho; gráfico de floresta das Δ com IC; tabela-resumo; PLANO §11; README com o resultado negativo e o caminho até ele | — |
