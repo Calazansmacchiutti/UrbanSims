@@ -340,6 +340,14 @@ flowchart TD
     Q3[&quot;Q3 · a coordenação rende?&quot;] --&gt;|&quot;inconclusivo em 3 de 4,&lt;br/&gt;IC de 0 a +2,7%&quot;| D[&quot;coordenar vale no máximo&lt;br/&gt;uns 2 carros, se valer&quot;]
     Q3 --&gt;|&quot;centro_movel: passa com historico,&lt;br/&gt;perde com modelo&quot;| E[&quot;a plataforma limita o estrago&lt;br/&gt;da previsão errada&quot;]
 </pre>
+<h2>PLANO.md · 12.2 Motorista que recusa (degrau D2)</h2>
+<pre class="mermaid">
+flowchart LR
+    D[&quot;Despachante escolhe&lt;br/&gt;(mais próximo ou lote)&quot;] --&gt; A{&quot;busca ≤ limite&lt;br/&gt;do motorista?&quot;}
+    A --&gt;|&quot;sim&quot;| P[&quot;Vai buscar&quot;]
+    A --&gt;|&quot;não&quot;| R[&quot;Recusa (evento no log)&lt;br/&gt;o par fica proibido&quot;]
+    R --&gt; D
+</pre>
 <h2>REQUISITOS.md · Resumo</h2>
 <pre class="mermaid">
 flowchart LR

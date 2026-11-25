@@ -576,3 +576,71 @@ flowchart TD
 - Decidir o próximo passo. Candidatos: uma previsão que esquece o passado (média móvel exponencial no lugar do
   `historico`), que deveria ganhar no `centro_movel` sem perder no base; o degrau D2 (aceitar e recusar
   corridas); ou a camada de custo (M1.4), onde os km a menos da v2 aparecem.
+
+## 12. Próxima fase: previsão que esquece e motorista que recusa (E24–E27)
+
+> Pedido em 25/11/2026: "teste os dois próximos passos" (os dois primeiros candidatos da §11.2). Mesmo
+> protocolo aprovado na §10: IC 95% pareado da diferença relativa, efeito mínimo de 1%, quatro desenhos, o
+> `base` decide. Critério registrado aqui antes de rodar.
+
+### 12.1 Previsão que esquece: `demand_view: recente`
+
+O `historico` pesa igual um pedido de 3 horas atrás e um de agora; no `centro_movel` isso custou até 18 carros.
+O `recente` mantém a divisão espacial como **média móvel exponencial**: cada pedido entra com peso 1, que
+decai como exp(−Δt / τ). O total continua vindo da memória de 15 min, como no `historico`.
+
+| τ | Comportamento |
+| --- | --- |
+| τ → 0 | vira a memória (só o que acabou de acontecer, ruidoso) |
+| τ → ∞ | vira o `historico` (tudo igual, atrasado quando a demanda anda) |
+
+**Escolha de τ** (antes de rodar o N\*): piloto com as sementes 100–129, τ ∈ {15, 30, 60, 120} min, no `base` (N = 75)
+e no `centro_movel` (N = 85); fica o τ com a menor soma das esperas p90 dos dois. As sementes do N\* (0–39)
+não entram.
+
+### 12.2 Motorista que recusa (degrau D2)
+
+Hoje todo motorista aceita a corrida que o despachante manda. No D2, **cada motorista tem um limite próprio de
+busca**: recusa a corrida se o tempo até o passageiro passar do limite dele. Os limites são sorteados uma vez por
+motorista, uniformes entre `reject_pickup_min` = [4, 12] min, com uma corrente aleatória própria (os mesmos
+limites em todas as variantes, como pede o pareamento).
+
+```mermaid
+flowchart LR
+    D["Despachante escolhe<br/>(mais próximo ou lote)"] --> A{"busca ≤ limite<br/>do motorista?"}
+    A -->|"sim"| P["Vai buscar"]
+    A -->|"não"| R["Recusa (evento no log)<br/>o par fica proibido"]
+    R --> D
+```
+
+O despachante tenta de novo na mesma decisão, sem os pares já recusados; um motorista não é chamado de novo
+para um pedido que recusou. Assim um carro mais longe, mas com mais paciência, pode aceitar.
+
+**Por que importa (§9, item 5):** a hipótese era que a coordenação pesa mais quando o motorista recusa, porque
+a plataforma pode manter os carros perto da demanda e as buscas curtas.
+
+### 12.3 Critério (registrado antes de rodar)
+
+| Gate | Pergunta | a → b | Passa se |
+| --- | --- | --- | --- |
+| E1 | O `recente` corrige o `centro_movel`? (motorista) | `historico` → `recente` | Δ < −1% no `centro_movel` |
+| E1p | … e para a plataforma? | idem, plataforma v2 | Δ < −1% no `centro_movel` |
+| E2 | O `recente` não piora o `base`? (motorista) | `historico` → `recente` | **não inferioridade**: IC inteiro abaixo de +1% |
+| E2p | … e para a plataforma? | idem, plataforma v2 | não inferioridade |
+| E3 | O `recente` ganha da memória crua? | `memoria` → `recente`, motorista | Δ < −1% |
+| Q3r | A coordenação rende com o `recente`? | plataforma v2 → motorista | Δ > +1% |
+| D2a | A recusa custa carros? | motorista aceita → motorista recusa | Δ > +1% |
+| D2p | … e com a plataforma? | plataforma aceita → plataforma recusa | Δ > +1% |
+| Q3d | A coordenação rende quando o motorista recusa? | plataforma v2 recusa → motorista recusa | Δ > +1% |
+
+Todos os gates rodam nos quatro desenhos; E1 decide no `centro_movel` (é a pergunta dele) e os demais no `base`.
+O gate de não inferioridade é novo: `sentido: nao_pior`, passa se o IC ficar inteiro abaixo de +1%.
+
+### 12.4 Etapas
+
+| Etapa | O que eu escrevo | Testes unitários (com controle negativo) |
+| --- | --- | --- |
+| **E24** `recente` | `demand_view: recente`, `recency_tau_min`; piloto de τ | τ enorme reproduz o `historico`; τ minúsculo segue a última zona; o decaimento não depende da frequência das rodadas |
+| **E25** D2 | `drivers.reject_pickup_min: [lo, hi]`; `SystemState.forbidden`; os dois despachantes respeitam os pares proibidos; evento `rejected` no log | sem o campo, logs idênticos; limite infinito = ninguém recusa (hash igual); um pedido recusado por todos espera e desiste; nunca o mesmo par duas vezes; o mais próximo recusa e o seguinte aceita |
+| **E26** Gate `nao_pior` e variantes | `sentido: nao_pior`; `scenarios/ab_recente_recusa.yaml` | não inferioridade com IC [−3%, +0,5%] passa; com [−3%, +2%] não passa |
+| **E27** Rodada e resultado | quatro desenhos com 8 processos (para não faltar memória); resumo; PLANO §13 | — |
