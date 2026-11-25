@@ -265,3 +265,82 @@ flowchart LR
 - Decidir se a plataforma deve ficar mais esperta (antecipar demanda, pesar tempo de busca) antes de concluir
   sobre o preço da anarquia, ou se seguimos para o degrau D2 (aceitar e recusar corridas).
 - As demais tolerâncias da P2 seguem provisórias.
+
+## 8. Próxima fase: uma plataforma mais esperta (E16–E19)
+
+> Aprovada em 25/11/2026 (opção 1 da §7). Pergunta: o preço da anarquia de 0,99 é real ou é a régua fraca?
+
+A plataforma da E15 tem quatro limitações. Cada uma vira um **componente que se liga no YAML**, para medir
+quanto cada um rende de carros (escada de ablação), em vez de trocar tudo de uma vez e não saber o que
+funcionou.
+
+| # | Limitação da E15 | Componente | Parâmetro (`drivers.platform`) |
+| --- | --- | --- | --- |
+| A | Olha para trás: demanda dos últimos 15 min, ruidosa (≈ 30 pedidos em 49 zonas) e atrasada na subida do pico | **Previsão da demanda** nos próximos `horizon_min` | `forecast: memoria \| historico \| modelo` |
+| B | Só conta os carros livres; ignora os ocupados que vão desembarcar logo | **Oferta que vai chegar**: carros que ficam livres em até `horizon_min`, na zona do destino | `count_incoming: true` |
+| C | Alvo proporcional à demanda (s ∝ λ) | **Alvo pela espera**: minimiza Σ λ·√(área/s), o que dá s ∝ λ^(2/3) | `target_exponent: 0.667` |
+| D | Manda o carro preencher qualquer déficit, mesmo a 20 min de distância | **Corte de deslocamento**: vaga mais longe que o corte não é oferecida | `max_travel_min: 10` |
+
+A **previsão** tem três níveis, do realista ao otimista:
+
+- `memoria`: o de hoje (contagem dos últimos 15 min);
+- `historico`: a divisão espacial vem de **todos** os pedidos vistos desde o início (aprende o padrão da
+  cidade); o total vem da memória recente. Nada que uma plataforma real não tenha;
+- `modelo`: a plataforma conhece a **intensidade** da demanda (perfil horário e pesos do centro), mas não os
+  pedidos. É uma previsão perfeita da média, não do futuro: o limite do que previsão pode render.
+
+### 8.1 Informação ou coordenação?
+
+Se a plataforma ganhar só porque prevê melhor, o ganho é de **informação**, não de coordenação. Por isso a
+previsão é uma opção do mediador (`drivers.demand_view`), que vale também para os motoristas: o
+`segue_oportunidade` pode enxergar o mesmo mapa previsto. A comparação justa é com a **mesma informação**.
+
+```mermaid
+flowchart LR
+    subgraph INFO["Informação (vale para todos)"]
+        A["A · previsão<br/>memoria → historico → modelo"]
+    end
+    subgraph COORD["Coordenação (só a plataforma)"]
+        B["B · conta quem vai chegar"]
+        C["C · alvo pela espera"]
+        D["D · corte de deslocamento"]
+    end
+    A --> M["segue_oportunidade<br/>com a mesma previsão"]
+    A --> P["plataforma v2"]
+    B --> P
+    C --> P
+    D --> P
+    M --> R["Preço da anarquia justo =<br/>N* motorista / N* plataforma,<br/>mesma informação"]
+    P --> R
+```
+
+### 8.2 Etapas
+
+| Etapa | O que eu escrevo | Testes unitários |
+| --- | --- | --- |
+| **E16** Previsão no mediador | `demand_view` (`memoria`, `historico`, `modelo`) e `horizon_min` em `drivers:`; `demand_per_min()` passa a vir da previsão escolhida | Com `memoria`, hash idêntico ao da E15; `modelo` soma a taxa do perfil e reparte pelos pesos do centro; `historico` converge para os pesos do modelo com muitos pedidos |
+| **E17** Plataforma v2 | Componentes B, C e D em `drivers.platform`; os padrões reproduzem a E15 | Com os padrões, log idêntico ao da E15; quem chega conta na zona do destino; expoente 1 = v1; nenhuma vaga além do corte; conserva veículos; V4 |
+| **E18** Escada de ablação | `urbansim compare --variants scenarios/variantes_plataforma.yaml`: cada variante é um nome e o que ela muda em `drivers:` | Variante sem mudanças = comportamento base; relatório lista as variantes |
+| **E19** Resultado | N\* de cada degrau (mín. 40 réplicas, para separar diferenças de poucos carros), preço da anarquia com a mesma informação, replay v1 × v2, docs | — |
+
+A escada da E18, todas no cenário base, perfil `ride_hailing`, mesmas sementes:
+
+1. `plataforma` (E15, régua);
+2. \+ A previsão `historico`; 3. \+ A previsão `modelo`;
+4. \+ B quem vai chegar; 5. \+ C alvo pela espera; 6. \+ D corte de deslocamento (= plataforma v2);
+7. controles: `segue_oportunidade` com `historico` e com `modelo`.
+
+### 8.3 O que espero ver (hipóteses, não promessas)
+
+- **A previsão é o componente que mais rende**: a memória de 15 min é ruidosa demais para 49 zonas.
+- **B evita mandar carros para onde outros já vão desembarcar**, menos km vazio.
+- **C e D rendem pouco em N\***, mas cortam km reposicionando.
+- Se o motorista com a mesma previsão empatar de novo com a plataforma v2, a conclusão fica mais forte:
+  neste cenário, **coordenar não rende carros; informação rende**.
+
+### 8.4 Riscos
+
+- **Diferenças menores que o IC** (±3): por isso o mínimo de 40 réplicas por degrau. Se ainda empatar, eu
+  reporto empate, não ganho.
+- **`modelo` é otimista** (conhece a intensidade verdadeira). Fica marcado como limite, não como resultado
+  operacional; o número operacional é o `historico`.
