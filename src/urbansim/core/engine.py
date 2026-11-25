@@ -25,7 +25,7 @@ from urbansim.core.eventlog import Event, EventLog, Leg, RequestRecord
 from urbansim.core.scheduler import DecisionScheduler
 from urbansim.policies.dispatch.base import DispatchPolicy, SystemState
 from urbansim.world.demand import generate_requests
-from urbansim.world.network import GridNetwork, Location
+from urbansim.world.network import Location, make_network
 
 SAMPLE_EVERY_MIN = 1.0
 
@@ -60,7 +60,7 @@ class Simulation:
         self.cfg = cfg
         self.policy = policy
         self.env = simpy.Environment()
-        self.network = GridNetwork(cfg.grid_size, cfg.cell_km, cfg.speed_kmh)
+        self.network = make_network(cfg)
 
         # Fluxos aleatórios separados: demanda e frota iniciais dependem só da semente,
         # não da política, então políticas diferentes enfrentam o mesmo cenário.
@@ -100,7 +100,7 @@ class Simulation:
         self.mediator = (
             ZoneMediator(self, drivers, behavior) if behavior is not None and behavior.active else None
         )
-        self._per_cell = cfg.cell_km / cfg.speed_kmh * 60.0
+        self._repo_steps: dict[int, int] = {}  # passos já começados no reposicionamento de cada carro
         # D2: limite de busca de cada motorista, sorteado em ordem de id (a frota N+1 é a frota N mais um).
         self._forbidden: set[tuple[int, int]] = set()
         self._reject_limit = None
@@ -221,19 +221,23 @@ class Simulation:
         if len(route) == 1:
             return
         self._close_leg(v)
-        steps = len(route) - 1
+        net = self.network
         self._start_leg(
-            v, VehicleStatus.REPOSITIONING, steps * self._per_cell, route, steps * self.cfg.cell_km, None
+            v, VehicleStatus.REPOSITIONING, net.route_time(route), route, net.route_km(route), None
         )
         v.reposition_target = target
+        self._repo_steps[v.id] = 0
         self.env.process(self._reposition(v, route))
 
     def _reposition(self, v: Vehicle, route):
-        for node in route[1:]:
+        net = self.network
+        for prev, node in zip(route, route[1:], strict=False):
             if v.status is not VehicleStatus.REPOSITIONING:
                 return  # chamado pelo despachante: o processo da viagem fecha o trecho
-            v.location, v.free_at = node, self.env.now + self._per_cell
-            yield self.env.timeout(self._per_cell)
+            dt = net.step_time(prev, node)
+            v.location, v.free_at = node, self.env.now + dt
+            self._repo_steps[v.id] += 1
+            yield self.env.timeout(dt)
         if v.status is not VehicleStatus.REPOSITIONING:
             return
         v.free_at = v.reposition_target = None
@@ -244,17 +248,18 @@ class Simulation:
     def _close_reposition(self, v: Vehicle) -> None:
         """Fecha o reposicionamento no nó em que o carro está agora (rota cortada nas quadras feitas)."""
         leg = self._open.pop(v.id)
-        steps = round((self.env.now - leg.t_start) / self._per_cell)
+        steps = self._repo_steps.pop(v.id, 0)
         if steps == 0:
             return
+        done = leg.route[: steps + 1]
         self._legs.append(
             Leg(
                 vehicle_id=v.id,
                 state=leg.state.value,
                 t_start=leg.t_start,
                 t_end=self.env.now,
-                route=leg.route[: steps + 1],
-                km=steps * self.cfg.cell_km,
+                route=done,
+                km=self.network.route_km(done),
                 request_id=None,
             )
         )

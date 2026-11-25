@@ -30,39 +30,35 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import maximum_bipartite_matching
 
 from urbansim.core.eventlog import EventLog
-from urbansim.world.network import GridNetwork
 
 
 @dataclass(frozen=True)
 class Trips:
-    """Viagens em vetores: início (min), origem e destino (nós da grade)."""
+    """Viagens: início (min), origem e destino (nós da rede)."""
 
     start: np.ndarray
-    ox: np.ndarray
-    oy: np.ndarray
-    dx: np.ndarray
-    dy: np.ndarray
+    origins: list
+    destinations: list
 
     def __len__(self) -> int:
         return len(self.start)
 
 
-def _trips(rows: list[tuple[float, tuple[int, int], tuple[int, int]]]) -> Trips:
+def _trips(rows: list[tuple[float, object, object]]) -> Trips:
     if not rows:
-        z = np.zeros(0)
-        return Trips(z, z, z, z, z)
+        return Trips(np.zeros(0), [], [])
     start, o, d = zip(*rows, strict=True)
-    o, d = np.array(o, dtype=float), np.array(d, dtype=float)
-    return Trips(np.array(start, dtype=float), o[:, 0], o[:, 1], d[:, 0], d[:, 1])
+    return Trips(np.array(start, dtype=float), list(o), list(d))
 
 
-def compatibility(trips: Trips, network: GridNetwork, delta: float, time_ordered: bool) -> np.ndarray:
+def compatibility(trips: Trips, network, delta: float, time_ordered: bool) -> np.ndarray:
     """Matriz booleana A[i, j] = um veículo consegue fazer j depois de i."""
-    per_cell = network.cell_km / network.speed_kmh * 60.0
-    ride = (np.abs(trips.dx - trips.ox) + np.abs(trips.dy - trips.oy)) * per_cell
-    reposition = (
-        np.abs(trips.dx[:, None] - trips.ox[None, :]) + np.abs(trips.dy[:, None] - trips.oy[None, :])
-    ) * per_cell
+    if len(trips) == 0:
+        return np.zeros((0, 0), dtype=bool)
+    ride = np.array(
+        [network.travel_time(o, d) for o, d in zip(trips.origins, trips.destinations, strict=True)]
+    )
+    reposition = network.pair_times(trips.destinations, trips.origins)
     ready = (trips.start + ride)[:, None] + reposition
     ok = ready <= trips.start[None, :] + delta + 1e-9
     if time_ordered:
@@ -92,9 +88,7 @@ class OfflineResult:
     delta_min: float
 
 
-def reference_floor(
-    log: EventLog, network: GridNetwork, window: tuple[float, float], delta: float
-) -> OfflineResult:
+def reference_floor(log: EventLog, network, window: tuple[float, float], delta: float) -> OfflineResult:
     t0, t1 = window
     rows = [(r.t_request, r.origin, r.destination) for r in log.requests if t0 <= r.t_request < t1]
     trips = _trips(rows)
@@ -102,7 +96,7 @@ def reference_floor(
     return OfflineResult(n, len(trips), delta)
 
 
-def realized_bound(log: EventLog, network: GridNetwork) -> OfflineResult:
+def realized_bound(log: EventLog, network) -> OfflineResult:
     rows = [(r.t_pickup, r.origin, r.destination) for r in log.requests if r.t_pickup is not None]
     trips = _trips(rows)
     n = min_path_cover(compatibility(trips, network, 0.0, time_ordered=True))

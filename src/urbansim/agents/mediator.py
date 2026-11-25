@@ -39,7 +39,6 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 
 from urbansim.agents.behavior import Action, DriverBehavior, GoTo, Observation, ZoneView
-from urbansim.agents.zones import ZoneGrid
 from urbansim.core.entities import VehicleStatus
 from urbansim.core.eventlog import Decision
 from urbansim.world.demand import origin_weights, rate_per_min
@@ -114,7 +113,7 @@ class ZoneMediator:
         self.cfg = cfg
         self.behavior = behavior
         net = sim.network
-        self.zones = ZoneGrid(net.size, net.cell_km, cfg.zone_km)
+        self.zones = net.zones(cfg.zone_km)
         seed = sim.cfg.seed
         self.order_rng = np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(ORDER_STREAM,)))
         self._driver_rngs: dict[int, np.random.Generator] = {}

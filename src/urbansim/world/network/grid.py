@@ -1,4 +1,4 @@
-"""Rede viária sintética em grade. Fase 2: trocar por uma rede OSMnx com a mesma interface."""
+"""Rede viária sintética em grade. Implementa a interface de rede (world/network/base.py)."""
 
 import numpy as np
 
@@ -6,11 +6,50 @@ Location = tuple[int, int]
 
 
 class GridNetwork:
+    kind = "grid"
+
     def __init__(self, size: int, cell_km: float, speed_kmh: float) -> None:
         self.size = size
         self.cell_km = cell_km
         self.speed_kmh = speed_kmh
         self.nodes: list[Location] = [(x, y) for x in range(size) for y in range(size)]
+        self.per_step_min = cell_km / speed_kmh * 60.0  # toda quadra leva o mesmo tempo
+
+    # --- interface de rede: passos de rota, zonas, coordenadas ---------------------------
+
+    def route_time(self, route) -> float:
+        """Tempo (min) para percorrer a rota inteira."""
+        return (len(route) - 1) * self.per_step_min
+
+    def route_km(self, route) -> float:
+        return (len(route) - 1) * self.cell_km
+
+    def step_time(self, a, b) -> float:
+        """Tempo (min) de um passo da rota, de ``a`` ao nó seguinte ``b``."""
+        return self.per_step_min
+
+    def zones(self, zone_km: float):
+        from urbansim.agents.zones import ZoneGrid
+
+        return ZoneGrid(self.size, self.cell_km, zone_km)
+
+    def xy_km(self, node) -> tuple[float, float]:
+        return node[0] * self.cell_km, node[1] * self.cell_km
+
+    def pair_times(self, a_nodes, b_nodes) -> np.ndarray:
+        """Matriz de tempos (min) de cada nó de ``a_nodes`` para cada nó de ``b_nodes`` (vetorizada)."""
+        a = np.array(a_nodes, dtype=float).reshape(-1, 2)
+        b = np.array(b_nodes, dtype=float).reshape(-1, 2)
+        return (
+            np.abs(a[:, None, 0] - b[None, :, 0]) + np.abs(a[:, None, 1] - b[None, :, 1])
+        ) * self.per_step_min
+
+    def describe(self) -> str:
+        side = (self.size - 1) * self.cell_km
+        return (
+            f"grade sintética {self.size} × {self.size} nós, quadra de {self.cell_km} km "
+            f"({side:.0f} km de lado), {self.speed_kmh} km/h sem congestionamento"
+        )
 
     def distance_km(self, a: Location, b: Location) -> float:
         return (abs(a[0] - b[0]) + abs(a[1] - b[1])) * self.cell_km

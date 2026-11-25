@@ -20,7 +20,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from urbansim.world.demand import generate_requests
-from urbansim.world.network import GridNetwork
+from urbansim.world.network import make_network
 
 
 @dataclass(frozen=True)
@@ -45,7 +45,7 @@ def bracket(scenario, sla, window: tuple[float, float] | None = None) -> Bracket
     cfg = scenario.to_config()
     if window is None:
         window = scenario.fixed_window() or (0.0, cfg.horizon_min)
-    net = GridNetwork(cfg.grid_size, cfg.cell_km, cfg.speed_kmh)
+    net = make_network(cfg)
     reqs = generate_requests(cfg, net, np.random.default_rng(12345))
     if cfg.service_mean_min is not None:
         mean_ride = cfg.service_mean_min

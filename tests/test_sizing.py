@@ -75,9 +75,9 @@ def test_min_path_cover_equals_brute_force(seed):
     n = int(rng.integers(2, 8))
     net = GridNetwork(6, 1.0, 30.0)  # 2 min por quadra
     start = np.sort(rng.uniform(0, 40, n))
-    o = rng.integers(0, 6, (n, 2)).astype(float)
-    d = rng.integers(0, 6, (n, 2)).astype(float)
-    trips = Trips(start, o[:, 0], o[:, 1], d[:, 0], d[:, 1])
+    o = [tuple(int(c) for c in row) for row in rng.integers(0, 6, (n, 2))]
+    d = [tuple(int(c) for c in row) for row in rng.integers(0, 6, (n, 2))]
+    trips = Trips(start, o, d)
     adj = compatibility(trips, net, delta=float(rng.uniform(0, 8)), time_ordered=True)
     assert min_path_cover(adj) == _brute_force_cover(adj, start)
 
@@ -85,13 +85,7 @@ def test_min_path_cover_equals_brute_force(seed):
 def test_compatibility_respects_travel_and_delay():
     net = GridNetwork(10, 1.0, 60.0)  # 1 min por quadra
     # viagem 0: t=0, (0,0)->(3,0), dura 3, termina em t=3 em (3,0); viagem 1 em (5,0) no t=4: chega em t=5
-    trips = Trips(
-        np.array([0.0, 4.0]),
-        np.array([0.0, 5.0]),
-        np.array([0.0, 0.0]),
-        np.array([3.0, 9.0]),
-        np.array([0.0, 0.0]),
-    )
+    trips = Trips(np.array([0.0, 4.0]), [(0, 0), (5, 0)], [(3, 0), (9, 0)])
     assert not compatibility(trips, net, delta=0.5, time_ordered=True)[0, 1]
     assert compatibility(trips, net, delta=1.0, time_ordered=True)[0, 1]
     assert not compatibility(trips, net, delta=100.0, time_ordered=True)[1, 0]  # ordem temporal
