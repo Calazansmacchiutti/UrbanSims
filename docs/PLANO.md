@@ -913,3 +913,25 @@ conta própria, ou carros vindos de fora da ilha), e orienta a próxima rodada.
 | **E36** Velocidade | `speed_factor` por hora ajustado nos dias ímpares | aplicar o fator recupera o tempo mediano dos dias ímpares |
 | **E37** Validação | calibração da frota às 18h; testes A–D e o controle | — |
 | **E38** Docs | PLANO §17, DECISOES (A2, A4), ALINHAMENTO (tema 4) | — |
+
+### 16.5 Escolhas operacionais (registradas antes de rodar, 25/11/2026)
+
+O critério da §16.3 deixava detalhes em aberto. Ficam fixados aqui, antes de qualquer simulação de Manhattan:
+
+| Item | Escolha | Por quê |
+| --- | --- | --- |
+| Dia de calibração | **quarta, 09/09/2026** (dia ímpar) | dia útil típico, sem feriado (o Labor Day foi 07/09) |
+| Dia de validação | **quarta, 16/09/2026** (dia par) | mesmo dia da semana, fora da amostra |
+| Janela | pedidos de 16h a 20h; medição de 18h a 19h (2 h de aquecimento) | o pico da tarde |
+| Recorte | embarque e desembarque em Manhattan | os outros 33% saem da ilha; a frota calibrada é a "frota efetiva das viagens internas" |
+| Pedido no simulador | o traço do dia: hora real do pedido, cruzamento sorteado dentro da zona de origem e da de destino (semente fixa por réplica) | o dado só traz a zona |
+| Espera simulada | pedido → chegada do carro na origem | é o `on_scene − request` do dado |
+| Motoristas | `segue_oportunidade` com o mapa de calor de 15 min (`memoria`), zonas de 1 km; despacho pelo mais próximo; sem desistência | o app mostra o mapa de calor; o dado não tem desistência |
+| Velocidade | **um** `speed_factor` para a janela, ajustado nos dias ímpares (16h–20h): a mediana de (tempo de fluxo livre da rede / `trip_time`) | as medianas por hora variam só de 11,6 a 12,9 km/h entre 16h e 20h |
+| **Calibração (o único número)** | frota N tal que a espera média simulada às 18h–19h (média de 10 réplicas) iguala a do dia 09/09; busca por bisseção | — |
+| **Teste A** | zonas com ≥ 200 pedidos às 18h–19h no dia 16/09; Spearman entre a espera média por zona simulada (10 réplicas juntas) e a real | — |
+| **Teste B** | p90 / mediana da espera às 18h–19h: simulado (10 réplicas juntas) × real do dia 16/09 | — |
+| **Teste C** | nos dias pares, para cada par de zonas com ≥ 30 viagens das 16h às 20h: erro relativo entre a mediana do tempo da rede (com o fator) e a mediana do `trip_time`; passa se a **mediana desses erros** ≤ 10% | erro por viagem mistura o sorteio do cruzamento; o teste é da calibração da velocidade |
+| **Teste D** | Lei de Little às 18h–19h no dia 16/09: pedidos por minuto × média de (`on_scene − request` + `trip_time`), contra a média de carros indo buscar ou ocupados na simulação | — |
+| Controle | o traço do dia 16/09 com as zonas de origem permutadas entre os pedidos (destinos e horários iguais); o teste A precisa cair abaixo de 0,3 | — |
+| Também relatado (não decide) | espera média simulada × real no dia 16/09 com a frota calibrada no dia 09/09 | é a previsão fora da amostra do número calibrado |
