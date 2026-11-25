@@ -1,0 +1,48 @@
+cenário cachoeirinha · perfil ride_hailing · variantes: plataforma, plataforma_v2_memoria, plataforma_v2_historico, plataforma_v2_modelo, plataforma_v2_uniforme, plataforma_v2_embaralhado, segue_oportunidade, segue_oportunidade_historico, segue_oportunidade_modelo, segue_oportunidade_uniforme, segue_oportunidade_embaralhado
+plataforma:
+  R = 40: N* = 15, IC [14, 15], 400 simulações
+plataforma_v2_memoria:
+  R = 40: N* = 15, IC [14, 15], 400 simulações
+plataforma_v2_historico:
+  R = 40: N* = 15, IC [14, 15], 400 simulações
+plataforma_v2_modelo:
+  R = 40: N* = 14, IC [14, 15], 400 simulações
+plataforma_v2_uniforme:
+  R = 40: N* = 16, IC [15, 17], 360 simulações
+plataforma_v2_embaralhado:
+  R = 40: N* = 16, IC [15, 16], 360 simulações
+segue_oportunidade:
+  R = 40: N* = 15, IC [14, 15], 400 simulações
+segue_oportunidade_historico:
+  R = 40: N* = 15, IC [14, 15], 400 simulações
+segue_oportunidade_modelo:
+  R = 40: N* = 14, IC [14, 15], 400 simulações
+segue_oportunidade_uniforme:
+  R = 40: N* = 16, IC [15, 16], 360 simulações
+segue_oportunidade_embaralhado:
+  R = 40: N* = 16, IC [15, 16], 360 simulações
+
+variante                          N*  IC        p90   util   preço da anarquia
+plataforma                        15  [14, 15]  6.00  63.3%  1.00
+plataforma_v2_memoria             15  [14, 15]  6.02  63.7%  1.00
+plataforma_v2_historico           15  [14, 15]  5.68  62.9%  
+plataforma_v2_modelo              14  [14, 15]  6.98  69.2%  0.93
+plataforma_v2_uniforme            16  [15, 17]  6.79  64.8%  1.07
+plataforma_v2_embaralhado         16  [15, 16]  5.78  61.4%  1.07
+segue_oportunidade                15  [14, 15]  6.01  63.4%  1.00
+segue_oportunidade_historico      15  [14, 15]  5.74  62.3%  1.00
+segue_oportunidade_modelo         14  [14, 15]  6.98  68.7%  0.93
+segue_oportunidade_uniforme       16  [15, 16]  6.13  62.3%  1.07
+segue_oportunidade_embaralhado    16  [15, 16]  6.27  62.5%  1.07
+  Q1     +0.0% [-6.7%; +0.0%]  não passa
+  Q2m    +0.0% [-6.7%; +7.1%]  não passa
+  Q2m-u  -6.2% [-12.5%; -6.2%]  passa
+  Q2m-e  -6.2% [-12.5%; +0.0%]  não passa
+  Q2p    +0.0% [-6.7%; +0.0%]  não passa
+  Q2p-u  -6.2% [-12.5%; -6.2%]  passa
+  Q2p-e  -6.2% [-12.5%; +0.0%]  não passa
+  Q3     +0.0% [-6.7%; +7.1%]  não passa
+  Q3o    +0.0% [-6.7%; +7.1%]  não passa
+6600 simulações em 5.0 min
+
+relatório em docs\resultados\cachoeirinha_ride_hailing_ab_plataforma\relatorio.md

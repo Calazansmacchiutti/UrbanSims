@@ -92,5 +92,6 @@ Execução detalhada, etapa por etapa, em [PLANO.md](PLANO.md#5-execução-24112
 | M1.5 AnalyticSizer | Feito em versão simplificada (carga oferecida); falhou no cenário base e o alargamento foi registrado |
 | M1.6 OfflineBound | Feito (E9); igual à força bruta em instâncias pequenas |
 | M2.2 Rebalanceamento | Feito (E15–E23): plataforma v2 ganha 2 a 4 carros da E15 em 3 de 4 desenhos (IC pareado, efeito mínimo 1%); coordenação contra o motorista com a mesma previsão inconclusiva, IC de 0 a +2,7% (PLANO §11) |
-| M2.5 Motorista como agente | Feito (E11–E15): zona mediadora, `segue_demanda`, `segue_oportunidade`, V6, replay com ficha do agente |
+| M2.5 Motorista como agente | Feito (E11–E15): zona mediadora, `segue_demanda`, `segue_oportunidade`, V6, replay com ficha do agente; D2 (recusa) feito na E25 |
+| M4.1 Rede real | Feito (E28–E31): interface de rede, versões do OSM por município com hash do conteúdo (`urbansim network`), Cachoeirinha, RS (versão `f0612278a808`), replay na rede real (PLANO §14–15) |
 | Paciência fixa de 10 min | Substituir em M2.1 |

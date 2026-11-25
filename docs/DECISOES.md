@@ -36,7 +36,7 @@ lado e entregar um relatório que quem planeja consiga usar.
 | # | Decisão | Por que ainda não | Próximo passo |
 | --- | --- | --- | --- |
 | A2 | Cidade-alvo da validação | Depende de achar um serviço real com dados públicos | Levantar dados do Teu Bus (Cachoeirinha, RS) e do estudo de São José dos Campos |
-| A4 | Tempo de viagem na rede real | Depende do custo computacional | Medir no M4.1 |
+| A4 | Tempo de viagem na rede real | Custo medido no M4.1 (E31): tabela de todos os pares em 0,45 s e 0,03 a 0,15 s por réplica em Cachoeirinha, mais barato que a grade do base. Falta calibrar a velocidade: hoje é a do OSM em fluxo livre (`speed_factor` = 1) | Calibrar `speed_factor` com tempos observados (Teu Bus ou um serviço de rotas) |
 | A6 | Paralelismo | Depende do tamanho da carteira | Medir no M5.2 |
 | — | Valores das metas | São propostas | Validar com fontes de cada perfil ou com um cliente real |
 

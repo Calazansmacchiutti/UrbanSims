@@ -79,7 +79,7 @@ flowchart LR
     end
 
     subgraph MUNDO["2 · Geradores do mundo"]
-        G1["Network<br/>grade → OSMnx"]
+        G1["Network<br/>grade ou rede real versionada (OSM)"]
         G2["DemandModel<br/>cidade inteira, sem amostra (R9)"]
         G3["SupplyModel<br/>tipos, turnos, recarga"]
         G6["EnergyModel<br/>plano → declividade, só se pesar (R10)"]
@@ -233,7 +233,7 @@ src/urbansim/
 │   ├── entities.py          Request, Vehicle, Charger*
 │   └── eventlog.py*         fonte única dos KPIs
 ├── world/
-│   ├── network/             grid.py (hoje: network.py), osm.py*
+│   ├── network/             grid.py, road.py (rede real, E30), store.py (versões do OSM, E29)
 │   ├── demand.py            sem amostragem da população (R9)
 │   ├── supply.py*           tipos, turnos, disponibilidade
 │   └── energy.py*           FlatEnergy; GradeEnergy (Fiori 2016) só após teste (R10)

@@ -782,3 +782,57 @@ real implementam:
 - **Demanda:** o mesmo gerador de hoje (taxa por hora e gaussiano), centrado no centroide da cidade, σ = um terço
   do raio equivalente da área. Calibrar com dados do Teu Bus fica para o M4 (demanda calibrada).
 - **Limpeza:** maior componente forte, cruzamentos a menos de 15 m juntos.
+
+## 15. Resultado: a primeira cidade real (25/11/2026)
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| Plano | `641ddc2` | §14 e etapa 0 |
+| E28 | `ab116c3` | Interface de rede; todos os hashes de referência iguais |
+| E29–E30 | `873b1ea` | Versões com hash do conteúdo, `RoadNetwork`, `urbansim network` |
+| E31 | `c769a27` | Cachoeirinha `f0612278a808`, cenário, replay na rede real |
+| E32 | este commit | N\* em Cachoeirinha, docs |
+
+### O versionamento pegou um defeito na primeira tentativa
+
+Baixar Cachoeirinha duas vezes deu dois ids diferentes. As coordenadas e os trechos eram idênticos; só a
+velocidade e o tipo de via mudavam. O osmnx guarda os atributos de trechos juntados como lista montada de um
+conjunto, e a ordem de um conjunto de textos muda a cada execução do Python. A velocidade era imputada pelo
+primeiro tipo da lista. Corrigido ordenando as listas antes de imputar; com três sementes de hash diferentes, o
+id agora é sempre `f0612278a808`. É exatamente o que o hash do conteúdo existe para pegar.
+
+### N\* em Cachoeirinha (`ride_hailing`, 53 pedidos/h, velocidade do OSM)
+
+Relatórios: [comportamentos](resultados/cachoeirinha_ride_hailing_agentes/relatorio.md) (com replays na rede real),
+[teste A/B](resultados/cachoeirinha_ride_hailing_ab_plataforma/relatorio.md).
+
+| Variante | N\* | IC 95% | Réplicas |
+| --- | --- | --- | --- |
+| `parado` | **17** | [16, 18] | 10 |
+| `segue_demanda` | 15 | [14, 16] | 10 |
+| `segue_oportunidade` | 14 a 15 | [14, 15] | 10 e 40 |
+| `plataforma` (E15) | 14 a 15 | [14, 15] | 10 e 40 |
+| `plataforma_v2_historico` | 15 | [14, 15] | 40 |
+| `plataforma_v2_modelo`, `segue_oportunidade_modelo` | 14 | [14, 15] | 40 |
+| controles `uniforme` e `embaralhado` | 16 | [15, 17] | 40 |
+
+Piso de referência (futuro conhecido): 8,4 carros.
+
+### O que a execução revelou (para discutir)
+
+1. **Reposicionar rende aqui também, na mesma proporção:** de 17 para 14 ou 15 carros (−12% a −18%), contra −29%
+   na grade do base. A ordem dos comportamentos se mantém (parado > segue_demanda > segue_oportunidade ≈ plataforma).
+2. **Com frota de 15 carros, o efeito mínimo de 1% não discrimina nada.** Um carro já é 6,7%. Os ICs pareados
+   saem todos com largura de um carro, e nenhum gate de pergunta passa, nem o Q1 (v2 × E15). Os controles
+   `uniforme` passam (−6,2%), porque perder o padrão espacial custa um carro inteiro. **Para cidades pequenas, o
+   critério precisa ser em carros, não em porcentagem**, ou a demanda precisa ser maior. Fica para você decidir.
+3. **A cidade real é mais barata de simular que a grade:** 0,03 a 0,15 s por réplica, e a tabela de tempos de
+   todos os pares em 0,45 s. As 7.200 simulações das duas rodadas levaram 6 min com 8 processos.
+4. **A velocidade do OSM é otimista** (fluxo livre, mediana de 38 km/h). Com congestionamento, o N\* sobe. O
+   `speed_factor` está pronto para a calibração (A4).
+
+### Pendências deixadas para você
+
+- Decidir o critério para frotas pequenas (efeito mínimo em carros, por exemplo 1 carro, ou demanda maior).
+- Calibrar a demanda (Teu Bus) e a velocidade (`speed_factor`) de Cachoeirinha.
+- Baixar outras cidades: `urbansim network fetch --query "<município>, <estado>, Brasil" --place <nome>`.
