@@ -22,3 +22,7 @@ ERLANG_RHOS = (0.5, 0.8, 0.9)  # V1
 
 # Aquecimento fixo antes da janela de pico (D4), em minutos.
 PEAK_WARMUP_MIN = 60.0
+
+# Teste A/B (PLANO §10.5, APROVADO em 25/11/2026): uma diferença de N* conta como real só se o IC 95%
+# pareado da diferença relativa ficar inteiro além de 1% (cerca de 1 carro em 75).
+AB_MIN_EFFECT = 0.01

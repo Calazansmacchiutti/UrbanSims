@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -28,6 +28,7 @@ from urbansim.analysis.replay import ReplayRun, export_replay
 from urbansim.analysis.warmup import resolve_window
 from urbansim.core.kpis import compute_kpis
 from urbansim.sizing.bisection import FleetSizer, SizingResult
+from urbansim.sizing.paired import Gate, PairedDelta, SeedGrid, gate_outcome, paired_delta, seed_grid
 
 BEHAVIORS = ("parado", "segue_demanda", "segue_oportunidade", "plataforma")
 COLORS = {
@@ -60,6 +61,7 @@ class VariantSet:
     reference: str = "plataforma"  # denominador do preço da anarquia
     replicas_min: int | None = None
     replays: tuple[tuple[str, str], ...] = ()  # pares lado a lado, no N* da referência
+    gates: tuple[Gate, ...] = ()  # perguntas A/B registradas antes de rodar (PLANO §10.5)
 
     @classmethod
     def from_behaviors(cls, behaviors) -> VariantSet:
@@ -76,7 +78,19 @@ def load_variants(path: str | Path) -> VariantSet:
     for pair in replays:
         if len(pair) != 2 or any(v not in variants for v in pair):
             raise ValueError(f"replay inválido {pair}: cada replay é um par de variantes conhecidas")
-    return VariantSet(variants, ref, data.get("replicas_min"), replays)
+    gates = []
+    for g in data.get("gates", []):
+        gate = Gate(g["id"], g["pergunta"], g["a"], g["b"], g.get("sentido", "menor"), g.get("veto_de"))
+        if gate.a not in variants or gate.b not in variants:
+            raise ValueError(f"gate {gate.id}: '{gate.a}' e '{gate.b}' precisam ser variantes")
+        if gate.direction not in ("menor", "maior"):
+            raise ValueError(f"gate {gate.id}: sentido '{gate.direction}' (use menor ou maior)")
+        gates.append(gate)
+    ids = {g.id for g in gates}
+    for g in gates:
+        if g.veto_of is not None and g.veto_of not in ids:
+            raise ValueError(f"gate {g.id}: veto_de '{g.veto_of}' não é um gate")
+    return VariantSet(variants, ref, data.get("replicas_min"), replays, tuple(gates))
 
 
 @dataclass(frozen=True)
@@ -86,6 +100,8 @@ class Comparison:
     results: dict[str, SizingResult]
     reference: str = "plataforma"
     variants: dict[str, dict] | None = None  # None = cada nome é um comportamento
+    grids: dict[str, SeedGrid] = field(default_factory=dict)  # KPIs por semente perto de cada N*
+    ab: tuple[tuple[Gate, PairedDelta, str], ...] = ()  # gate, Δ pareada, resultado
 
     def overrides(self, name: str) -> dict:
         return (self.variants or {}).get(name, {"behavior": name})
@@ -118,7 +134,7 @@ def compare_behaviors(
     progress = progress or (lambda m: None)
     vs = variants or VariantSet.from_behaviors(behaviors)
     extra = {} if vs.replicas_min is None else {"replicas_min": vs.replicas_min}
-    results = {}
+    results, grids = {}, {}
     for name, ov in vs.variants.items():
         progress(f"{name}:")
         sizer = FleetSizer(
@@ -129,11 +145,23 @@ def compare_behaviors(
             **extra,
         )
         try:
-            results[name] = sizer.min_fleet()
+            res = results[name] = sizer.min_fleet()
+            if variants is not None:
+                grids[name] = seed_grid(sizer.evaluator, res.n_star, res.replicas)
         finally:
             sizer.evaluator.close()
+    ab = []
+    for g in vs.gates:
+        d = paired_delta(g.a, grids[g.a], g.b, grids[g.b], profile.sla)
+        ab.append((g, d, gate_outcome(d, g.direction)))
     return Comparison(
-        scenario.name, profile.name, results, vs.reference, None if variants is None else dict(vs.variants)
+        scenario.name,
+        profile.name,
+        results,
+        vs.reference,
+        None if variants is None else dict(vs.variants),
+        grids,
+        tuple(ab),
     )
 
 
@@ -308,6 +336,8 @@ Meta: espera p90 ≤ {sla.p90_wait_max_min} min e abandono ≤ {sla.abandon_max:
 
 {chr(10).join(poa_lines) or "- não calculado (falta a plataforma)"}
 
+{_ab_section(cmp)}
+
 ## Curvas
 
 ![Espera p90](p90.svg)
@@ -341,9 +371,69 @@ uv run urbansim compare scenarios/{scenario.name}.yaml --profile {profile.name} 
         json.dumps({b: asdict(r) for b, r in res.items()}, indent=2, ensure_ascii=False, default=str),
         encoding="utf-8",
     )
+    if cmp.grids:
+        (out / "pareado.json").write_text(
+            json.dumps(
+                {
+                    "gates": [{**asdict(g), "delta": asdict(d), "resultado": o} for g, d, o in cmp.ab],
+                    "grids": {k: asdict(v) for k, v in cmp.grids.items()},
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
     path = out / "relatorio.md"
     path.write_text(md, encoding="utf-8")
     return path
+
+
+def _pct(x: float) -> str:
+    return f"{x:+.1%}".replace(".", ",")
+
+
+def ab_rows(cmp: Comparison) -> list[str]:
+    """Linhas da tabela A/B: uma por gate, com a Δ pareada e o resultado (vetos anotados)."""
+    by_id = {g.id: out for g, _, out in cmp.ab}
+    rows = []
+    for g, d, out in cmp.ab:
+        note = ""
+        vetoes = [v for v, _, _ in cmp.ab if v.veto_of == g.id]
+        if vetoes and out == "passa":
+            failed = [v.id for v in vetoes if by_id[v.id] != "passa"]
+            note = (
+                f" · **vetado por {', '.join(failed)}**"
+                if failed
+                else f" · confirmado por {', '.join(v.id for v in vetoes)}"
+            )
+        if g.veto_of:
+            note += f" · controle de {g.veto_of}"
+        rows.append(
+            f"| {g.id} | {g.question} | `{g.a}` {d.n_a} → `{g.b}` {d.n_b} | "
+            f"{d.abs[0]:+.0f} [{d.abs[1]:+.0f}; {d.abs[2]:+.0f}] | {_pct(d.rel[0])} [{_pct(d.rel[1])}; {_pct(d.rel[2])}] | "
+            f"**{out}**{note} |"
+        )
+    return rows
+
+
+def _ab_section(cmp: Comparison) -> str:
+    if not cmp.ab:
+        return ""
+    seeds = min(d.seeds for _, d, _ in cmp.ab)
+    warn = [f"- {g.id}: {w}" for g, d, _ in cmp.ab for w in d.warnings]
+    return "\n".join(
+        [
+            f"## Teste A/B (IC {tol.CONFIDENCE:.0%} pareado, efeito mínimo {tol.AB_MIN_EFFECT:.0%})",
+            "",
+            f"Bootstrap com as **mesmas** sementes nos dois braços em cada linha ({seeds} sementes comuns ou mais). "
+            r"Δ = N\*_b − N\*_a. Passa se o IC da Δ relativa ficar inteiro além do efeito mínimo no sentido da "
+            "pergunta; **empate** se ficar inteiro dentro de ±1%. Critério registrado antes de rodar (PLANO §10.5).",
+            "",
+            r"| Gate | Pergunta | a → b (N\*) | Δ veículos [IC] | Δ relativa [IC] | Resultado |",
+            "| --- | --- | --- | --- | --- | --- |",
+            *ab_rows(cmp),
+            *(["", "Avisos:", *warn] if warn else []),
+        ]
+    )
 
 
 def _variants_table(cmp: Comparison, scenario) -> str:
