@@ -17,6 +17,8 @@ class SystemState:
     pending: Sequence[Request]
     idle: Sequence[Vehicle]
     network: GridNetwork
+    # Pares (veículo, pedido) que o motorista já recusou (D2, PLANO §12.2): o despachante não os repete.
+    forbidden: frozenset[tuple[int, int]] = frozenset()
 
 
 class DispatchPolicy(ABC):
@@ -36,7 +38,12 @@ class DispatchPolicy(ABC):
         """Ações e, no modo SELF_SCHEDULED, o próximo instante de decisão (min)."""
         if not state.pending or not state.idle:
             return [], None
-        return self.assign(state.now, list(state.pending), list(state.idle), state.network), None
+        return (
+            self.assign(
+                state.now, list(state.pending), list(state.idle), state.network, forbidden=state.forbidden
+            ),
+            None,
+        )
 
     @abstractmethod
     def assign(
@@ -45,8 +52,9 @@ class DispatchPolicy(ABC):
         requests: Sequence[Request],
         vehicles: Sequence[Vehicle],
         network: GridNetwork,
+        forbidden: frozenset[tuple[int, int]] = frozenset(),
     ) -> list[Assignment]:
         """Recebe pedidos pendentes e veículos ociosos; devolve pares (veículo, pedido).
 
-        Cada veículo e cada pedido aparece no máximo uma vez.
+        Cada veículo e cada pedido aparece no máximo uma vez; nenhum par de ``forbidden`` (veículo, pedido).
         """

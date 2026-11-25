@@ -119,6 +119,9 @@ class DriversSpec(_Strict):
     horizon_min: float = Field(10.0, gt=0)
     recency_tau_min: float = Field(15.0, gt=0)
     platform: PlatformSpec = PlatformSpec()
+    reject_pickup_min: tuple[float, float] | None = (
+        None  # D2: limite de busca de cada motorista, [lo, hi] min
+    )
 
     @field_validator("demand_view")
     @classmethod

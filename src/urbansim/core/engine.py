@@ -101,6 +101,15 @@ class Simulation:
             ZoneMediator(self, drivers, behavior) if behavior is not None and behavior.active else None
         )
         self._per_cell = cfg.cell_km / cfg.speed_kmh * 60.0
+        # D2: limite de busca de cada motorista, sorteado em ordem de id (a frota N+1 é a frota N mais um).
+        self._forbidden: set[tuple[int, int]] = set()
+        self._reject_limit = None
+        if drivers is not None and drivers.reject_pickup_min is not None:
+            from urbansim.agents.mediator import REJECT_STREAM
+
+            lo, hi = drivers.reject_pickup_min
+            rng = np.random.default_rng(np.random.SeedSequence(cfg.seed, spawn_key=(REJECT_STREAM,)))
+            self._reject_limit = [float(rng.uniform(lo, hi)) for _ in range(cfg.n_vehicles)]
 
     # --- trechos ---------------------------------------------------------------
 
@@ -253,21 +262,42 @@ class Simulation:
     # --- decisão ---------------------------------------------------------------
 
     def _dispatch(self) -> float | None:
-        idle = [v for v in self.vehicles if v.status in AVAILABLE]
-        state = SystemState(self.env.now, list(self.pending.values()), idle, self.network)
-        pairs, next_at = self.policy.decide(state)
-        used_v: set[int] = set()
-        n_idle = len(idle)
-        for v, r in pairs:
-            if v.id in used_v or r.id not in self.pending or v.status not in AVAILABLE:
-                raise ValueError(f"{self.policy.name}: atribuição inválida (veículo {v.id}, pedido {r.id})")
-            used_v.add(v.id)
-            del self.pending[r.id]
-            r.status, r.assigned_at, r.vehicle_id = RequestStatus.ASSIGNED, self.env.now, v.id
-            v.status = VehicleStatus.TO_PICKUP  # reservado já; o trecho abre quando o processo começa
-            self._event("assigned", r, v, n_idle)
-            self.env.process(self._trip(v, r))
-        return next_at
+        # Com D2, o despachante tenta de novo na mesma decisão, sem os pares recusados, até ninguém recusar.
+        # Termina: cada volta com recusa proíbe ao menos um par novo, e os pares são finitos.
+        while True:
+            idle = [v for v in self.vehicles if v.status in AVAILABLE]
+            state = SystemState(
+                self.env.now, list(self.pending.values()), idle, self.network, frozenset(self._forbidden)
+            )
+            pairs, next_at = self.policy.decide(state)
+            used_v: set[int] = set()
+            n_idle = len(idle)
+            rejected = False
+            for v, r in pairs:
+                if (
+                    v.id in used_v
+                    or r.id not in self.pending
+                    or v.status not in AVAILABLE
+                    or (v.id, r.id) in self._forbidden
+                ):
+                    raise ValueError(
+                        f"{self.policy.name}: atribuição inválida (veículo {v.id}, pedido {r.id})"
+                    )
+                used_v.add(v.id)
+                if self._reject_limit is not None:
+                    pickup = self.network.travel_time(v.location, r.origin)
+                    if pickup > self._reject_limit[v.id]:
+                        self._forbidden.add((v.id, r.id))
+                        self._event("rejected", r, v, n_idle)
+                        rejected = True
+                        continue
+                del self.pending[r.id]
+                r.status, r.assigned_at, r.vehicle_id = RequestStatus.ASSIGNED, self.env.now, v.id
+                v.status = VehicleStatus.TO_PICKUP  # reservado já; o trecho abre quando o processo começa
+                self._event("assigned", r, v, n_idle)
+                self.env.process(self._trip(v, r))
+            if not rejected:
+                return next_at
 
     # --- execução --------------------------------------------------------------
 

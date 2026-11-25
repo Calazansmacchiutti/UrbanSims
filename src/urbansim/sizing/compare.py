@@ -47,7 +47,7 @@ def with_drivers(scenario, overrides: Mapping):
 
     d = scenario.drivers.model_dump()
     for k, v in overrides.items():
-        d[k] = {**d[k], **v} if k == "platform" else v
+        d[k] = {**d[k], **v} if k == "platform" else tuple(v) if isinstance(v, list) else v
     return scenario.model_copy(update={"drivers": DriversSpec(**d)})
 
 
@@ -83,8 +83,8 @@ def load_variants(path: str | Path) -> VariantSet:
         gate = Gate(g["id"], g["pergunta"], g["a"], g["b"], g.get("sentido", "menor"), g.get("veto_de"))
         if gate.a not in variants or gate.b not in variants:
             raise ValueError(f"gate {gate.id}: '{gate.a}' e '{gate.b}' precisam ser variantes")
-        if gate.direction not in ("menor", "maior"):
-            raise ValueError(f"gate {gate.id}: sentido '{gate.direction}' (use menor ou maior)")
+        if gate.direction not in ("menor", "maior", "nao_pior"):
+            raise ValueError(f"gate {gate.id}: sentido '{gate.direction}' (use menor, maior ou nao_pior)")
         gates.append(gate)
     ids = {g.id for g in gates}
     for g in gates:
@@ -426,7 +426,8 @@ def _ab_section(cmp: Comparison) -> str:
             "",
             f"Bootstrap com as **mesmas** sementes nos dois braços em cada linha ({seeds} sementes comuns ou mais). "
             r"Δ = N\*_b − N\*_a. Passa se o IC da Δ relativa ficar inteiro além do efeito mínimo no sentido da "
-            "pergunta; **empate** se ficar inteiro dentro de ±1%. Critério registrado antes de rodar (PLANO §10.5).",
+            "pergunta; **empate** se ficar inteiro dentro de ±1%; nos gates de não inferioridade (`nao_pior`), passa se o "
+            "IC ficar inteiro abaixo de +1%. Critério registrado antes de rodar (PLANO §10.5 e §12.3).",
             "",
             r"| Gate | Pergunta | a → b (N\*) | Δ veículos [IC] | Δ relativa [IC] | Resultado |",
             "| --- | --- | --- | --- | --- | --- |",

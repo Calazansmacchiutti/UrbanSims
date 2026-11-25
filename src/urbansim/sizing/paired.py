@@ -130,13 +130,17 @@ class Gate:
     question: str
     a: str
     b: str
-    direction: str = "menor"  # "menor": passa se Δ < −mínimo; "maior": passa se Δ > +mínimo
+    # "menor": passa se Δ < −mínimo; "maior": passa se Δ > +mínimo;
+    # "nao_pior": não inferioridade, passa se o IC inteiro ficar abaixo de +mínimo (b não piora a)
+    direction: str = "menor"
     veto_of: str | None = None  # este gate é o controle de outro: o outro só vale se este passar
 
 
 def gate_outcome(delta: PairedDelta, direction: str, min_effect: float = tol.AB_MIN_EFFECT) -> str:
     """'passa', 'empate' (IC inteiro dentro de ±mínimo) ou 'não passa'."""
     _, lo, hi = delta.rel
+    if direction == "nao_pior":
+        return "passa" if hi < min_effect else "não passa"
     if direction == "menor" and hi < -min_effect:
         return "passa"
     if direction == "maior" and lo > min_effect:

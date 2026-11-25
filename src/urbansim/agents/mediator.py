@@ -49,6 +49,7 @@ from urbansim.world.demand import origin_weights, rate_per_min
 ORDER_STREAM = 3
 DRIVER_STREAM = 4
 SHUFFLE_STREAM = 5  # permutação do controle embaralhado
+REJECT_STREAM = 6  # limites de busca de cada motorista (D2)
 
 DEMAND_VIEWS = ("memoria", "historico", "modelo", "uniforme", "embaralhado", "recente")
 
@@ -72,10 +73,19 @@ class DriversConfig:
     temperature_min: float = 2.0  # logit: escala, em minutos, das diferenças de tempo esperado
     demand_view: str = "memoria"  # memoria | historico | modelo (A, PLANO §8)
     horizon_min: float = 10.0  # horizonte da previsão (modelo) e dos carros que vão chegar (B)
-    recency_tau_min: float = 15.0  # recente: decaimento da divisão espacial; 15 escolhido no piloto (PLANO §12.1)
+    recency_tau_min: float = (
+        15.0  # recente: decaimento da divisão espacial; 15 escolhido no piloto (PLANO §12.1)
+    )
     platform: PlatformConfig = field(default_factory=PlatformConfig)
+    # D2 (PLANO §12.2): cada motorista recusa a corrida se a busca passar do limite dele, sorteado uma vez,
+    # uniforme em [lo, hi] min. None = todos aceitam (o de antes).
+    reject_pickup_min: tuple[float, float] | None = None
 
     def __post_init__(self) -> None:
+        if self.reject_pickup_min is not None:
+            lo, hi = self.reject_pickup_min
+            if not 0 <= lo <= hi:
+                raise ValueError("reject_pickup_min precisa de 0 <= lo <= hi")
         if self.demand_view not in DEMAND_VIEWS:
             raise ValueError(
                 f"demand_view desconhecida: {self.demand_view}; opções: {', '.join(DEMAND_VIEWS)}"

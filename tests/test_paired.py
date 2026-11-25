@@ -186,3 +186,12 @@ def test_ab_summary_from_saved_reports_matches_live_summary(tmp_path):
     assert table(again) == table(live)
     svg = lambda p: (p / "floresta.svg").read_text(encoding="utf-8")  # noqa: E731
     assert svg(tmp_path / "relido") == svg(tmp_path / "ab_ride_hailing_resumo")
+
+
+@pytest.mark.parametrize(
+    "rel, expected",
+    [((-0.01, -0.03, 0.005), "passa"), ((0.0, -0.03, 0.02), "não passa"), ((0.0, 0.0, 0.01), "não passa")],
+)
+def test_non_inferiority_gate(rel, expected):
+    d = PairedDelta("a", "b", 75, 75, 40, rel, (0, 0, 0), 0.0)
+    assert gate_outcome(d, "nao_pior") == expected

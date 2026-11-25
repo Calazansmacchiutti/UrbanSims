@@ -78,3 +78,86 @@ def test_recent_view_runs_with_both_behaviors():
             .log
         )
         assert log.decisions and log.agents["demand_view"] == "recente"
+
+
+# --- E25: motorista que recusa (D2) ----------------------------------------------------
+
+from urbansim.core.entities import Request, Vehicle  # noqa: E402
+from urbansim.policies.dispatch import BatchHungarianPolicy  # noqa: E402
+from urbansim.world.network import GridNetwork  # noqa: E402
+
+
+def _log(drivers, policy=NearestVehiclePolicy, cfg=CFG):
+    return Simulation(cfg, policy(), drivers=drivers).run().log
+
+
+@pytest.mark.parametrize("policy", [NearestVehiclePolicy, lambda: BatchHungarianPolicy(batch_interval=1.0)])
+def test_infinite_limit_means_nobody_rejects(policy):
+    base = _log(DriversConfig("segue_oportunidade"), policy)
+    loose = _log(DriversConfig("segue_oportunidade", reject_pickup_min=(1e6, 1e6)), policy)
+    strip = lambda log: dataclasses.replace(log, agents=None).digest()  # noqa: E731
+    assert strip(base) == strip(loose)
+    assert not any(e.kind == "rejected" for e in loose.events)
+
+
+@pytest.mark.parametrize("policy", [NearestVehiclePolicy, lambda: BatchHungarianPolicy(batch_interval=1.0)])
+def test_rejections_are_logged_never_repeated_and_cost_service(policy):
+    log = _log(DriversConfig("parado", reject_pickup_min=(2.0, 6.0)), policy)
+    rej = [(e.vehicle_id, e.request_id) for e in log.events if e.kind == "rejected"]
+    assert rej and len(rej) == len(set(rej))  # nunca o mesmo par duas vezes
+    assigned = {(e.vehicle_id, e.request_id) for e in log.events if e.kind == "assigned"}
+    assert not assigned & set(rej)  # quem recusou não leva aquele pedido
+    from urbansim.core.kpis import compute_kpis
+
+    accept = compute_kpis(_log(DriversConfig("parado"), policy), None)
+    reject = compute_kpis(log, None)
+    assert reject.abandon_rate > accept.abandon_rate  # recusar custa serviço
+
+
+def test_nearest_rejects_and_the_next_accepts():
+    net = GridNetwork(10, 1.0, 25.0)
+    near, far = Vehicle(0, (0, 0)), Vehicle(1, (5, 0))
+    r = Request(0, 0.0, (2, 0), (9, 9), None)
+    policy = NearestVehiclePolicy()
+    assert policy.assign(0, [r], [near, far], net) == [(near, r)]
+    assert policy.assign(0, [r], [near, far], net, forbidden=frozenset({(0, 0)})) == [(far, r)]
+    batch = BatchHungarianPolicy()
+    assert batch.assign(0, [r], [near, far], net, forbidden=frozenset({(0, 0)})) == [(far, r)]
+    assert batch.assign(0, [r], [near], net, forbidden=frozenset({(0, 0)})) == []
+
+
+def test_limits_are_common_across_fleet_sizes():
+    a = Simulation(CFG, NearestVehiclePolicy(), drivers=DriversConfig("parado", reject_pickup_min=(4, 12)))
+    b = Simulation(
+        dataclasses.replace(CFG, n_vehicles=30),
+        NearestVehiclePolicy(),
+        drivers=DriversConfig("parado", reject_pickup_min=(4, 12)),
+    )
+    assert b._reject_limit[:25] == a._reject_limit
+    assert all(4 <= x <= 12 for x in b._reject_limit)
+
+
+def test_request_rejected_by_everyone_waits_and_abandons():
+    cfg = SimConfig(grid_size=10, cell_km=1.0, n_vehicles=2, horizon_min=60, seed=1)
+    reqs = [Request(0, 1.0, (9, 9), (0, 9), 10.0)]
+    sim = Simulation(
+        cfg,
+        NearestVehiclePolicy(),
+        requests=reqs,
+        drivers=DriversConfig("parado", reject_pickup_min=(0.0, 0.0)),
+    )
+    log = sim.run().log
+    assert [r.outcome for r in log.requests] == ["abandoned"]
+    assert sum(e.kind == "rejected" for e in log.events) == 2
+
+
+def test_ab_file_variants_are_valid_drivers():
+    from urbansim.experiments.scenario import load_scenario
+    from urbansim.sizing.compare import load_variants, with_drivers
+
+    vs = load_variants("scenarios/ab_recente_recusa.yaml")
+    sc = load_scenario("scenarios/base.yaml")
+    cfgs = {n: with_drivers(sc, ov).drivers.config() for n, ov in vs.variants.items()}
+    assert cfgs["plataforma_v2_historico_recusa"].reject_pickup_min == (4.0, 12.0)
+    assert cfgs["segue_oportunidade_recente"].recency_tau_min == 15.0
+    assert {g.direction for g in vs.gates} == {"menor", "maior", "nao_pior"}
