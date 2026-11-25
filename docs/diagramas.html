@@ -295,6 +295,32 @@ flowchart LR
     D --&gt;|&quot;−23: ele vê também&lt;br/&gt;os carros livres&quot;| O[&quot;segue_oportunidade&lt;br/&gt;N* = 79&quot;]
     O -.-&gt;|&quot;empate (ICs se sobrepõem)&quot;| PL[&quot;plataforma&lt;br/&gt;N* = 80&quot;]
 </pre>
+<h2>PLANO.md · 8.1 Informação ou coordenação?</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph INFO[&quot;Informação (vale para todos)&quot;]
+        A[&quot;A · previsão&lt;br/&gt;memoria → historico → modelo&quot;]
+    end
+    subgraph COORD[&quot;Coordenação (só a plataforma)&quot;]
+        B[&quot;B · conta quem vai chegar&quot;]
+        C[&quot;C · alvo pela espera&quot;]
+        D[&quot;D · corte de deslocamento&quot;]
+    end
+    A --&gt; M[&quot;segue_oportunidade&lt;br/&gt;com a mesma previsão&quot;]
+    A --&gt; P[&quot;plataforma v2&quot;]
+    B --&gt; P
+    C --&gt; P
+    D --&gt; P
+    M --&gt; R[&quot;Preço da anarquia justo =&lt;br/&gt;N* motorista / N* plataforma,&lt;br/&gt;mesma informação&quot;]
+    P --&gt; R
+</pre>
+<h2>PLANO.md · Resultado: a escada</h2>
+<pre class="mermaid">
+flowchart LR
+    P1[&quot;plataforma E15&lt;br/&gt;N* = 77&quot;] --&gt;|&quot;−2: previsão + B + C + D&quot;| P2[&quot;plataforma v2&lt;br/&gt;N* = 75&quot;]
+    M1[&quot;segue_oportunidade&lt;br/&gt;N* = 77&quot;] --&gt;|&quot;−2: só a previsão historico&quot;| M2[&quot;segue_oportunidade&lt;br/&gt;+ historico · N* = 75&quot;]
+    P2 -.-&gt;|&quot;preço da anarquia 75/75 = 1,00&quot;| M2
+</pre>
 <h2>REQUISITOS.md · Resumo</h2>
 <pre class="mermaid">
 flowchart LR

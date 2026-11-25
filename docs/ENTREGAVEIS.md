@@ -91,6 +91,6 @@ Execução detalhada, etapa por etapa, em [PLANO.md](PLANO.md#5-execução-24112
 | M1.4 Camada de custo | Não começado |
 | M1.5 AnalyticSizer | Feito em versão simplificada (carga oferecida); falhou no cenário base e o alargamento foi registrado |
 | M1.6 OfflineBound | Feito (E9); igual à força bruta em instâncias pequenas |
-| M2.2 Rebalanceamento | Feito em versão simples (E15): a plataforma divide os livres na proporção da demanda, por problema de transporte |
+| M2.2 Rebalanceamento | Feito (E15 e E16–E19): plataforma v2 com previsão, oferta que vai chegar, alvo pela espera e corte de deslocamento; N* 77 → 75, empate com o motorista que recebe a mesma previsão (PLANO §9) |
 | M2.5 Motorista como agente | Feito (E11–E15): zona mediadora, `segue_demanda`, `segue_oportunidade`, V6, replay com ficha do agente |
 | Paciência fixa de 10 min | Substituir em M2.1 |

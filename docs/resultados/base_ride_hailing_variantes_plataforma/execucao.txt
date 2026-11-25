@@ -1,0 +1,35 @@
+cenário base · perfil ride_hailing · variantes: plataforma, plataforma_historico, plataforma_modelo, plataforma_modelo_B, plataforma_modelo_BC, plataforma_v2, plataforma_v2_historico, segue_oportunidade, segue_oportunidade_historico, segue_oportunidade_modelo
+plataforma:
+  R = 40: N* = 77, IC [76, 80], 440 simulações
+plataforma_historico:
+  R = 40: N* = 76, IC [75, 78], 400 simulações
+plataforma_modelo:
+  R = 40: N* = 76, IC [75, 78], 400 simulações
+plataforma_modelo_B:
+  R = 40: N* = 76, IC [74, 77], 400 simulações
+plataforma_modelo_BC:
+  R = 40: N* = 75, IC [74, 76], 400 simulações
+plataforma_v2:
+  R = 40: N* = 75, IC [73, 76], 400 simulações
+plataforma_v2_historico:
+  R = 40: N* = 75, IC [73, 76], 400 simulações
+segue_oportunidade:
+  R = 40: N* = 77, IC [75, 78], 440 simulações
+segue_oportunidade_historico:
+  R = 40: N* = 75, IC [74, 77], 400 simulações
+segue_oportunidade_modelo:
+  R = 40: N* = 75, IC [73, 77], 400 simulações
+
+variante                        N*  IC        p90   util   preço da anarquia
+plataforma                      77  [76, 80]  6.97  64.4%  1.03
+plataforma_historico            76  [75, 78]  6.86  64.9%  1.01
+plataforma_modelo               76  [75, 78]  6.89  64.7%  1.01
+plataforma_modelo_B             76  [74, 77]  6.87  64.9%  1.01
+plataforma_modelo_BC            75  [74, 76]  6.86  65.7%  1.00
+plataforma_v2                   75  [73, 76]  6.63  65.6%  
+plataforma_v2_historico         75  [73, 76]  6.65  65.8%  1.00
+segue_oportunidade              77  [75, 78]  6.71  64.5%  1.03
+segue_oportunidade_historico    75  [74, 77]  6.98  66.1%  1.00
+segue_oportunidade_modelo       75  [73, 77]  6.93  65.6%  1.00
+6400 simulações em 9.3 min
+relatório em docs\resultados\base_ride_hailing_variantes_plataforma\relatorio.md

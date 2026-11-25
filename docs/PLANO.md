@@ -344,3 +344,63 @@ A escada da E18, todas no cenário base, perfil `ride_hailing`, mesmas sementes:
   reporto empate, não ganho.
 - **`modelo` é otimista** (conhece a intensidade verdadeira). Fica marcado como limite, não como resultado
   operacional; o número operacional é o `historico`.
+
+## 9. Execução da plataforma mais esperta (25/11/2026)
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| Plano | `f22c158` | §8 |
+| E16–E17 | `57aeb71` | `demand_view` e componentes B, C e D; com os padrões, os logs da E15 se repetem idênticos |
+| E18 | `110af56` | `urbansim compare --variants` e [variantes_plataforma.yaml](../scenarios/variantes_plataforma.yaml) |
+| E19 | este commit | 10 variantes, 40 réplicas cada, 6.400 simulações em 9 min |
+
+Relatório: [resultados/base_ride_hailing_variantes_plataforma/](resultados/base_ride_hailing_variantes_plataforma/relatorio.md).
+Os parâmetros da v2 foram escolhidos num piloto com as sementes 100–129; o N\* usa as sementes 0–39.
+
+### Resultado: a escada
+
+| Variante | N\* | IC 95% | Km vazio | Km reposicionando |
+| --- | --- | --- | --- | --- |
+| `plataforma` (E15) | **77** | [76, 80] | 45% | 33% |
+| \+ A previsão `historico` | 76 | [75, 78] | 43% | 30% |
+| \+ A previsão `modelo` | 76 | [75, 78] | 43% | 30% |
+| \+ B quem vai chegar | 76 | [74, 77] | 41% | 28% |
+| \+ C alvo pela espera | 75 | [74, 76] | 41% | 28% |
+| \+ D corte de 15 min = **v2** | **75** | [73, 76] | **38%** | **24%** |
+| v2 com `historico` | 75 | [73, 76] | 38% | 24% |
+| `segue_oportunidade` | 77 | [75, 78] | 41% | 27% |
+| `segue_oportunidade` + `historico` | **75** | [74, 77] | **36%** | **22%** |
+| `segue_oportunidade` + `modelo` | 75 | [73, 77] | 36% | 21% |
+
+```mermaid
+flowchart LR
+    P1["plataforma E15<br/>N* = 77"] -->|"−2: previsão + B + C + D"| P2["plataforma v2<br/>N* = 75"]
+    M1["segue_oportunidade<br/>N* = 77"] -->|"−2: só a previsão historico"| M2["segue_oportunidade<br/>+ historico · N* = 75"]
+    P2 -.->|"preço da anarquia 75/75 = 1,00"| M2
+```
+
+### O que a execução revelou (para discutir)
+
+1. **O preço da anarquia continua em 1,00, agora com a régua forte.** A plataforma v2 ganha 2 carros da v1,
+   mas o motorista sozinho ganha os mesmos 2 carros só por receber a mesma previsão. Neste cenário,
+   **coordenar não rende carros; informação rende** (a última hipótese da §8.3, confirmada).
+2. **A informação que vale é o padrão espacial, não o oráculo.** `historico` (aprender com todos os pedidos
+   vistos) dá o mesmo N\* que `modelo` (a intensidade verdadeira). A memória de 15 min é que era ruidosa demais
+   para 49 zonas. Não é preciso supor uma previsão perfeita.
+3. **Os componentes de coordenação rendem km, não carros.** B, C e D juntos tiram 1 carro (dentro do IC), mas
+   cortam o km reposicionando de 33% para 24% e o km vazio de 45% para 38%. Isso entra na camada de custo (M1.4).
+   Ainda assim, o motorista com `historico` roda menos vazio que a plataforma v2 (36% contra 38%).
+4. **Com 40 réplicas, a régua da E15 deu 77, não 80.** Os 80 da §7 vinham de 10 réplicas; a diferença está
+   dentro dos ICs. Os degraus da escada são de 1 carro, abaixo da precisão de ±3: só as pontas (77 → 75) são
+   lidas como ganho, e mesmo elas com ICs que se tocam.
+5. **Por que a coordenação não rende aqui (hipótese, não testada):** com despacho pelo mais próximo e a
+   demanda concentrada no centro, o gargalo é a distância até o carro livre, e o equilíbrio de Wardrop dos
+   motoristas que veem a oferta já reparte os livres quase como a plataforma faria (V6). A coordenação deve
+   pesar mais com demanda que muda rápido no espaço (eventos, chuva) ou com motoristas que recusam corridas (D2).
+
+### Pendências deixadas para você
+
+- Testar a visualização: os replays `replay_plataforma_x_plataforma_v2.html` e
+  `replay_segue_oportunidade_modelo_x_plataforma_v2.html`.
+- Decidir o próximo degrau: um cenário em que a coordenação deveria render (demanda que se desloca), D2
+  (aceitar e recusar), ou a camada de custo (M1.4), onde B, C e D aparecem.
