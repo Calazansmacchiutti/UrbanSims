@@ -836,3 +836,80 @@ Piso de referência (futuro conhecido): 8,4 carros.
 - Decidir o critério para frotas pequenas (efeito mínimo em carros, por exemplo 1 carro, ou demanda maior).
 - Calibrar a demanda (Teu Bus) e a velocidade (`speed_factor`) de Cachoeirinha.
 - Baixar outras cidades: `urbansim network fetch --query "<município>, <estado>, Brasil" --place <nome>`.
+
+## 16. Próxima fase: validação com dados reais em Manhattan (F1, E33–E38)
+
+> Pedido em 25/11/2026 ("vamos seguir" com a F1 de [ALINHAMENTO.md](ALINHAMENTO.md)). Fontes:
+> [PESQUISA_LACUNAS.md](PESQUISA_LACUNAS.md). Tema 4: comparar o simulado com o real e devolver o que aprender.
+
+### 16.1 Etapa 0 (feita antes do plano): viagens de Uber e Lyft da TLC, setembro de 2026
+
+| Item | Valor |
+| --- | --- |
+| Arquivo | `fhvhv_tripdata_2026-09.parquet`, 510 MB, 20,99 milhões de viagens (o último mês publicado) |
+| Embarques em Manhattan (69 zonas da TLC) | 7,58 milhões (36%); 67% deles terminam em Manhattan |
+| Operadoras | Uber 77%, Lyft 23%; compartilhadas 1,1% |
+| **Espera pedido → carro no local** | **mediana 3,3 min, p90 8,7 min**, média 4,3 (`on_scene` preenchido em 100%) |
+| Espera pedido → embarque | mediana 4,3 min, p90 9,7 min |
+| Pedidos por hora, dia útil médio | mínimo 2.051 (3h), pico **14.186 (21h)**; 18h: 13.624 |
+| p90 da espera por hora | de 6,0 min (10h) a 10,1 min (17h) |
+| **Velocidade real das viagens** (dentro de Manhattan, mediana) | **11,5 km/h às 15h**, 21,1 km/h às 5h. O OSM supõe cerca de 32 km/h |
+| Concentração | as 5 zonas maiores fazem 16% dos embarques; as 20 maiores, 50% |
+| O que o dado não tem | desistências (só viagens feitas) e o número de motoristas ativos por hora |
+
+Três consequências para o plano:
+
+1. **Escala:** cerca de 9 mil pedidos por hora dentro de Manhattan pedem milhares de carros. O despacho de hoje
+   compara carro por carro em Python e não aguenta; uma etapa de desempenho (vetorizar com a tabela de tempos)
+   vem antes de qualquer validação.
+2. **A frota real não é observada.** Não dá para validar o N\* diretamente. A frota ativa vira **o único parâmetro
+   calibrado** (numa hora, por um número só, a espera média), e a validação olha o que **não** foi calibrado.
+3. **A velocidade do OSM está 2,5 vezes acima da real.** O `speed_factor` por hora sai do dado (cerca de 0,4 de
+   tarde).
+
+### 16.2 Desenho da validação
+
+```mermaid
+flowchart TD
+    D[("TLC set/2026<br/>viagens com pedido,<br/>carro no local, embarque")] --> S["Separar dias<br/>ímpares = calibrar<br/>pares = validar"]
+    S --> V["Velocidade por hora:<br/>speed_factor que faz o tempo<br/>da rede bater com trip_time"]
+    S --> T["Pedidos reais de um dia útil<br/>(traço: hora, zona de origem<br/>e de destino de cada pedido)"]
+    V --> SIM["Simulação em Manhattan<br/>rede OSM versionada"]
+    T --> SIM
+    SIM --> C["Calibrar UM número:<br/>a frota ativa às 18h que iguala<br/>a espera média observada"]
+    C --> VAL{"Validar o que não foi calibrado"}
+    VAL --> A["A · padrão espacial:<br/>espera média por zona,<br/>simulada × real"]
+    VAL --> B["B · forma da distribuição:<br/>p90 / mediana"]
+    VAL --> E["C · tempo de viagem nos dias<br/>de validação"]
+    VAL --> L["D · frota ocupada pela<br/>Lei de Little no dado × simulada"]
+```
+
+- **Recorte:** viagens com embarque e desembarque em Manhattan (67%); quem sai da ilha fica fora, e isso é
+  limitação declarada. Janela de 16h a 20h de um dia útil de validação, medição das 18h às 19h.
+- **Demanda por traço:** os pedidos reais do dia (hora do pedido, zona de origem, zona de destino), cada um
+  colocado num cruzamento sorteado dentro do polígono da zona. Sem desistência (o dado não tem).
+- **Rede:** Manhattan do OSM versionada (`urbansim network fetch`), com as zonas da TLC mapeadas para os cruzamentos.
+
+### 16.3 Critério (proposto, a aprovar antes de rodar)
+
+| Teste | O que compara | Passa se |
+| --- | --- | --- |
+| **A** Padrão espacial | espera média por zona (zonas com ≥ 200 pedidos na janela), simulada × real | correlação de Spearman ≥ 0,5 |
+| **B** Forma | p90 / mediana da espera, simulada × real (real: 8,7 / 3,3 = 2,6 no mês) | dentro de ±20% |
+| **C** Tempo de viagem | tempo de viagem simulado (rede + `speed_factor` da hora) contra `trip_time` dos dias de validação | erro relativo mediano ≤ 20% |
+| **D** Coerência | frota ocupada pela Lei de Little no dado (pedidos por minuto × duração média) contra a simulada | dentro de ±20% |
+| Controle negativo | os mesmos testes com as zonas de origem embaralhadas entre os pedidos | A precisa cair abaixo de 0,3 (senão o teste A não mede nada) |
+
+Se A ou B falharem, isso vira achado: o que o motor não captura (por exemplo, motoristas que se posicionam por
+conta própria, ou carros vindos de fora da ilha), e orienta a próxima rodada.
+
+### 16.4 Etapas
+
+| Etapa | O que eu escrevo | Testes unitários |
+| --- | --- | --- |
+| **E33** Manhattan | versão da rede; zonas da TLC (polígonos) → cruzamentos | toda zona com embarques tem ao menos um cruzamento; o mapeamento é determinístico |
+| **E34** Dados | `world/tlc.py`: leitura do Parquet (só as colunas usadas), recorte, espera, velocidade por hora, traço de um dia; demanda `kind: trace` no YAML | contagens batem com o pandas direto; traço preserva a hora de cada pedido; um arquivo pequeno de mentira nos testes |
+| **E35** Desempenho | despacho mais próximo e mediadora vetorizados sobre a tabela de tempos | **mesmos logs** que hoje nos cenários atuais (hashes); uma réplica de Manhattan na janela em menos de 1 min |
+| **E36** Velocidade | `speed_factor` por hora ajustado nos dias ímpares | aplicar o fator recupera o tempo mediano dos dias ímpares |
+| **E37** Validação | calibração da frota às 18h; testes A–D e o controle | — |
+| **E38** Docs | PLANO §17, DECISOES (A2, A4), ALINHAMENTO (tema 4) | — |

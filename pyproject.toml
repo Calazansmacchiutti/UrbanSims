@@ -18,6 +18,10 @@ traffic = ["uxsim>=1.7", "eclipse-sumo>=1.20", "traci>=1.20"]
 meta = ["scikit-learn>=1.4"]
 parallel = ["ray>=2.9"]
 rl = ["gymnasium>=1.0", "stable-baselines3>=2.3", "pettingzoo>=1.24"]
+data = [
+    "pandas>=3.1.1",
+    "pyarrow>=26.0.1",
+]
 
 [project.scripts]
 urbansim = "urbansim.cli:main"

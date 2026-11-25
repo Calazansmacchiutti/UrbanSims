@@ -415,6 +415,21 @@ flowchart LR
     S --&gt; Y[&quot;cenário YAML&lt;br/&gt;network: {kind: osm,&lt;br/&gt;place: cachoeirinha-rs,&lt;br/&gt;version: &amp;lt;id&amp;gt;}&quot;]
     Y --&gt; L[&quot;Carregar confere o hash:&lt;br/&gt;se a rede mudou, recusa&quot;]
 </pre>
+<h2>PLANO.md · 16.2 Desenho da validação</h2>
+<pre class="mermaid">
+flowchart TD
+    D[(&quot;TLC set/2026&lt;br/&gt;viagens com pedido,&lt;br/&gt;carro no local, embarque&quot;)] --&gt; S[&quot;Separar dias&lt;br/&gt;ímpares = calibrar&lt;br/&gt;pares = validar&quot;]
+    S --&gt; V[&quot;Velocidade por hora:&lt;br/&gt;speed_factor que faz o tempo&lt;br/&gt;da rede bater com trip_time&quot;]
+    S --&gt; T[&quot;Pedidos reais de um dia útil&lt;br/&gt;(traço: hora, zona de origem&lt;br/&gt;e de destino de cada pedido)&quot;]
+    V --&gt; SIM[&quot;Simulação em Manhattan&lt;br/&gt;rede OSM versionada&quot;]
+    T --&gt; SIM
+    SIM --&gt; C[&quot;Calibrar UM número:&lt;br/&gt;a frota ativa às 18h que iguala&lt;br/&gt;a espera média observada&quot;]
+    C --&gt; VAL{&quot;Validar o que não foi calibrado&quot;}
+    VAL --&gt; A[&quot;A · padrão espacial:&lt;br/&gt;espera média por zona,&lt;br/&gt;simulada × real&quot;]
+    VAL --&gt; B[&quot;B · forma da distribuição:&lt;br/&gt;p90 / mediana&quot;]
+    VAL --&gt; E[&quot;C · tempo de viagem nos dias&lt;br/&gt;de validação&quot;]
+    VAL --&gt; L[&quot;D · frota ocupada pela&lt;br/&gt;Lei de Little no dado × simulada&quot;]
+</pre>
 <h2>REQUISITOS.md · Resumo</h2>
 <pre class="mermaid">
 flowchart LR
