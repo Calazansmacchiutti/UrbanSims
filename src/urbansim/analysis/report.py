@@ -21,6 +21,7 @@ from urbansim.analysis.plots import line_chart_svg
 from urbansim.analysis.replay import ReplayRun, export_replay
 from urbansim.analysis.warmup import resolve_window
 from urbansim.core.kpis import compute_kpis
+from urbansim.world.network import make_network
 
 
 def _contrast_size(result, sla) -> int | None:
@@ -164,7 +165,7 @@ Abra os arquivos no navegador. Cada replay é uma réplica só; a conclusão vem
 
 | Item | Valor |
 | --- | --- |
-| Cidade | grade sintética {sc.network.size} × {sc.network.size} nós, quadra de {sc.network.cell_km} km ({(sc.network.size - 1) * sc.network.cell_km:.0f} km de lado), {sc.network.speed_kmh} km/h sem congestionamento |
+| Cidade | {make_network(sc.to_config()).describe()} |
 | Demanda | {sc.demand.per_hour} pedidos/h em média, perfil horário {list(sc.demand.profile)}; origens concentradas no centro, destinos uniformes |
 | Paciência | {sc.demand.patience_min} min até a atribuição (fixa; M2.1 a torna estocástica) |
 | Despacho | `{sc.dispatch.policy}`, sem rebalanceamento nem pooling |

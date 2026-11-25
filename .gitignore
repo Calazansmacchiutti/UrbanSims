@@ -8,3 +8,4 @@ data/raw/
 data/cache/
 .env
 outputs/
+cache/

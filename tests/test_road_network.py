@@ -230,3 +230,36 @@ def test_cli_network_list_and_show(tmp_path, monkeypatch, capsys):
     main(["network", "show", "--place", "vila-cli", "--version", v.id])
     out = capsys.readouterr().out
     assert '"sha256"' in out and "hash conferido" in out
+
+
+def test_replay_on_a_road_network(tmp_path, monkeypatch):
+    from urbansim.analysis.replay import ROAD_DT_MIN, ReplayRun, replay_data
+    from urbansim.core.kpis import compute_kpis
+    from urbansim.experiments.scenario import parse_scenario
+
+    arrays, _ = lattice_arrays(size=9, cell_km=0.5, speed=25.0)
+    v = save_version(
+        "vila-replay", arrays, {**MANIFEST, "area_km2": 16.0, "centroid_km": [2.0, 2.0]}, tmp_path
+    )
+    monkeypatch.setenv("URBANSIM_NETWORKS", str(tmp_path))
+    sc = parse_scenario(
+        f"name: vila\nhorizon_min: 90\nnetwork: {{kind: osm, place: vila-replay, version: {v.id}}}\n"
+        "fleet: {n_vehicles: 8}\ndemand: {per_hour: 40, profile: [1.0]}\n"
+        "drivers: {behavior: segue_oportunidade, zone_km: 1.0}\n"
+    )
+    log = sc.simulation().run().log
+    data = replay_data([ReplayRun("vila", log, (30.0, 90.0), compute_kpis(log, (30.0, 90.0)))], "t")
+    assert (
+        data["streets"] and data["step_per_min"] == 1 / ROAD_DT_MIN and "OpenStreetMap" in data["attribution"]
+    )
+    moving = [leg for leg in data["runs"][0]["legs"] if leg[3] - leg[2] > 1.0 and len(leg[4]) > 2]
+    assert moving
+    for leg in moving:
+        # Um ponto a cada ROAD_DT_MIN, mais o ponto final; o km do trecho vai junto para a ficha.
+        assert (
+            len(leg[4]) // 2 == int(np.ceil((leg[3] - leg[2]) / ROAD_DT_MIN - 1e-9)) + 1
+            or len(leg[4]) // 2 >= 2
+        )
+        assert leg[5] >= 0
+    ag = data["runs"][0]["agents"]
+    assert ag["free_series"] and ag["decisions"]

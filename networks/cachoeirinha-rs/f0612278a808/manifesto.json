@@ -1,0 +1,35 @@
+{
+  "query": "Cachoeirinha, Rio Grande do Sul, Brasil",
+  "osm_display_name": "Cachoeirinha, Rio Grande do Sul, South Region, Brazil",
+  "area_km2": 43.785,
+  "centroid_km": [
+    2.4407,
+    4.703
+  ],
+  "created_at": "2026-11-25T18:57:19Z",
+  "software": {
+    "osmnx": "2.2.0",
+    "networkx": "3.7",
+    "numpy": "2.5.5"
+  },
+  "crs": "EPSG:32722",
+  "origin_utm_km": [
+    488.36430829062135,
+    6685.243078004589
+  ],
+  "cleaning": {
+    "network_type": "drive",
+    "largest_strong_component": true,
+    "consolidate_intersections_m": 15.0,
+    "speeds": "osmnx add_edge_speeds (maxspeed ou padrão do tipo de via)",
+    "parallel_edges": "o mais rápido"
+  },
+  "centroid_lonlat": null,
+  "place": "cachoeirinha-rs",
+  "id": "f0612278a808",
+  "sha256": "f0612278a80823c0cc03899f553a2a6336bfc6fd40c964ce33db6d4728515514",
+  "n_nodes": 2065,
+  "n_edges": 6083,
+  "km_total": 688.076,
+  "attribution": "© colaboradores do OpenStreetMap, dados sob a licença ODbL (openstreetmap.org/copyright)"
+}

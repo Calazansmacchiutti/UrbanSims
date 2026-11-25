@@ -186,6 +186,10 @@ def arrays_from_graph(G, consolidate_m: float | None = 15.0) -> tuple[dict[str, 
     import osmnx as ox
 
     G = ox.truncate.largest_component(G, strongly=True)
+    # Ao simplificar, o osmnx guarda atributos de vários trechos como lista montada de um conjunto, e a ordem
+    # de um conjunto de textos muda a cada execução do Python. A velocidade é imputada pelo primeiro tipo de via
+    # da lista; sem ordenar, a mesma rede daria versões diferentes.
+    _sort_list_attributes(G)
     G = ox.add_edge_speeds(G)
     G = ox.add_edge_travel_times(G)
     centroid_lonlat = None
@@ -205,7 +209,7 @@ def arrays_from_graph(G, consolidate_m: float | None = 15.0) -> tuple[dict[str, 
         km = float(d["length"]) / 1000.0
         speed = float(d["speed_kph"])
         hw = d.get("highway", "")
-        hw = hw[0] if isinstance(hw, list) else str(hw)
+        hw = sorted(hw, key=str)[0] if isinstance(hw, list) else str(hw)
         key = (pos[u], pos[v])
         if km <= 0:
             km = 0.001  # trecho degenerado da consolidação: 1 m
@@ -239,6 +243,14 @@ def arrays_from_graph(G, consolidate_m: float | None = 15.0) -> tuple[dict[str, 
     return arrays, info
 
 
+def _sort_list_attributes(G) -> None:
+    """Ordena os atributos em lista dos trechos (tipo de via, velocidade máxima, nomes...), em texto."""
+    for _, _, d in G.edges(data=True):
+        for k, val in d.items():
+            if isinstance(val, list):
+                d[k] = sorted(val, key=str)
+
+
 def _single_osmid(data: dict, node, consolidated: float | None) -> int:
     if not consolidated:
         return int(node)
@@ -253,6 +265,11 @@ def fetch_place(
     import networkx as nx
     import osmnx as ox
 
+    # O cache bruto do osmnx fica fora do repositório (só a versão limpa vai para o git).
+    ox.settings.use_cache = True
+    ox.settings.cache_folder = os.environ.get(
+        "URBANSIM_OSM_CACHE", str(Path.home() / ".cache" / "urbansim" / "osmnx")
+    )
     gdf = ox.geocode_to_gdf(query)
     row = gdf.iloc[0]
     G = ox.graph_from_place(query, network_type="drive", simplify=True)
