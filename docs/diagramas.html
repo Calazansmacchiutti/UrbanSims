@@ -9,6 +9,33 @@
 </style></head><body>
 <h1>Diagramas do projeto</h1>
 <p>Gerado de <code>docs/*.md</code> por <code>scripts/render_diagrams.py</code>. Edite os .md, não este arquivo.</p>
+<h2>ALINHAMENTO.md · 1. Cobertura hoje</h2>
+<pre class="mermaid">
+flowchart LR
+    S[&quot;1 · Simulação&lt;br/&gt;forte&quot;]:::ok
+    C[&quot;3 · Cenários&lt;br/&gt;forte&quot;]:::ok
+    V[&quot;4 · Validação&lt;br/&gt;método forte,&lt;br/&gt;sem dado real&quot;]:::mid
+    R[&quot;5 · Pesquisa&lt;br/&gt;multiagente sim,&lt;br/&gt;RL não&quot;]:::mid
+    M[&quot;2 · ML e IA&lt;br/&gt;sem modelo treinado&quot;]:::gap
+    S --&gt; C --&gt; V
+    S --&gt; M
+    V -.-&gt;|&quot;dado real calibra&lt;br/&gt;e treina&quot;| M
+    M -.-&gt;|&quot;modelo vira política&lt;br/&gt;testada no A/B&quot;| R
+    classDef ok fill:#d8f0dd,stroke:#2f9e57
+    classDef mid fill:#fdf0d5,stroke:#c9871f
+    classDef gap fill:#f8d7d7,stroke:#d23c3c
+</pre>
+<h2>ALINHAMENTO.md · 2. Próximas fases propostas</h2>
+<pre class="mermaid">
+flowchart TD
+    F1[&quot;F1 · Validação com dados reais&lt;br/&gt;NYC: rede de Manhattan + viagens de&lt;br/&gt;Uber/Lyft da TLC (públicas)&quot;] --&gt; F2
+    F1 --&gt; F4
+    F2[&quot;F2 · Dados sintéticos e ML&lt;br/&gt;EventLog → datasets; previsão de demanda&lt;br/&gt;aprendida vira demand_view; metamodelo de N*&quot;] --&gt; F3
+    F3[&quot;F3 · Reinforcement learning&lt;br/&gt;ambiente Gymnasium sobre a mediadora;&lt;br/&gt;PPO para reposicionar; A/B contra a plataforma v2&quot;]
+    F4[&quot;F4 · Condições urbanas&lt;br/&gt;velocidade por hora do dia calibrada,&lt;br/&gt;recarga de elétricos&quot;]
+    F3 --&gt; G[&quot;Portfólio: cada tema com&lt;br/&gt;resultado medido e reprodutível&quot;]
+    F4 --&gt; G
+</pre>
 <h2>ARQUITETURA.md · 1b. Perfis de serviço: uma plataforma, três tipos de cliente</h2>
 <pre class="mermaid">
 flowchart LR
