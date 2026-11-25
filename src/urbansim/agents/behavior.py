@@ -25,7 +25,7 @@ from urbansim.world.network import Location
 class ZoneView(NamedTuple):  # tupla nomeada: criada milhares de vezes por réplica
     zone: int
     center: Location
-    demand_per_min: float  # pedidos com origem na zona nos últimos memory_min, por minuto
+    demand_per_min: float  # pedidos por minuto com origem na zona, segundo a demand_view (PLANO §8)
     supply: int | None  # carros livres na zona (ou indo para ela), sem contar o observador; None = não vê
     travel_min: float  # deslocamento do observador até o centro da zona (0 na própria zona)
 

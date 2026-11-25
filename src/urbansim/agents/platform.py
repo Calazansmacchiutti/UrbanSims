@@ -13,6 +13,15 @@ Em vez de cada motorista decidir sozinho, a plataforma decide por todos os candi
 Assim a plataforma enxerga o que nenhum motorista vê: a frota inteira, e coordena para que dois
 carros não corram para a mesma vaga.
 
+Plataforma v2 (PLANO §8), componentes ligados em ``drivers.platform`` (os padrões são a E15):
+
+- **A** (no mediador, vale para todos): a demanda pode vir de uma previsão (``demand_view``);
+- **B** ``count_incoming``: carros ocupados que desembarcam em até ``horizon_min`` contam como oferta
+  na zona do destino, e a plataforma não manda outro carro para lá;
+- **C** ``target_exponent``: alvo s_z ∝ λ_z^a. Com a = 2/3 minimiza Σ λ_z·√(área/s_z), a distância
+  média até o carro livre mais próximo (Lagrange: λ_z·s_z^(−3/2) constante);
+- **D** ``max_travel_min``: vaga mais longe que o corte não é oferecida ao candidato; ele fica.
+
 Unidades: minutos.
 """
 
@@ -22,6 +31,8 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from urbansim.agents.behavior import Action, DriverBehavior, GoTo, Observation, Stay
+
+UNREACHABLE = 1e6  # custo de uma vaga além do corte de deslocamento (D): quem a recebe fica
 
 
 def allocate_slots(need: np.ndarray, total: int) -> np.ndarray:
@@ -52,10 +63,16 @@ class Plataforma(DriverBehavior):
             for v in candidates:
                 mediator.apply(v, Stay("plataforma: nenhum pedido recente"))
             return
+        pcfg = mediator.cfg.platform
         supply = mediator.supply()
         here = np.array([zones.zone_of(v.location) for v in candidates])
         fixed = supply - np.bincount(here, minlength=zones.n)
-        target = supply.sum() * demand / demand.sum()
+        if pcfg.count_incoming:
+            arriving = mediator.incoming(mediator.cfg.horizon_min)
+            fixed = fixed + arriving
+            supply = supply + arriving
+        weight = demand if pcfg.target_exponent == 1.0 else demand**pcfg.target_exponent
+        target = supply.sum() * weight / weight.sum()
         slots = allocate_slots(target - fixed, len(candidates))
         # Colunas: as S vagas a preencher e C − S vagas 'ficar' (custo zero). Com C colunas para C
         # candidatos, toda vaga é preenchida; quem já está na zona da vaga a preenche sem custo.
@@ -65,10 +82,13 @@ class Plataforma(DriverBehavior):
         for i, v in enumerate(candidates):
             travel = mediator._travel_from(v.location)
             cost[i, :n_s] = [travel[z] for z in cols]
+        cut = pcfg.max_travel_min
+        if cut is not None:
+            cost[:, :n_s][cost[:, :n_s] > cut] = UNREACHABLE
         rows, picks = linear_sum_assignment(cost)
         for i, j in zip(rows, picks, strict=True):
             v = candidates[i]
-            if j >= n_s or cols[j] == here[i]:
+            if j >= n_s or cols[j] == here[i] or cost[i, j] >= UNREACHABLE:
                 mediator.apply(v, Stay("plataforma: fica"))
             else:
                 z = cols[j]

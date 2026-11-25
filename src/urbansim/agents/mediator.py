@@ -10,8 +10,14 @@ A cada ``round_min`` minutos:
    execução do SimPy;
 4. grava cada decisão no EventLog, com o que o motorista observou.
 
-A demanda que o motorista vê é a contagem de pedidos com origem em cada zona nos últimos
-``memory_min`` minutos (o "mapa de calor" que o app publica).
+A demanda que o motorista vê (``demand_view``, PLANO §8) é calculada uma vez por rodada:
+
+- ``memoria``: pedidos com origem em cada zona nos últimos ``memory_min`` minutos (o "mapa de
+  calor" que o app publica);
+- ``historico``: o total vem da memória recente, mas a divisão entre zonas vem de todos os pedidos
+  vistos desde o início (a plataforma aprende o padrão espacial da cidade);
+- ``modelo``: a intensidade verdadeira da demanda (perfil horário × pesos do centro), média dos
+  próximos ``horizon_min`` minutos. Previsão perfeita da média, não dos pedidos: um limite otimista.
 
 Unidades: minutos.
 """
@@ -19,7 +25,7 @@ Unidades: minutos.
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 
 import numpy as np
 
@@ -27,11 +33,23 @@ from urbansim.agents.behavior import Action, DriverBehavior, GoTo, Observation, 
 from urbansim.agents.zones import ZoneGrid
 from urbansim.core.entities import VehicleStatus
 from urbansim.core.eventlog import Decision
+from urbansim.world.demand import rate_per_min
 
 # Correntes aleatórias derivadas da semente do cenário. As três primeiras (demanda, frota,
 # serviço) são as do motor; estas vêm depois e não mexem nelas.
 ORDER_STREAM = 3
 DRIVER_STREAM = 4
+
+DEMAND_VIEWS = ("memoria", "historico", "modelo")
+
+
+@dataclass(frozen=True)
+class PlatformConfig:
+    """Componentes da plataforma v2 (PLANO §8). Os padrões reproduzem a plataforma da E15."""
+
+    count_incoming: bool = False  # B: conta os carros que desembarcam em até horizon_min
+    target_exponent: float = 1.0  # C: alvo s_z ∝ λ_z^expoente (2/3 minimiza a busca)
+    max_travel_min: float | None = None  # D: vaga mais longe que isso não é oferecida
 
 
 @dataclass(frozen=True)
@@ -42,6 +60,15 @@ class DriversConfig:
     round_min: float = 0.5
     reconsider_min: float = 5.0
     temperature_min: float = 2.0  # logit: escala, em minutos, das diferenças de tempo esperado
+    demand_view: str = "memoria"  # memoria | historico | modelo (A, PLANO §8)
+    horizon_min: float = 10.0  # horizonte da previsão (modelo) e dos carros que vão chegar (B)
+    platform: PlatformConfig = field(default_factory=PlatformConfig)
+
+    def __post_init__(self) -> None:
+        if self.demand_view not in DEMAND_VIEWS:
+            raise ValueError(
+                f"demand_view desconhecida: {self.demand_view}; opções: {', '.join(DEMAND_VIEWS)}"
+            )
 
     def make_behavior(self) -> DriverBehavior:
         if isinstance(self.behavior, DriverBehavior):
@@ -72,6 +99,10 @@ class ZoneMediator:
         self._driver_rngs: dict[int, np.random.Generator] = {}
         self._recent: deque[tuple[float, int]] = deque()
         self._counts = np.zeros(self.zones.n, dtype=int)
+        self._seen = np.zeros(self.zones.n, dtype=int)  # todos os pedidos desde o início (historico)
+        self._demand = np.zeros(self.zones.n)
+        self._zone_w = self._zone_weights() if cfg.demand_view == "modelo" else None
+        self._by_id: dict | None = None
         self._flagged: set[int] = {v.id for v in sim.vehicles}
         self._last: dict[int, float] = {}
         self._idle_since: dict[int, float] = {v.id: 0.0 for v in sim.vehicles}
@@ -85,6 +116,7 @@ class ZoneMediator:
         z = self.zones.zone_of(origin)
         self._recent.append((self.sim.env.now, z))
         self._counts[z] += 1
+        self._seen[z] += 1
 
     def flag(self, v) -> None:
         """O veículo acabou de ficar livre (desembarque ou fim do reposicionamento)."""
@@ -112,9 +144,61 @@ class ZoneMediator:
         ]
         if not due:
             return
+        self._demand = self._estimate_demand(now)
         self._supply = self._count_supply()
         order = self.order_rng.permutation(len(due))
         self.behavior.round(self, [due[i] for i in order])
+
+    def _zone_weights(self) -> np.ndarray:
+        """Fração da demanda que nasce em cada zona, pelos pesos do gerador (world/demand.py)."""
+        net = self.sim.network
+        w = np.zeros(self.zones.n)
+        for node, p in zip(net.nodes, net.center_weights(), strict=True):
+            w[self.zones.zone_of(node)] += p
+        return w / w.sum()
+
+    def _estimate_demand(self, now: float) -> np.ndarray:
+        """Pedidos por minuto em cada zona, segundo a ``demand_view`` (PLANO §8, componente A)."""
+        view = self.cfg.demand_view
+        if view == "memoria":
+            return self._counts / self.cfg.memory_min
+        if view == "historico":
+            total = self._counts.sum() / self.cfg.memory_min
+            n = self.zones.n
+            share = (self._seen + 1.0 / n) / (self._seen.sum() + 1.0)  # um pedido a priori, uniforme
+            return total * share
+        h = self.cfg.horizon_min
+        steps = np.linspace(now, now + h, 11)
+        rate = float(np.mean([rate_per_min(self.sim.cfg, t) for t in steps]))
+        return rate * self._zone_w
+
+    def incoming(self, horizon: float) -> np.ndarray:
+        """Carros que vão desembarcar em até ``horizon`` min, por zona do destino (componente B).
+
+        Só a plataforma usa: ela sabe o destino de cada corrida. Um carro indo buscar conta se a busca
+        mais a viagem terminam dentro do horizonte.
+        """
+        from urbansim.core.entities import VehicleStatus as S
+
+        sim, now = self.sim, self.sim.env.now
+        if self._by_id is None:
+            self._by_id = {r.id: r for r in sim.requests}
+        out = np.zeros(self.zones.n, dtype=int)
+        for v in sim.vehicles:
+            leg = sim._open.get(v.id)
+            if leg is None or leg.state is not v.status:
+                continue  # acabou de ser chamado: o trecho de busca ainda não abriu
+            if v.status is S.OCCUPIED:
+                t_free, dest = leg.planned_end, leg.route[-1]
+            elif v.status is S.TO_PICKUP:
+                r = self._by_id[leg.request_id]
+                t_free = leg.planned_end + sim.network.travel_time(r.origin, r.destination)
+                dest = r.destination
+            else:
+                continue
+            if t_free - now <= horizon:
+                out[self.zones.zone_of(dest)] += 1
+        return out
 
     def _count_supply(self) -> np.ndarray:
         supply = np.zeros(self.zones.n, dtype=int)
@@ -134,7 +218,8 @@ class ZoneMediator:
         return self._driver_rngs[v.id]
 
     def demand_per_min(self) -> np.ndarray:
-        return self._counts / self.cfg.memory_min
+        """A demanda vista nesta rodada (``demand_view``), em pedidos por minuto por zona."""
+        return self._demand.copy()
 
     def supply(self) -> np.ndarray:
         """Carros livres por zona (parados nela ou indo para ela), já com as decisões da rodada."""
@@ -153,7 +238,7 @@ class ZoneMediator:
     def observe(self, v) -> Observation:
         zones = self.zones
         here = zones.zone_of(v.location)
-        demand = (self._counts / self.cfg.memory_min).tolist()
+        demand = self._demand.tolist()
         travel = self._travel_from(v.location)
         if self.behavior.sees_supply:
             supply = self._supply.tolist()
@@ -168,7 +253,7 @@ class ZoneMediator:
         self._flagged.discard(v.id)
         self._last[v.id] = now
         here = self.zones.zone_of(v.location)
-        demand = self.demand_per_min()
+        demand = self._demand
         sees = self.behavior.sees_supply
         to = here
         target = None

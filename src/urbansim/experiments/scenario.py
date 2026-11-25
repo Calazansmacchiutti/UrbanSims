@@ -18,7 +18,7 @@ from typing import Annotated, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
-from urbansim.agents.mediator import DriversConfig
+from urbansim.agents.mediator import DEMAND_VIEWS, DriversConfig, PlatformConfig
 from urbansim.config import SimConfig
 from urbansim.policies.dispatch import BatchHungarianPolicy, NearestVehiclePolicy
 from urbansim.policies.dispatch.base import DispatchPolicy
@@ -90,6 +90,14 @@ class DispatchSpec(_Strict):
         return lambda: BatchHungarianPolicy(batch_interval=interval, max_pickup_min=self.max_pickup_min)
 
 
+class PlatformSpec(_Strict):
+    """Componentes da plataforma v2 (PLANO §8). Os padrões reproduzem a E15."""
+
+    count_incoming: bool = False
+    target_exponent: float = Field(1.0, gt=0)
+    max_travel_min: float | None = Field(None, gt=0)
+
+
 class DriversSpec(_Strict):
     """Motoristas como agentes (PLANO §6). ``parado`` é o comportamento de antes da E11."""
 
@@ -99,6 +107,16 @@ class DriversSpec(_Strict):
     round_min: float = Field(0.5, gt=0)
     reconsider_min: float = Field(5.0, gt=0)
     temperature_min: float = Field(2.0, gt=0)
+    demand_view: str = "memoria"
+    horizon_min: float = Field(10.0, gt=0)
+    platform: PlatformSpec = PlatformSpec()
+
+    @field_validator("demand_view")
+    @classmethod
+    def _known_view(cls, v: str) -> str:
+        if v not in DEMAND_VIEWS:
+            raise ValueError(f"demand_view desconhecida '{v}'; opções: {', '.join(DEMAND_VIEWS)}")
+        return v
 
     @field_validator("behavior")
     @classmethod
@@ -110,7 +128,8 @@ class DriversSpec(_Strict):
         return v
 
     def config(self) -> DriversConfig:
-        return DriversConfig(**self.model_dump())
+        d = self.model_dump()
+        return DriversConfig(**{**d, "platform": PlatformConfig(**d["platform"])})
 
 
 class WindowSpec(_Strict):

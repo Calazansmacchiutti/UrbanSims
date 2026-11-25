@@ -1,7 +1,7 @@
 """Agentes (PLANO §6, MULTIAGENTE.md): motoristas que decidem e a zona mediadora."""
 
 from urbansim.agents.behavior import Action, DriverBehavior, GoTo, Observation, Parado, Stay, ZoneView
-from urbansim.agents.mediator import DriversConfig, ZoneMediator
+from urbansim.agents.mediator import DriversConfig, PlatformConfig, ZoneMediator
 from urbansim.agents.opportunity import SegueDemanda, SegueOportunidade, expected_times, logit_choice
 from urbansim.agents.platform import Plataforma, allocate_slots
 from urbansim.agents.zones import ZoneGrid
@@ -23,6 +23,7 @@ __all__ = [
     "Observation",
     "Parado",
     "Plataforma",
+    "PlatformConfig",
     "SegueDemanda",
     "SegueOportunidade",
     "Stay",
