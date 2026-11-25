@@ -890,14 +890,14 @@ flowchart TD
   colocado num cruzamento sorteado dentro do polígono da zona. Sem desistência (o dado não tem).
 - **Rede:** Manhattan do OSM versionada (`urbansim network fetch`), com as zonas da TLC mapeadas para os cruzamentos.
 
-### 16.3 Critério (proposto, a aprovar antes de rodar)
+### 16.3 Critério (APROVADO em 25/11/2026, versão mais rigorosa, registrado antes de rodar)
 
 | Teste | O que compara | Passa se |
 | --- | --- | --- |
-| **A** Padrão espacial | espera média por zona (zonas com ≥ 200 pedidos na janela), simulada × real | correlação de Spearman ≥ 0,5 |
-| **B** Forma | p90 / mediana da espera, simulada × real (real: 8,7 / 3,3 = 2,6 no mês) | dentro de ±20% |
-| **C** Tempo de viagem | tempo de viagem simulado (rede + `speed_factor` da hora) contra `trip_time` dos dias de validação | erro relativo mediano ≤ 20% |
-| **D** Coerência | frota ocupada pela Lei de Little no dado (pedidos por minuto × duração média) contra a simulada | dentro de ±20% |
+| **A** Padrão espacial | espera média por zona (zonas com ≥ 200 pedidos na janela), simulada × real | correlação de Spearman ≥ 0,7 |
+| **B** Forma | p90 / mediana da espera, simulada × real (real: 8,7 / 3,3 = 2,6 no mês) | dentro de ±10% |
+| **C** Tempo de viagem | tempo de viagem simulado (rede + `speed_factor` da hora) contra `trip_time` dos dias de validação | erro relativo mediano ≤ 10% |
+| **D** Coerência | frota ocupada pela Lei de Little no dado (pedidos por minuto × duração média) contra a simulada | dentro de ±10% |
 | Controle negativo | os mesmos testes com as zonas de origem embaralhadas entre os pedidos | A precisa cair abaixo de 0,3 (senão o teste A não mede nada) |
 
 Se A ou B falharem, isso vira achado: o que o motor não captura (por exemplo, motoristas que se posicionam por
