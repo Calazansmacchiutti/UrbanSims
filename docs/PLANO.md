@@ -492,7 +492,7 @@ conclusão que muda de sinal entre desenhos vira achado, não é escondida.
 | **E22** Desenhos | `demand.center_path` (centro interpolado entre as horas) e os cenários `centro_movel.yaml`, `demanda_baixa.yaml` e `despacho_lote.yaml`; `compare` com vários desenhos e um resumo | sem `center_path`, a demanda é idêntica à de hoje (hash); o centro da hora h é a média das origens daquela hora |
 | **E23** Resultado | linha de gate por pergunta e por desenho; gráfico de floresta das Δ com IC; tabela-resumo; PLANO §11; README com o resultado negativo e o caminho até ele | — |
 
-## 11. Resultado do teste A/B (25/11/2026, três de quatro desenhos)
+## 11. Resultado do teste A/B (25/11/2026, quatro desenhos)
 
 A rodada foi interrompida pelo Claude Code por falta de memória da máquina durante o quarto desenho
 (`despacho_lote`). Os três primeiros terminaram e estão completos; o resumo com o gráfico de floresta só sai com
@@ -532,8 +532,47 @@ os quatro. Relatórios: [base](resultados/base_ride_hailing_ab_plataforma/relato
    resultado mostra a coordenação rendendo com a previsão certa. A previsão é o fator que mais muda o N\* entre
    desenhos, para o bem (padrão estável) e para o mal (padrão que anda).
 
+### 11.1 Quarto desenho: despacho em lote
+
+Rodado depois, sozinho, com 8 processos (7.000 simulações em 10 min); o resumo dos quatro foi montado com
+`urbansim ab-summary` a partir dos relatórios gravados: [resumo](resultados/ab_plataforma_ride_hailing_resumo/resumo.md),
+com o gráfico de floresta.
+
+| Gate | despacho_lote |
+| --- | --- |
+| Q1 A v2 ganha da E15? | **passa** −3,8% [−6,2; −3,8] |
+| Q2m A previsão rende para o motorista? | não passa −2,6% [−2,6; 0,0] (os dois controles passam) |
+| Q2p A previsão rende para a plataforma? | não passa −2,6% [−3,8; 0,0] |
+| Q3 A coordenação rende (`historico`)? | não passa +0,0% [0,0; +2,6] |
+| Q3o A coordenação rende (`modelo`)? | não passa +1,3% [0,0; +2,7] |
+
+**O despachante não esconde a coordenação:** com o húngaro em lote, o quadro é o do desenho principal. Q1 passa,
+a previsão fica na borda e a coordenação segue inconclusiva, com IC de 0 a cerca de +2,7%.
+
+### 11.2 Conclusão da fase (quatro desenhos)
+
+```mermaid
+flowchart TD
+    Q1["Q1 · v2 ganha da E15?"] -->|"passa em 3 de 4<br/>(base, demanda_baixa, despacho_lote)"| A["a v2 é a plataforma a usar<br/>quando a demanda tem padrão estável"]
+    Q1 -->|"falha no centro_movel"| B["com a demanda andando,<br/>o historico aprende o lugar errado"]
+    Q2["Q2 · a previsão rende?"] -->|"passa só para a plataforma no base,<br/>com os dois controles"| C["informação rende pouco<br/>e depende do padrão ser estável"]
+    Q3["Q3 · a coordenação rende?"] -->|"inconclusivo em 3 de 4,<br/>IC de 0 a +2,7%"| D["coordenar vale no máximo<br/>uns 2 carros, se valer"]
+    Q3 -->|"centro_movel: passa com historico,<br/>perde com modelo"| E["a plataforma limita o estrago<br/>da previsão errada"]
+```
+
+1. **A plataforma v2 economiza de 2 a 4 carros sobre a E15 em três desenhos** (−2,6% a −8%). Isso passa no
+   critério. A exceção é a demanda que anda, onde ela precisa de 4 carros a mais.
+2. **Coordenar continua sem ganho demonstrado.** Em nenhum desenho com padrão estável o IC fica acima de +1%;
+   em todos ele começa no zero. O ganho máximo compatível com os dados é de cerca de 2 carros em 75.
+3. **A previsão é a alavanca, e pode ser para o mal.** É ela que mais muda o N\*. Com padrão estável, ajuda pouco
+   (1 a 2 carros, na borda do critério); com padrão que anda, aprender o histórico custa até 18 carros.
+   Com a previsão certa (`modelo`), o motorista sozinho chega a 78, o melhor resultado do `centro_movel`.
+4. **Nota de leitura:** o N\* que aparece na linha do gate é o recalculado com as sementes comuns (o menor R
+   dos dois braços); por isso pode diferir em 1 ou 2 carros do N\* da tabela de variantes, que usa todas as
+   réplicas da variante.
+
 ### Pendências deixadas para você
 
-- Rodar de novo o desenho `despacho_lote` (e gerar o resumo dos quatro). Sugestão: menos processos
-  (`--workers 8`) para não faltar memória.
-- Revisar a frase do README e da §9 sobre o preço da anarquia, à luz do item 1.
+- Decidir o próximo passo. Candidatos: uma previsão que esquece o passado (média móvel exponencial no lugar do
+  `historico`), que deveria ganhar no `centro_movel` sem perder no base; o degrau D2 (aceitar e recusar
+  corridas); ou a camada de custo (M1.4), onde os km a menos da v2 aparecem.

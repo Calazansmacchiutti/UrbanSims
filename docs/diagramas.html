@@ -331,6 +331,15 @@ flowchart LR
     C --&gt; D
     D --&gt; I[&quot;IC 95% da Δ&quot;]
 </pre>
+<h2>PLANO.md · 11.2 Conclusão da fase (quatro desenhos)</h2>
+<pre class="mermaid">
+flowchart TD
+    Q1[&quot;Q1 · v2 ganha da E15?&quot;] --&gt;|&quot;passa em 3 de 4&lt;br/&gt;(base, demanda_baixa, despacho_lote)&quot;| A[&quot;a v2 é a plataforma a usar&lt;br/&gt;quando a demanda tem padrão estável&quot;]
+    Q1 --&gt;|&quot;falha no centro_movel&quot;| B[&quot;com a demanda andando,&lt;br/&gt;o historico aprende o lugar errado&quot;]
+    Q2[&quot;Q2 · a previsão rende?&quot;] --&gt;|&quot;passa só para a plataforma no base,&lt;br/&gt;com os dois controles&quot;| C[&quot;informação rende pouco&lt;br/&gt;e depende do padrão ser estável&quot;]
+    Q3[&quot;Q3 · a coordenação rende?&quot;] --&gt;|&quot;inconclusivo em 3 de 4,&lt;br/&gt;IC de 0 a +2,7%&quot;| D[&quot;coordenar vale no máximo&lt;br/&gt;uns 2 carros, se valer&quot;]
+    Q3 --&gt;|&quot;centro_movel: passa com historico,&lt;br/&gt;perde com modelo&quot;| E[&quot;a plataforma limita o estrago&lt;br/&gt;da previsão errada&quot;]
+</pre>
 <h2>REQUISITOS.md · Resumo</h2>
 <pre class="mermaid">
 flowchart LR
