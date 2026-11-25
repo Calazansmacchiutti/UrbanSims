@@ -1,6 +1,7 @@
 """Linha de comando: ``urbansim <comando> <cenario.yaml> [opções]``."""
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -305,6 +306,40 @@ def cmd_compare(a: argparse.Namespace) -> None:
         print(f"resumo dos desenhos em {summary} ({(time.time() - t_all) / 60:.1f} min no total)")
 
 
+def cmd_network(a: argparse.Namespace) -> None:
+    from urbansim.world.network import store
+
+    if a.action == "fetch":
+        if not a.query or not a.place:
+            sys.exit(
+                'use: urbansim network fetch --query "Cachoeirinha, Rio Grande do Sul, Brasil" --place cachoeirinha-rs'
+            )
+        print(f"baixando a rede de carro de {a.query} (OSM, via osmnx)...")
+        v = store.fetch_place(a.query, a.place, consolidate_m=a.consolidate_m)
+        m = v.manifest
+        print(
+            f"versão {v.id} de {v.place}: {m['n_nodes']} cruzamentos, {m['n_edges']} trechos, {m['km_total']:.0f} km"
+        )
+        print(f"OSM: {m.get('osm_display_name')} · área {m.get('area_km2')} km²")
+        print(f"no cenário: network: {{kind: osm, place: {v.place}, version: {v.id}}}")
+        print(m["attribution"])
+    elif a.action == "list":
+        index = store.list_versions()
+        if not index:
+            print(f"nenhuma versão em {store.networks_dir()}")
+        for place, entries in sorted(index.items()):
+            for e in entries:
+                print(
+                    f"{place:24s} {e['id']}  {e['n_nodes']:6d} cruzamentos  {e['km_total']:7.0f} km  {e.get('created_at') or ''}"
+                )
+    else:
+        if not a.place or not a.version:
+            sys.exit("use: urbansim network show --place cachoeirinha-rs --version <id>")
+        v = store.load_version(a.place, a.version)
+        print(json.dumps(v.manifest, indent=2, ensure_ascii=False))
+        print("hash conferido: o conteúdo bate com a versão")
+
+
 def cmd_ab_summary(a: argparse.Namespace) -> None:
     from urbansim.sizing.compare import load_comparison, write_ab_summary
 
@@ -376,6 +411,18 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--out", default="outputs")
     cp.add_argument("--no-report", action="store_true")
     cp.set_defaults(func=cmd_compare)
+
+    nw = sub.add_parser("network", help="versões da rede viária real (OSM): fetch, list, show (PLANO §14)")
+    nw.add_argument("action", choices=["fetch", "list", "show"])
+    nw.add_argument(
+        "--query", help='fetch: nome do município para o OSM, ex. "Cachoeirinha, Rio Grande do Sul, Brasil"'
+    )
+    nw.add_argument("--place", help="nome curto da pasta, ex. cachoeirinha-rs")
+    nw.add_argument("--version", help="show: id da versão")
+    nw.add_argument(
+        "--consolidate-m", type=float, default=15.0, help="fetch: junta cruzamentos a menos de X m"
+    )
+    nw.set_defaults(func=cmd_network)
 
     ab = sub.add_parser(
         "ab-summary", help="resumo A/B de vários desenhos a partir dos relatórios já gravados"

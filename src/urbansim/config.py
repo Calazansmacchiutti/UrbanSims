@@ -33,6 +33,11 @@ class SimConfig:
     # t = 0, interpolado linearmente entre as horas e parado depois da última. None = centro fixo da grade.
     center_path: tuple[tuple[float, float], ...] | None = None
 
+    # Rede real (PLANO §14): versão do OSM em networks/<road_place>/<road_version>. None = a grade acima.
+    road_place: str | None = None
+    road_version: str | None = None
+    road_speed_factor: float = 1.0
+
     # Modo de teste (V1): se definido, a busca dura zero e a viagem dura Exp(média) minutos,
     # independentemente da rede. Transforma o sistema numa fila M/M/c.
     service_mean_min: float | None = None

@@ -338,6 +338,9 @@ def _config_dict(cfg: SimConfig) -> dict:
     d = asdict(cfg)
     if d.get("center_path") is None:
         d.pop("center_path", None)
+    if d.get("road_version") is None:
+        for k in ("road_place", "road_version", "road_speed_factor"):
+            d.pop(k, None)
     return d
 
 

@@ -36,10 +36,21 @@ class _Strict(BaseModel):
 
 
 class NetworkSpec(_Strict):
-    kind: Literal["grid"] = "grid"
+    """Grade sintética, ou uma versão da rede real (``kind: osm``, PLANO §14): município e id da versão."""
+
+    kind: Literal["grid", "osm"] = "grid"
     size: int = Field(10, ge=2)
     cell_km: float = Field(1.0, gt=0)
     speed_kmh: float = Field(25.0, gt=0)
+    place: str | None = None  # osm: município (slug em networks/)
+    version: str | None = None  # osm: id da versão (12 dígitos do sha256 do conteúdo)
+    speed_factor: float = Field(1.0, gt=0)  # osm: multiplica a velocidade do OSM (calibração, A4)
+
+    @model_validator(mode="after")
+    def _osm_needs_version(self):
+        if self.kind == "osm" and (self.place is None or self.version is None):
+            raise ValueError("network.kind osm precisa de place e version (veja urbansim network list)")
+        return self
 
 
 class FleetSpec(_Strict):
@@ -201,6 +212,9 @@ class Scenario(_Strict):
             demand_profile=self.demand.profile,
             patience_min=self.demand.patience_min,
             center_path=self.demand.center_path,
+            road_place=self.network.place if self.network.kind == "osm" else None,
+            road_version=self.network.version if self.network.kind == "osm" else None,
+            road_speed_factor=self.network.speed_factor,
             service_mean_min=self.service.mean_min,
             seed=self.seed if seed is None else seed,
         )
