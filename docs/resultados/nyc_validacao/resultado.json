@@ -1,0 +1,254 @@
+{
+  "criteria": {
+    "A_spearman": 0.7,
+    "B_rel": 0.1,
+    "C_median_rel": 0.1,
+    "D_rel": 0.1,
+    "control_A_max": 0.3
+  },
+  "speed": {
+    "speed_factor": 0.283192421194772,
+    "trips": 199597
+  },
+  "C": {
+    "pairs": 2508,
+    "median_rel_error": 0.16222291940406577,
+    "p90_rel_error": 0.43607696390027073,
+    "pass": false
+  },
+  "calibration": {
+    "target_mean_wait": 4.137913539060327,
+    "n": 4531,
+    "sim_mean_wait": 4.144653959046191,
+    "history": [
+      [
+        8000,
+        0.737010758649183
+      ],
+      [
+        4000,
+        63.78147925654537
+      ],
+      [
+        6000,
+        0.9199149246999608
+      ],
+      [
+        5000,
+        1.400357287108608
+      ],
+      [
+        4500,
+        7.4864536960807175
+      ],
+      [
+        4750,
+        2.118794830115773
+      ],
+      [
+        4625,
+        2.8200233673672113
+      ],
+      [
+        4562,
+        3.4465292828764924
+      ],
+      [
+        4531,
+        4.144653959046191
+      ],
+      [
+        4546,
+        3.761916141773763
+      ]
+    ]
+  },
+  "validation": {
+    "A": {
+      "spearman": -0.36076923076923073,
+      "zones": 25,
+      "pass": false
+    },
+    "control": {
+      "spearman": -0.4015384615384615,
+      "pass": true
+    },
+    "B": {
+      "sim": 1.4243188085292762,
+      "real": 2.3333333333333335,
+      "rel": -0.3895776534874531,
+      "pass": false
+    },
+    "D": {
+      "sim_busy": 4531.0,
+      "real_busy": 4456.825555555555,
+      "rel": 0.01664288707732453,
+      "pass": true
+    },
+    "out_of_sample_mean_wait": {
+      "sim": 47.738865263803795,
+      "real": 4.013550417255816
+    },
+    "sim_quantiles": {
+      "0.5": 48.629385339876734,
+      "0.9": 69.26374818680428
+    },
+    "real_quantiles": {
+      "0.5": 3.4,
+      "0.9": 7.933333333333334
+    },
+    "unserved_share": 0.1891873908342344,
+    "zone_table": [
+      {
+        "PULocationID": 13,
+        "real": 5.373,
+        "sim": 52.1,
+        "control": 100.164
+      },
+      {
+        "PULocationID": 48,
+        "real": 3.975,
+        "sim": 45.93,
+        "control": 98.386
+      },
+      {
+        "PULocationID": 68,
+        "real": 4.644,
+        "sim": 45.224,
+        "control": 98.05
+      },
+      {
+        "PULocationID": 79,
+        "real": 3.542,
+        "sim": 47.043,
+        "control": 98.106
+      },
+      {
+        "PULocationID": 90,
+        "real": 4.056,
+        "sim": 44.825,
+        "control": 97.292
+      },
+      {
+        "PULocationID": 100,
+        "real": 5.547,
+        "sim": 43.33,
+        "control": 97.139
+      },
+      {
+        "PULocationID": 107,
+        "real": 3.775,
+        "sim": 44.051,
+        "control": 97.625
+      },
+      {
+        "PULocationID": 113,
+        "real": 3.954,
+        "sim": 47.553,
+        "control": 96.665
+      },
+      {
+        "PULocationID": 141,
+        "real": 3.257,
+        "sim": 47.647,
+        "control": 98.773
+      },
+      {
+        "PULocationID": 142,
+        "real": 3.035,
+        "sim": 46.332,
+        "control": 99.005
+      },
+      {
+        "PULocationID": 161,
+        "real": 3.627,
+        "sim": 44.249,
+        "control": 97.174
+      },
+      {
+        "PULocationID": 162,
+        "real": 3.888,
+        "sim": 43.992,
+        "control": 97.912
+      },
+      {
+        "PULocationID": 163,
+        "real": 3.027,
+        "sim": 44.276,
+        "control": 98.138
+      },
+      {
+        "PULocationID": 164,
+        "real": 4.788,
+        "sim": 42.836,
+        "control": 96.181
+      },
+      {
+        "PULocationID": 170,
+        "real": 5.389,
+        "sim": 44.284,
+        "control": 97.773
+      },
+      {
+        "PULocationID": 186,
+        "real": 4.618,
+        "sim": 43.628,
+        "control": 97.301
+      },
+      {
+        "PULocationID": 211,
+        "real": 3.613,
+        "sim": 49.96,
+        "control": 97.339
+      },
+      {
+        "PULocationID": 230,
+        "real": 3.629,
+        "sim": 43.007,
+        "control": 97.981
+      },
+      {
+        "PULocationID": 231,
+        "real": 4.141,
+        "sim": 50.592,
+        "control": 99.752
+      },
+      {
+        "PULocationID": 234,
+        "real": 4.331,
+        "sim": 43.978,
+        "control": 96.592
+      },
+      {
+        "PULocationID": 236,
+        "real": 2.789,
+        "sim": 49.446,
+        "control": 99.618
+      },
+      {
+        "PULocationID": 237,
+        "real": 2.639,
+        "sim": 46.641,
+        "control": 98.861
+      },
+      {
+        "PULocationID": 239,
+        "real": 3.159,
+        "sim": 48.448,
+        "control": 100.565
+      },
+      {
+        "PULocationID": 246,
+        "real": 4.73,
+        "sim": 45.576,
+        "control": 98.5
+      },
+      {
+        "PULocationID": 249,
+        "real": 3.515,
+        "sim": 47.178,
+        "control": 97.74
+      }
+    ]
+  }
+}

@@ -935,3 +935,52 @@ O critério da §16.3 deixava detalhes em aberto. Ficam fixados aqui, antes de q
 | **Teste D** | Lei de Little às 18h–19h no dia 16/09: pedidos por minuto × média de (`on_scene − request` + `trip_time`), contra a média de carros indo buscar ou ocupados na simulação | — |
 | Controle | o traço do dia 16/09 com as zonas de origem permutadas entre os pedidos (destinos e horários iguais); o teste A precisa cair abaixo de 0,3 | — |
 | Também relatado (não decide) | espera média simulada × real no dia 16/09 com a frota calibrada no dia 09/09 | é a previsão fora da amostra do número calibrado |
+
+## 17. Resultado da validação em Manhattan (25/11/2026): não passou
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| Plano, critério e escolhas | `d46270a`, `eaaf1c9`, `077b938` | §16, registrados antes de rodar |
+| E33–E35 | `0d39541` e este commit | Manhattan `f7eb4337a746`; despacho vetorizado; `world/tlc.py`; `validation/nyc.py` |
+| E36–E37 | este commit | 40,8 min com 4 processos; [resultados/nyc_validacao/](resultados/nyc_validacao/resultado.json) |
+
+| Teste | Simulado | Real | Critério | Resultado |
+| --- | --- | --- | --- | --- |
+| Velocidade (ajuste) | fator 0,283 | — | — | — |
+| **C** tempo de viagem | erro mediano 16,2% (2.508 pares) | — | ≤ 10% | **não passa** |
+| Calibração | N = 4.531 → espera média 4,14 min | 4,14 min (09/09) | — | — |
+| **A** padrão espacial | Spearman −0,36 (25 zonas) | — | ≥ 0,7 | **não passa** |
+| Controle do A | Spearman −0,40 | — | < 0,3 | passa, mas sem valor: A também falhou |
+| **B** forma (p90 / mediana) | 1,42 | 2,33 | ±10% | **não passa** (−39%) |
+| **D** Lei de Little | 4.531 ocupados | 4.457 | ±10% | passa, mas trivial (abaixo) |
+| Fora da amostra (16/09), espera média | **47,7 min** | 4,0 min | relatado | — |
+
+### O que a execução revelou (para discutir)
+
+1. **A calibração caiu na beira da saturação.** Entre N = 4.500 (espera de 7,5 min) e N = 4.531 (4,1 min) o
+   sistema passa de fila a folga. Na frota calibrada, **todos os carros estão ocupados** (4.531 de 4.531): a espera
+   simulada de 4 min é fila, não busca. Por isso o D passa trivialmente (ocupados = frota) e, no dia seguinte, com
+   237 pedidos a mais na janela, a fila explode para 48 min.
+2. **Sem fila, o simulador espera pouco demais.** Com N = 5.000 a espera média simulada é 1,4 min, contra 4,1 min
+   no real. A espera real tem partes que o motor não tem: o tempo de casar pedido e motorista, o motorista
+   aceitar e o carro se aproximar devagar. O único jeito de o modelo chegar a 4 min é formar fila, e a fila
+   distorce a forma (B) e apaga o padrão espacial (A, que sai negativo, igual ao controle).
+3. **Diagnóstico exploratório (depois do resultado, não decide nada):**
+   - o fator único de velocidade acerta a mediana (razão 0,99), mas deixa as viagens curtas 42% rápidas demais
+     e as longas 13% lentas demais: o tempo real tem um **custo fixo** (semáforos, meio-fio, embarque) que um
+     fator multiplicativo não captura;
+   - **Manhattan não é fechada:** entre 18h e 19h do dia 09/09, 3.082 carros chegam de fora e ficam livres na
+     ilha, e 4.601 saem. O recorte das viagens internas tira os dois fluxos.
+
+### Proposta para a próxima rodada (precisa de aprovação, com critério novo antes de rodar)
+
+| Mudança | Por quê |
+| --- | --- |
+| Tempo de viagem afim: t = a + b × fluxo livre, ajustado nos dias ímpares | corrige as viagens curtas e longas (achado 3) |
+| Atraso de atendimento: um tempo de casamento e aceite antes da busca, medido no dado (a parte da espera que não é deslocamento) | sem ele o modelo só chega à espera real formando fila (achado 2) |
+| Fronteira aberta: carros que chegam de fora entram livres na zona de desembarque; os que saem da ilha deixam a frota | a ilha não é fechada (achado 3) |
+| Calibrar no regime com folga: a fração de carros livres, não só a espera média | evita a beira da saturação (achado 1) |
+
+Leitura honesta: **o motor ainda não reproduz Manhattan.** O protocolo funcionou: o critério registrado antes
+de rodar impediu que a calibração por um número escondesse a falha, e os testes não calibrados (A, B, C)
+apontaram onde ela está.

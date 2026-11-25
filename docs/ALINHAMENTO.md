@@ -53,3 +53,11 @@ flowchart TD
 | **F2** Dados sintéticos e ML | 2, 4 | Exportador do EventLog para tabelas (estado por zona e minuto → pedidos e espera futuros); modelo de previsão (gradient boosting) treinado em dado sintético e checado no real; `demand_view: aprendido` testado nos gates da §10; metamodelo de N\* sobre a carteira de cenários (M5) | Fecha o tema mais fraco e usa a régua A/B que já existe para provar ganho |
 | **F3** Reinforcement learning | 5, 2 | Ambiente Gymnasium (observação = mapa da mediadora, ação = alvo por zona); PPO (stable-baselines3) em dois níveis, como Gammelli 2021: o RL dá o alvo, o problema de transporte executa; gate A/B contra a plataforma v2 nos quatro desenhos | Só faz sentido com baselines fortes e um protocolo de comparação, que já existem |
 | **F4** Condições urbanas | 1, 3 | Velocidade por hora do dia (perfil calibrado em F1); energia e recarga (M3.2); mix de frota | Aumenta o realismo depois que há dado para calibrar |
+
+## 3. Atualização (25/11/2026): F1, primeira rodada
+
+A validação em Manhattan rodou e **não passou** (PLANO §17): a frota calibrada caiu na beira da saturação, e os
+testes não calibrados (padrão espacial, forma da espera, tempo de viagem) falharam. Os diagnósticos apontam três
+peças que faltam ao motor: tempo de viagem com custo fixo, atraso de casamento e aceite antes da busca, e
+fronteira aberta (carros que entram e saem da ilha). O tema 4 agora tem **dado real e um resultado negativo
+medido**, com a próxima rodada proposta.
