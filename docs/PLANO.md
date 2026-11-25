@@ -702,3 +702,83 @@ com o gráfico de floresta e os relatórios de cada desenho.
 - Decidir se o achado 3 (recusar buscas longas reduz a frota) vira um teste registrado: gate com sentido `menor`
   e uma grade de limites (por exemplo [2, 6], [4, 12], [8, 20] min).
 - A camada de custo (M1.4) continua pendente.
+
+## 14. Próxima fase: rede real versionada por município (E28–E32, M4.1)
+
+> Pedido em 25/11/2026: "versionamento de estruturas de ruas conforme delimitarmos a região". Escolhas do
+> usuário: **só a rede real versionada** (sem redes sintéticas), região **pelo nome do município**, primeira
+> cidade **Cachoeirinha, RS** (candidata do A2, por ter o Teu Bus).
+
+### 14.1 Etapa 0 (feita antes do plano)
+
+| Item | Cachoeirinha, RS | Grade de hoje |
+| --- | --- | --- |
+| Área | 43,8 km² | 100 km² |
+| Rede de carro do OSM (maior componente forte) | 2.916 cruzamentos, 7.673 trechos | 441 nós, 1.680 trechos |
+| Juntando cruzamentos a menos de 15 m | 2.065 cruzamentos, 6.136 trechos | — |
+| Extensão | 747 km | 420 km |
+| Quarteirão mediano | 74 m | 500 m |
+| Velocidade mediana (osmnx, a partir do `maxspeed` ou do tipo de via) | 38 km/h | 25 km/h |
+| Tipos de via | 70% residencial, 12% terciária, 12% secundária, 3% primária | — |
+| Download | 113 s (uma vez) | — |
+| Um Dijkstra (networkx) | 11 ms | — |
+
+Leitura: a rede cabe numa tabela de tempos pré-calculada (2.065² ≈ 4,3 milhões de pares, cerca de 17 MB em
+float32), o que mantém o despacho tão rápido quanto na grade. A velocidade do OSM é de fluxo livre e mais alta que
+a da grade; a questão A4 (tempo de viagem na rede real) começa aqui.
+
+### 14.2 O que é uma versão
+
+```mermaid
+flowchart LR
+    Q["Nome do município<br/>Cachoeirinha, RS"] --> F["urbansim network fetch<br/>(osmnx, OSM)"]
+    F --> C["Limpeza registrada<br/>maior componente forte,<br/>cruzamentos a menos de 15 m juntos,<br/>velocidades e tempos por trecho"]
+    C --> H["Conteúdo → sha256<br/>id da versão = 12 primeiros dígitos"]
+    H --> S[("networks/cachoeirinha-rs/&lt;id&gt;/<br/>rede.npz + manifesto.json")]
+    S --> Y["cenário YAML<br/>network: {kind: osm,<br/>place: cachoeirinha-rs,<br/>version: &lt;id&gt;}"]
+    Y --> L["Carregar confere o hash:<br/>se a rede mudou, recusa"]
+```
+
+- **Conteúdo** (`rede.npz`): coordenadas projetadas dos nós (km), trechos (origem, destino, comprimento,
+  velocidade, tempo) e o tipo de via. Sem dependência do osmnx para carregar.
+- **Manifesto** (`manifesto.json`): nome pesquisado, nome devolvido pelo OSM, data dos dados do OSM, versões do
+  osmnx e do networkx, parâmetros da limpeza, contagens, hash e a atribuição ODbL
+  ("© colaboradores do OpenStreetMap").
+- **Versão nova** quando o OSM muda ou quando a limpeza muda; o hash do conteúdo decide, não a data. Baixar de
+  novo sem mudança dá o mesmo id.
+- **Índice** `networks/index.json`: versões por município, com data e contagens. `urbansim network list` e
+  `urbansim network show <id>`.
+- Os arquivos vão para o git (algumas centenas de KB por versão); o cache bruto do osmnx não vai.
+
+### 14.3 O que muda no motor
+
+Hoje o motor supõe a grade em vários lugares: cada passo de rota leva o mesmo tempo, as zonas são blocos de nós,
+a demanda sorteia por coordenadas inteiras. A E28 isola isso numa **interface de rede**, que a grade e a rede
+real implementam:
+
+| Parte | Grade (hoje) | Rede real |
+| --- | --- | --- |
+| Tempo e distância entre nós | Manhattan | tabela pré-calculada (Dijkstra de todos os nós, scipy) |
+| Rota | anda em x e depois em y | caminho mínimo reconstruído pelos predecessores |
+| Tempo de cada passo da rota | constante | o do trecho (o reposicionamento anda trecho a trecho) |
+| Zonas da mediadora | blocos de k × k nós | quadrados de `zone_km` sobre as coordenadas projetadas |
+| Demanda | gaussiano em volta do centro da grade | gaussiano em volta do centro da cidade (o nó mais próximo do centroide, ou um ponto dado no YAML), σ em km |
+| Replay | coordenadas da grade | coordenadas em km (o mapa de fundo fica para o M4.6) |
+
+### 14.4 Etapas
+
+| Etapa | O que eu escrevo | Testes unitários (com controle negativo) |
+| --- | --- | --- |
+| **E28** Interface de rede | `Network` (protocolo); a grade passa a implementá-lo; motor, mediadora, zonas, demanda e replay usam só a interface; tempo por trecho no reposicionamento | **Todos os hashes de referência iguais** (grade, E15, agentes); V1–V6 passam |
+| **E29** Versões | `world/network/store.py`: salvar, carregar, conferir o hash; `urbansim network fetch/list/show`; manifesto e índice | Salvar e carregar dá o mesmo hash; mudar um byte faz o carregamento recusar; mesma rede baixada duas vezes = mesmo id; testes sem internet (grafo pequeno de mentira) |
+| **E30** Rede real | `RoadNetwork`: tabela de tempos e predecessores, rotas, sorteio de nós, pesos da demanda em km | Rota contígua e com o tempo da tabela; desigualdade triangular nos tempos; numa rede de mentira em forma de grade, os tempos batem com a `GridNetwork` |
+| **E31** Cachoeirinha | primeira versão baixada e commitada; `scenarios/cachoeirinha.yaml` (demanda escalada pela área); `urbansim run`, `sweep` e um N\* com `ride_hailing` | V3 (Little) e V4 passam na rede real; tempo por réplica medido (A4) |
+| **E32** Docs | ARQUITETURA, ENTREGAVEIS (M4.1), DECISOES (A4), PLANO §15 com o primeiro N\* numa cidade real | — |
+
+### 14.5 Escolhas que ficam no YAML (padrões propostos)
+
+- **Velocidade:** a do OSM (fluxo livre), com um fator `speed_factor` (padrão 1,0) para calibrar depois; a
+  alternativa é uma velocidade fixa igual à da grade.
+- **Demanda:** o mesmo gerador de hoje (taxa por hora e gaussiano), centrado no centroide da cidade, σ = um terço
+  do raio equivalente da área. Calibrar com dados do Teu Bus fica para o M4 (demanda calibrada).
+- **Limpeza:** maior componente forte, cruzamentos a menos de 15 m juntos.

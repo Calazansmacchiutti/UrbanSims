@@ -348,6 +348,16 @@ flowchart LR
     A --&gt;|&quot;não&quot;| R[&quot;Recusa (evento no log)&lt;br/&gt;o par fica proibido&quot;]
     R --&gt; D
 </pre>
+<h2>PLANO.md · 14.2 O que é uma versão</h2>
+<pre class="mermaid">
+flowchart LR
+    Q[&quot;Nome do município&lt;br/&gt;Cachoeirinha, RS&quot;] --&gt; F[&quot;urbansim network fetch&lt;br/&gt;(osmnx, OSM)&quot;]
+    F --&gt; C[&quot;Limpeza registrada&lt;br/&gt;maior componente forte,&lt;br/&gt;cruzamentos a menos de 15 m juntos,&lt;br/&gt;velocidades e tempos por trecho&quot;]
+    C --&gt; H[&quot;Conteúdo → sha256&lt;br/&gt;id da versão = 12 primeiros dígitos&quot;]
+    H --&gt; S[(&quot;networks/cachoeirinha-rs/&amp;lt;id&amp;gt;/&lt;br/&gt;rede.npz + manifesto.json&quot;)]
+    S --&gt; Y[&quot;cenário YAML&lt;br/&gt;network: {kind: osm,&lt;br/&gt;place: cachoeirinha-rs,&lt;br/&gt;version: &amp;lt;id&amp;gt;}&quot;]
+    Y --&gt; L[&quot;Carregar confere o hash:&lt;br/&gt;se a rede mudou, recusa&quot;]
+</pre>
 <h2>REQUISITOS.md · Resumo</h2>
 <pre class="mermaid">
 flowchart LR
