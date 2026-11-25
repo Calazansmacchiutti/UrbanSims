@@ -2,7 +2,7 @@
 
 > Propósito declarado em 25/11/2026: o projeto existe para cobrir cinco temas. Este documento mede o que já está
 > coberto, com evidência no repositório, e propõe a ordem das próximas fases para fechar as lacunas.
-> Plano de execução: [PLANO.md](PLANO.md) · Entregáveis: [ENTREGAVEIS.md](ENTREGAVEIS.md)
+> Plano de execução: [PLANO.md](PLANO.md) · Entregáveis: [ENTREGAVEIS.md](ENTREGAVEIS.md) · Repositórios para cada lacuna: [PESQUISA_LACUNAS.md](PESQUISA_LACUNAS.md)
 
 ## 1. Cobertura hoje
 

@@ -264,6 +264,36 @@ flowchart TD
     B --&gt; R[&quot;N* por comportamento&quot;]
     R --&gt; A[&quot;Preço da anarquia =&lt;br/&gt;N* motorista autônomo / N* plataforma&quot;]
 </pre>
+<h2>PESQUISA_LACUNAS.md · 1. Mapa</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph F1[&quot;F1 · Validação com dado real&quot;]
+        T[&quot;toddwschneider/nyc-taxi-data&lt;br/&gt;esquema das viagens Uber/Lyft da TLC&quot;]
+        O[&quot;L-Strobel/omosim&lt;br/&gt;demanda sintética a partir do OSM&quot;]
+    end
+    subgraph F2[&quot;F2 · Dados sintéticos e ML&quot;]
+        L[&quot;LibCity&lt;br/&gt;previsão de demanda sob demanda&quot;]
+        S[&quot;SMTorg/smt&lt;br/&gt;metamodelo (kriging)&quot;]
+    end
+    subgraph F3[&quot;F3 · RL e multiagente&quot;]
+        G[&quot;gnn-rl-for-amod&lt;br/&gt;RL em dois níveis&quot;]
+        H[&quot;openhail&lt;br/&gt;Gymnasium por eventos, PPO&quot;]
+        K[&quot;TaxiSimulatorOnGraph&lt;br/&gt;MARL + GNN em rede OSMnx&quot;]
+        R[&quot;sumo-rl&lt;br/&gt;Gymnasium + PettingZoo&quot;]
+    end
+    subgraph F4[&quot;F4 · Condições urbanas&quot;]
+        U[&quot;UXsim&lt;br/&gt;congestionamento mesoscópico&quot;]
+    end
+    T --&gt; US[&quot;UrbanSimulation&quot;]
+    O -.-&gt; US
+    L --&gt; US
+    S --&gt; US
+    G --&gt; US
+    H -.-&gt; US
+    K -.-&gt; US
+    R -.-&gt; US
+    U --&gt; US
+</pre>
 <h2>PLANO.md · 1. Sequência</h2>
 <pre class="mermaid">
 flowchart TD
