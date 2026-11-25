@@ -487,3 +487,49 @@ conclusão que muda de sinal entre desenhos vira achado, não é escondida.
 | **E21** Controles | `demand_view: uniforme` e `embaralhado` | `uniforme` dá a mesma demanda em todas as zonas; `embaralhado` preserva o conjunto de frações e muda o lugar; a mesma semente dá a mesma permutação |
 | **E22** Desenhos | `demand.center_path` (centro interpolado entre as horas) e os cenários `centro_movel.yaml`, `demanda_baixa.yaml` e `despacho_lote.yaml`; `compare` com vários desenhos e um resumo | sem `center_path`, a demanda é idêntica à de hoje (hash); o centro da hora h é a média das origens daquela hora |
 | **E23** Resultado | linha de gate por pergunta e por desenho; gráfico de floresta das Δ com IC; tabela-resumo; PLANO §11; README com o resultado negativo e o caminho até ele | — |
+
+## 11. Resultado do teste A/B (25/11/2026, três de quatro desenhos)
+
+A rodada foi interrompida pelo Claude Code por falta de memória da máquina durante o quarto desenho
+(`despacho_lote`). Os três primeiros terminaram e estão completos; o resumo com o gráfico de floresta só sai com
+os quatro. Relatórios: [base](resultados/base_ride_hailing_ab_plataforma/relatorio.md),
+[centro_movel](resultados/centro_movel_ride_hailing_ab_plataforma/relatorio.md),
+[demanda_baixa](resultados/demanda_baixa_ride_hailing_ab_plataforma/relatorio.md).
+
+Δ relativa de N\* com IC 95% pareado; critério da §10.5 (efeito mínimo de 1%).
+
+| Gate | Pergunta | **base (decide)** | centro_movel | demanda_baixa |
+| --- | --- | --- | --- | --- |
+| Q1 | A v2 ganha da E15? | **passa** −2,6% [−5,1; −2,6] | não passa +4,7% [+4,7; +8,2] | **passa** −8,0% [−11,8; −6,1] |
+| Q2m | A previsão rende para o motorista? | não passa −2,6% [−2,6; 0,0] | não passa +17,1% (piora) | não passa −4,1% [−7,8; 0,0] |
+| Q2m-u | … vence o controle sem padrão? | passa | não passa | não passa (empata com o uniforme) |
+| Q2m-e | … vence o embaralhado? | passa | não passa | não passa |
+| Q2p | A previsão rende para a plataforma? | **passa** −1,3% [−3,8; −1,3], **confirmado** pelos dois controles | não passa +6,0% (piora) | não passa −2,1% [−6,4; 0,0] |
+| Q3 | A coordenação rende (`historico`)? | não passa +0,0% [0,0; +2,7] | **passa** +7,9% [+4,5; +9,1] | não passa +2,2% [0,0; +6,8] |
+| Q3o | A coordenação rende (`modelo`)? | não passa +0,0% [0,0; +2,7] | não passa −3,7% [−5,0; −2,4] (o motorista ganha) | não passa +2,2% [0,0; +4,4] |
+
+### O que muda em relação à §9
+
+1. **"Coordenar não rende" estava forte demais.** No desenho principal, Q3 não passa, mas também não é empate:
+   o IC vai de 0 a +2,7%, ou seja, a coordenação pode valer até 2 carros. O preço da anarquia de 1,00 da §9 é
+   a estimativa pontual; o IC pareado não exclui um ganho pequeno da plataforma. Fica **inconclusivo**, não
+   "empate demonstrado".
+2. **"Informação rende" vale para a plataforma, não para o motorista, e só com o padrão estável.** No principal,
+   Q2p passa e os dois controles confirmam que o ganho vem do padrão espacial. Para o motorista, Q2m fica na
+   borda (IC até 0,0%) e não passa.
+3. **Com a demanda que se move, aprender o padrão atrapalha.** Em `centro_movel`, o `historico` aprende onde a
+   demanda *estava*: o motorista com `historico` precisa de 96 carros, contra 82 com a memória de 15 min e 78
+   com a previsão `modelo`. O controle embaralhado empata com o `historico` (o padrão aprendido vale tanto
+   quanto um padrão no lugar errado). Ali, a plataforma passa no Q3 (+7,9%) porque **limita o estrago** da
+   previsão errada; com a previsão certa (`modelo`), o motorista sozinho ganha da plataforma v2 (Q3o, −3,7%).
+4. **Com demanda baixa, a v2 rende de verdade** (Q1, −8%, 4 carros em 50), mas não pela previsão: para o
+   motorista, o `uniforme` empata com o `historico`, ou seja, o ganho é de suavizar a memória, não do padrão.
+5. **Leitura de conjunto:** a plataforma v2 é a melhor escolha onde a demanda tem padrão estável; nenhum
+   resultado mostra a coordenação rendendo com a previsão certa. A previsão é o fator que mais muda o N\* entre
+   desenhos, para o bem (padrão estável) e para o mal (padrão que anda).
+
+### Pendências deixadas para você
+
+- Rodar de novo o desenho `despacho_lote` (e gerar o resumo dos quatro). Sugestão: menos processos
+  (`--workers 8`) para não faltar memória.
+- Revisar a frase do README e da §9 sobre o preço da anarquia, à luz do item 1.
