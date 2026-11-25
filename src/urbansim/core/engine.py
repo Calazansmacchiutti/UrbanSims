@@ -269,6 +269,8 @@ class Simulation:
     def _dispatch(self) -> float | None:
         # Com D2, o despachante tenta de novo na mesma decisão, sem os pares recusados, até ninguém recusar.
         # Termina: cada volta com recusa proíbe ao menos um par novo, e os pares são finitos.
+        if not self.pending:
+            return None  # nada a despachar: não monta a lista de livres (E35, mesma decisão)
         while True:
             idle = [v for v in self.vehicles if v.status in AVAILABLE]
             state = SystemState(
