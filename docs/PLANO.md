@@ -405,9 +405,10 @@ flowchart LR
 - Decidir o próximo degrau: um cenário em que a coordenação deveria render (demanda que se desloca), D2
   (aceitar e recusar), ou a camada de custo (M1.4), onde B, C e D aparecem.
 
-## 10. Proposta: teste A/B com controle embaralhado, em três desenhos (E20–E23)
+## 10. Teste A/B com controle embaralhado, em quatro desenhos (E20–E23)
 
-> **Aguarda aprovação.** Pedido em 25/11/2026: IC pareado (1), controle embaralhado (3) e mais de um desenho.
+> **Aprovado em 25/11/2026:** efeito mínimo de 1%; quatro desenhos (o principal, `centro_movel`, `demanda_baixa`
+> e `despacho_lote`). Pedido em 25/11/2026: IC pareado (1), controle embaralhado (3) e mais de um desenho.
 > Inspiração: `logistic-data-assesment` (bootstrap pareado da diferença relativa, efeito mínimo, controle
 > embaralhado, desenho principal e de sensibilidade, critério escrito antes de rodar).
 
@@ -451,17 +452,18 @@ testam isso, como o par "sem grafo / grafo embaralhado" do outro projeto:
 | `uniforme` | o total recente, dividido igualmente entre as zonas (nenhum padrão) | suavizar a memória ruidosa, não do padrão |
 | `embaralhado` | o padrão do `historico`, com as zonas permutadas (uma permutação fixa por réplica) | qualquer padrão estável, mesmo no lugar errado |
 
-### 10.4 Três desenhos (item 4)
+### 10.4 Quatro desenhos (item 4)
 
 | Desenho | O que muda | Por que |
 | --- | --- | --- |
 | **principal** | cenário base | é o da §9; decide |
 | `centro_movel` | o centro da demanda anda de um canto para o outro ao longo do dia | padrão espacial que muda: o `historico` aprende o lugar errado; é onde coordenar e prever devem render |
 | `demanda_baixa` | 60 pedidos por hora em vez de 120 | onde a manada apareceu na V6b; poucos carros livres, a oferta pesa mais |
+| `despacho_lote` | despacho em lote (húngaro a cada 1 min) em vez do mais próximo | testa se o despachante esconde o efeito da coordenação |
 
 Variantes em cada desenho: `plataforma` (E15), `plataforma_v2` com `historico` e com `modelo`,
 `segue_oportunidade` com `memoria`, `historico` e `modelo`, e os dois controles nos dois comportamentos.
-Estimativa: 12 variantes × 3 desenhos, cerca de 40 min.
+Estimativa: 12 variantes × 4 desenhos, cerca de 1 h.
 
 ### 10.5 Critério (registrado antes de rodar)
 
@@ -474,7 +476,7 @@ Efeito mínimo de **1%** do N\* (cerca de 1 carro em 75), como no outro projeto.
 | **Q2-veto.** O ganho é do padrão espacial? | `historico` também vence `uniforme` **e** `embaralhado` com IC abaixo de −1% | se não vencer, o ganho é de suavizar, não do padrão; a frase "informação rende" da §9 muda |
 | **Q3.** A coordenação rende? | (N\*_motorista − N\*_plataforma) / N\*_plataforma com IC inteiro acima de +1%, com a mesma informação | IC inteiro dentro de [−1%, +1%] = **empate demonstrado**; IC que cruza ±1% = inconclusivo |
 
-Decide o desenho principal. Os outros dois são relatados ao lado e dizem se a conclusão generaliza; uma
+Decide o desenho principal. Os outros três são relatados ao lado e dizem se a conclusão generaliza; uma
 conclusão que muda de sinal entre desenhos vira achado, não é escondida.
 
 ### 10.6 Etapas
@@ -483,5 +485,5 @@ conclusão que muda de sinal entre desenhos vira achado, não é escondida.
 | --- | --- | --- |
 | **E20** IC pareado | `paired_delta(a, b)`: bootstrap com as mesmas linhas de sementes nos dois braços; o `compare` guarda os KPIs por semente na vizinhança de cada N\* | Δ de uma variante contra ela mesma é exatamente 0; com braços **despareados** (sementes trocadas) o IC fica mais largo que o pareado |
 | **E21** Controles | `demand_view: uniforme` e `embaralhado` | `uniforme` dá a mesma demanda em todas as zonas; `embaralhado` preserva o conjunto de frações e muda o lugar; a mesma semente dá a mesma permutação |
-| **E22** Desenhos | `demand.center_path` (centro por hora) e os cenários `centro_movel.yaml` e `demanda_baixa.yaml`; `compare` com vários desenhos | sem `center_path`, a demanda é idêntica à de hoje (hash); o centro da hora h é a média das origens daquela hora |
+| **E22** Desenhos | `demand.center_path` (centro interpolado entre as horas) e os cenários `centro_movel.yaml`, `demanda_baixa.yaml` e `despacho_lote.yaml`; `compare` com vários desenhos e um resumo | sem `center_path`, a demanda é idêntica à de hoje (hash); o centro da hora h é a média das origens daquela hora |
 | **E23** Resultado | linha de gate por pergunta e por desenho; gráfico de floresta das Δ com IC; tabela-resumo; PLANO §11; README com o resultado negativo e o caminho até ele | — |

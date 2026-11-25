@@ -29,6 +29,10 @@ class SimConfig:
     # Tempo máximo (min) que um pedido espera ser atribuído antes de desistir. None = nunca desiste.
     patience_min: float | None = 10.0
 
+    # Centro da demanda que anda (PLANO §10.4, desenho centro_movel): um nó (x, y) por hora, a partir de
+    # t = 0, interpolado linearmente entre as horas e parado depois da última. None = centro fixo da grade.
+    center_path: tuple[tuple[float, float], ...] | None = None
+
     # Modo de teste (V1): se definido, a busca dura zero e a viagem dura Exp(média) minutos,
     # independentemente da rede. Transforma o sistema numa fila M/M/c.
     service_mean_min: float | None = None

@@ -50,6 +50,14 @@ class DemandSpec(_Strict):
     per_hour: float = Field(120.0, gt=0)
     profile: tuple[float, ...] = (0.6, 1.0, 1.4, 1.0)
     patience_min: float | None = Field(10.0, gt=0)
+    center_path: tuple[tuple[float, float], ...] | None = None  # centro (x, y) em nós, um por hora
+
+    @field_validator("center_path")
+    @classmethod
+    def _path_has_points(cls, v):
+        if v is not None and len(v) < 1:
+            raise ValueError("center_path precisa de ao menos um ponto")
+        return v
 
     @field_validator("profile")
     @classmethod
@@ -188,6 +196,7 @@ class Scenario(_Strict):
             demand_per_hour=self.demand.per_hour,
             demand_profile=self.demand.profile,
             patience_min=self.demand.patience_min,
+            center_path=self.demand.center_path,
             service_mean_min=self.service.mean_min,
             seed=self.seed if seed is None else seed,
         )
@@ -242,4 +251,4 @@ def _lists_to_tuples(d: dict) -> None:
         if isinstance(v, dict):
             _lists_to_tuples(v)
         elif isinstance(v, list):
-            d[k] = tuple(v)
+            d[k] = tuple(tuple(x) if isinstance(x, list) else x for x in v)

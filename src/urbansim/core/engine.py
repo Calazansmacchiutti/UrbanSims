@@ -284,7 +284,7 @@ class Simulation:
             horizon=self.cfg.horizon_min,
             n_vehicles=len(self.vehicles),
             policy=self.policy.name,
-            config=asdict(self.cfg),
+            config=_config_dict(self.cfg),
             legs=sorted(self._legs, key=lambda x: (x.vehicle_id, x.t_start)),
             requests=[_record(r) for r in self.requests],
             events=self._events,
@@ -295,6 +295,15 @@ class Simulation:
             decisions=None if self.mediator is None else self.mediator.decisions,
         )
         return SimulationResult(self.cfg, self.policy.name, self.requests, self.vehicles, log)
+
+
+def _config_dict(cfg: SimConfig) -> dict:
+    """Configuração gravada no log. Campos novos com valor padrão None ficam de fora, para que os logs de
+    referência (test_golden) não mudem quando o campo não é usado."""
+    d = asdict(cfg)
+    if d.get("center_path") is None:
+        d.pop("center_path", None)
+    return d
 
 
 def _record(r: Request) -> RequestRecord:

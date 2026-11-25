@@ -19,6 +19,12 @@ A demanda que o motorista vê (``demand_view``, PLANO §8) é calculada uma vez 
 - ``modelo``: a intensidade verdadeira da demanda (perfil horário × pesos do centro), média dos
   próximos ``horizon_min`` minutos. Previsão perfeita da média, não dos pedidos: um limite otimista.
 
+Controles negativos do ``historico`` (PLANO §10.3):
+
+- ``uniforme``: o total recente dividido igualmente entre as zonas (nenhum padrão espacial);
+- ``embaralhado``: as frações do ``historico`` com as zonas permutadas por uma permutação fixa por
+  réplica (o padrão existe, mas no lugar errado).
+
 Unidades: minutos.
 """
 
@@ -33,14 +39,15 @@ from urbansim.agents.behavior import Action, DriverBehavior, GoTo, Observation, 
 from urbansim.agents.zones import ZoneGrid
 from urbansim.core.entities import VehicleStatus
 from urbansim.core.eventlog import Decision
-from urbansim.world.demand import rate_per_min
+from urbansim.world.demand import origin_weights, rate_per_min
 
 # Correntes aleatórias derivadas da semente do cenário. As três primeiras (demanda, frota,
 # serviço) são as do motor; estas vêm depois e não mexem nelas.
 ORDER_STREAM = 3
 DRIVER_STREAM = 4
+SHUFFLE_STREAM = 5  # permutação do controle embaralhado
 
-DEMAND_VIEWS = ("memoria", "historico", "modelo")
+DEMAND_VIEWS = ("memoria", "historico", "modelo", "uniforme", "embaralhado")
 
 
 @dataclass(frozen=True)
@@ -101,7 +108,15 @@ class ZoneMediator:
         self._counts = np.zeros(self.zones.n, dtype=int)
         self._seen = np.zeros(self.zones.n, dtype=int)  # todos os pedidos desde o início (historico)
         self._demand = np.zeros(self.zones.n)
+        self._node_zone = np.array([self.zones.zone_of(node) for node in net.nodes])
         self._zone_w = self._zone_weights() if cfg.demand_view == "modelo" else None
+        self._perm = (
+            np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(SHUFFLE_STREAM,))).permutation(
+                self.zones.n
+            )
+            if cfg.demand_view == "embaralhado"
+            else None
+        )
         self._by_id: dict | None = None
         self._flagged: set[int] = {v.id for v in sim.vehicles}
         self._last: dict[int, float] = {}
@@ -149,12 +164,11 @@ class ZoneMediator:
         order = self.order_rng.permutation(len(due))
         self.behavior.round(self, [due[i] for i in order])
 
-    def _zone_weights(self) -> np.ndarray:
-        """Fração da demanda que nasce em cada zona, pelos pesos do gerador (world/demand.py)."""
+    def _zone_weights(self, t: float | None = None) -> np.ndarray:
+        """Fração da demanda que nasce em cada zona em ``t``, pelos pesos do gerador (world/demand.py)."""
         net = self.sim.network
-        w = np.zeros(self.zones.n)
-        for node, p in zip(net.nodes, net.center_weights(), strict=True):
-            w[self.zones.zone_of(node)] += p
+        node_w = net.center_weights() if t is None else origin_weights(self.sim.cfg, net, t)
+        w = np.bincount(self._node_zone, weights=node_w, minlength=self.zones.n)
         return w / w.sum()
 
     def _estimate_demand(self, now: float) -> np.ndarray:
@@ -162,15 +176,19 @@ class ZoneMediator:
         view = self.cfg.demand_view
         if view == "memoria":
             return self._counts / self.cfg.memory_min
-        if view == "historico":
-            total = self._counts.sum() / self.cfg.memory_min
-            n = self.zones.n
+        total = self._counts.sum() / self.cfg.memory_min
+        n = self.zones.n
+        if view == "uniforme":
+            return np.full(n, total / n)
+        if view in ("historico", "embaralhado"):
             share = (self._seen + 1.0 / n) / (self._seen.sum() + 1.0)  # um pedido a priori, uniforme
-            return total * share
+            return total * (share if self._perm is None else share[self._perm])
         h = self.cfg.horizon_min
         steps = np.linspace(now, now + h, 11)
         rate = float(np.mean([rate_per_min(self.sim.cfg, t) for t in steps]))
-        return rate * self._zone_w
+        if self.sim.cfg.center_path is None:
+            return rate * self._zone_w
+        return rate * np.mean([self._zone_weights(t) for t in steps], axis=0)
 
     def incoming(self, horizon: float) -> np.ndarray:
         """Carros que vão desembarcar em até ``horizon`` min, por zona do destino (componente B).

@@ -28,11 +28,12 @@ class GridNetwork:
         path += [(x1, y) for y in range(y0 + sy, y1 + sy, sy)]
         return tuple(path)
 
-    def center_weights(self, spread: float = 3.0) -> np.ndarray:
-        """Pesos de amostragem concentrados no centro (um 'centro comercial')."""
+    def center_weights(self, spread: float = 3.0, center: tuple[float, float] | None = None) -> np.ndarray:
+        """Pesos de amostragem concentrados num centro (um 'centro comercial'); padrão: o meio da grade."""
         c = (self.size - 1) / 2
+        cx, cy = (c, c) if center is None else center
         sigma = self.size / spread
-        d2 = np.array([(x - c) ** 2 + (y - c) ** 2 for x, y in self.nodes])
+        d2 = np.array([(x - cx) ** 2 + (y - cy) ** 2 for x, y in self.nodes])
         w = np.exp(-d2 / (2 * sigma**2))
         return w / w.sum()
 

@@ -1,0 +1,37 @@
+# Desenho despacho_lote (PLANO §10.4): igual ao base, com despacho em lote (húngaro a cada 1 min).
+# Cenário base: cidade sintética de 10 x 10 km (grade 21 x 21, quadras de 500 m), pico na terceira hora.
+# Unidades: minutos, km, km/h, pedidos por hora. Horários "HH:MM" entre aspas,
+# contados do início da simulação.
+name: despacho_lote
+seed: 0
+horizon_min: 240
+
+network:
+  kind: grid
+  size: 21          # nós por lado
+  cell_km: 0.5      # quadra de 500 m: tempo de busca em passos de 1,2 min
+  speed_kmh: 25
+
+fleet:
+  n_vehicles: 50
+
+demand:
+  per_hour: 120
+  profile: [0.6, 1.0, 1.4, 1.0]   # multiplicador por hora
+  patience_min: 10
+
+dispatch:
+  policy: batch
+  interval_min: 1.0
+
+drivers:
+  behavior: parado      # parado | segue_demanda | segue_oportunidade | plataforma (PLANO §6)
+  zone_km: 1.5          # 7 x 7 zonas de 3 x 3 nós
+  memory_min: 15        # mapa de calor: pedidos dos últimos 15 min
+  round_min: 0.5        # rodada da zona mediadora
+  reconsider_min: 5     # parado há 5 min, decide de novo
+  temperature_min: 2    # logit: quanto o motorista "erra" ao escolher
+
+measurement:
+  window: {start: "02:00", end: "03:00"}   # pico medido como regime próprio (D4)
+  warmup: {method: fixed, min: 60}
