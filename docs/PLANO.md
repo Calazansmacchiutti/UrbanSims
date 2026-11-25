@@ -644,3 +644,7 @@ O gate de não inferioridade é novo: `sentido: nao_pior`, passa se o IC ficar i
 | **E25** D2 | `drivers.reject_pickup_min: [lo, hi]`; `SystemState.forbidden`; os dois despachantes respeitam os pares proibidos; evento `rejected` no log | sem o campo, logs idênticos; limite infinito = ninguém recusa (hash igual); um pedido recusado por todos espera e desiste; nunca o mesmo par duas vezes; o mais próximo recusa e o seguinte aceita |
 | **E26** Gate `nao_pior` e variantes | `sentido: nao_pior`; `scenarios/ab_recente_recusa.yaml` | não inferioridade com IC [−3%, +0,5%] passa; com [−3%, +2%] não passa |
 | **E27** Rodada e resultado | quatro desenhos com 8 processos (para não faltar memória); resumo; PLANO §13 | — |
+
+**Piloto de τ (E24, sementes 100–129):** soma das esperas p90 (motorista e plataforma v2, `base` N = 75 e
+`centro_movel` N = 85): τ = 15 → 27,12; 30 → 27,29; 60 → 28,73; 120 → 30,06. **Fica τ = 15 min.** Com τ
+grande o `centro_movel` piora (8,65 min para o motorista com τ = 120), o mesmo defeito do `historico`.

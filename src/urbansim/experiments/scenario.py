@@ -117,6 +117,7 @@ class DriversSpec(_Strict):
     temperature_min: float = Field(2.0, gt=0)
     demand_view: str = "memoria"
     horizon_min: float = Field(10.0, gt=0)
+    recency_tau_min: float = Field(15.0, gt=0)
     platform: PlatformSpec = PlatformSpec()
 
     @field_validator("demand_view")

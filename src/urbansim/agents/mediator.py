@@ -19,6 +19,9 @@ A demanda que o motorista vê (``demand_view``, PLANO §8) é calculada uma vez 
 - ``modelo``: a intensidade verdadeira da demanda (perfil horário × pesos do centro), média dos
   próximos ``horizon_min`` minutos. Previsão perfeita da média, não dos pedidos: um limite otimista.
 
+- ``recente``: como o ``historico``, mas a divisão entre zonas é uma média móvel exponencial: cada
+  pedido pesa exp(−Δt / ``recency_tau_min``). Esquece onde a demanda estava (PLANO §12.1).
+
 Controles negativos do ``historico`` (PLANO §10.3):
 
 - ``uniforme``: o total recente dividido igualmente entre as zonas (nenhum padrão espacial);
@@ -47,7 +50,7 @@ ORDER_STREAM = 3
 DRIVER_STREAM = 4
 SHUFFLE_STREAM = 5  # permutação do controle embaralhado
 
-DEMAND_VIEWS = ("memoria", "historico", "modelo", "uniforme", "embaralhado")
+DEMAND_VIEWS = ("memoria", "historico", "modelo", "uniforme", "embaralhado", "recente")
 
 
 @dataclass(frozen=True)
@@ -69,6 +72,7 @@ class DriversConfig:
     temperature_min: float = 2.0  # logit: escala, em minutos, das diferenças de tempo esperado
     demand_view: str = "memoria"  # memoria | historico | modelo (A, PLANO §8)
     horizon_min: float = 10.0  # horizonte da previsão (modelo) e dos carros que vão chegar (B)
+    recency_tau_min: float = 15.0  # recente: decaimento da divisão espacial; 15 escolhido no piloto (PLANO §12.1)
     platform: PlatformConfig = field(default_factory=PlatformConfig)
 
     def __post_init__(self) -> None:
@@ -107,6 +111,8 @@ class ZoneMediator:
         self._recent: deque[tuple[float, int]] = deque()
         self._counts = np.zeros(self.zones.n, dtype=int)
         self._seen = np.zeros(self.zones.n, dtype=int)  # todos os pedidos desde o início (historico)
+        self._recent_w = np.zeros(self.zones.n)  # pesos com decaimento exponencial (recente)
+        self._recent_t = 0.0
         self._demand = np.zeros(self.zones.n)
         self._node_zone = np.array([self.zones.zone_of(node) for node in net.nodes])
         self._zone_w = self._zone_weights() if cfg.demand_view == "modelo" else None
@@ -132,6 +138,15 @@ class ZoneMediator:
         self._recent.append((self.sim.env.now, z))
         self._counts[z] += 1
         self._seen[z] += 1
+        if self.cfg.demand_view == "recente":
+            self._decay_to(self.sim.env.now)
+            self._recent_w[z] += 1.0
+
+    def _decay_to(self, now: float) -> None:
+        """Leva os pesos do ``recente`` até ``now``: o decaimento só depende do tempo, não de quantas vezes é chamado."""
+        if now > self._recent_t:
+            self._recent_w *= np.exp(-(now - self._recent_t) / self.cfg.recency_tau_min)
+            self._recent_t = now
 
     def flag(self, v) -> None:
         """O veículo acabou de ficar livre (desembarque ou fim do reposicionamento)."""
@@ -183,6 +198,10 @@ class ZoneMediator:
         if view in ("historico", "embaralhado"):
             share = (self._seen + 1.0 / n) / (self._seen.sum() + 1.0)  # um pedido a priori, uniforme
             return total * (share if self._perm is None else share[self._perm])
+        if view == "recente":
+            self._decay_to(now)
+            share = (self._recent_w + 1.0 / n) / (self._recent_w.sum() + 1.0)
+            return total * share
         h = self.cfg.horizon_min
         steps = np.linspace(now, now + h, 11)
         rate = float(np.mean([rate_per_min(self.sim.cfg, t) for t in steps]))
