@@ -270,6 +270,9 @@ def fetch_place(
     ox.settings.cache_folder = os.environ.get(
         "URBANSIM_OSM_CACHE", str(Path.home() / ".cache" / "urbansim" / "osmnx")
     )
+    # Servidor do Overpass: o público (overpass-api.de) às vezes não responde; dá para trocar por um espelho.
+    if os.environ.get("URBANSIM_OVERPASS_URL"):
+        ox.settings.overpass_url = os.environ["URBANSIM_OVERPASS_URL"]
     gdf = ox.geocode_to_gdf(query)
     row = gdf.iloc[0]
     G = ox.graph_from_place(query, network_type="drive", simplify=True)

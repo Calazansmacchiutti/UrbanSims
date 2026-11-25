@@ -237,3 +237,14 @@ uv run urbansim network list
 Copie `scenarios/cachoeirinha.yaml`, troque `place` e `version` pelo que o `fetch` imprimiu e ajuste a demanda
 (`per_hour`) à área da cidade. O primeiro `fetch` de uma cidade leva alguns minutos (servidor do OSM); os
 seguintes usam o cache.
+
+**Se o servidor do OSM não responder** (o público, overpass-api.de, às vezes fica sobrecarregado), use um espelho:
+
+```powershell
+$env:URBANSIM_OVERPASS_URL = "https://maps.mail.ru/osm/tools/overpass/api"
+uv run urbansim network fetch --query "City of Westminster, London, England, United Kingdom" --place london-westminster
+```
+
+Assim foi baixado Londres (borough de Westminster, versão `4a6c8f7fc136`); veja `scenarios/londres_westminster.yaml`.
+
+![Londres, Westminster: parado contra segue_oportunidade, N = 32](resultados/londres_westminster_ride_hailing_agentes/captura_replay.png)

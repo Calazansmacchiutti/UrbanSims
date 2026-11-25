@@ -1,0 +1,39 @@
+# Londres, borough de Westminster, na rede real do OSM (versão 4a6c8f7fc136: 2.041 cruzamentos, 514 km de ruas,
+# 22 km²). Mapa: © colaboradores do OpenStreetMap (ODbL). Unidades: minutos, km, km/h, pedidos por hora.
+#
+# Demanda de EXEMPLO, não calibrada: 120 pedidos/h, o mesmo total do cenário base, numa área 4,5 vezes menor
+# (5,4 pedidos por km² por hora, contra 1,2 no base e em Cachoeirinha): o centro de Londres é mais denso.
+# Velocidade: a do OSM (limites de 20 a 30 mph, mediana de 32 km/h), em fluxo livre. O trânsito real do centro de
+# Londres anda bem mais devagar; um speed_factor em torno de 0,5 seria um primeiro palpite, ainda não medido.
+name: londres_westminster
+seed: 0
+horizon_min: 240
+
+network:
+  kind: osm
+  place: london-westminster
+  version: 4a6c8f7fc136
+  speed_factor: 1.0
+
+fleet:
+  n_vehicles: 30
+
+demand:
+  per_hour: 120
+  profile: [0.6, 1.0, 1.4, 1.0]
+  patience_min: 10
+
+dispatch:
+  policy: nearest
+
+drivers:
+  behavior: parado
+  zone_km: 1.0          # o borough é pequeno: zonas de 1 km
+  memory_min: 15
+  round_min: 0.5
+  reconsider_min: 5
+  temperature_min: 2
+
+measurement:
+  window: {start: "02:00", end: "03:00"}
+  warmup: {method: fixed, min: 60}
