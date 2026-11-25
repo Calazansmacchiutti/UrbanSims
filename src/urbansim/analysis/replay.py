@@ -207,6 +207,7 @@ def replay_data(runs: list[ReplayRun], title: str, curve: list[dict] | None = No
         data.update(
             {
                 "grid_size": int(np.ceil(extent.max())) + 1,
+                "extent": [round(float(extent[0]), 2), round(float(extent[1]), 2)],
                 "cell_km": ROAD_UNIT_KM,
                 "step_per_min": 1.0 / ROAD_DT_MIN,
                 "streets": streets,

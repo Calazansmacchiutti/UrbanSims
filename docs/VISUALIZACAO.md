@@ -171,3 +171,69 @@ Esboço original:
 
 Na fase multiagente, a mesma ficha ganha as interações (quem ele viu, a que reagiu). O visualizador muda pouco,
 porque tudo continua vindo do log.
+
+## 7. Rede real (E31, Cachoeirinha)
+
+O mesmo visualizador desenha a cidade real: as ruas da versão do OSM ao fundo, a tela no formato da cidade e os
+carros andando trecho a trecho, cada um no tempo da sua rua. O subtítulo traz a versão da rede e a atribuição
+do OpenStreetMap.
+
+![Cachoeirinha: parado contra segue_oportunidade, N = 14](resultados/cachoeirinha_ride_hailing_agentes/captura_replay_rede_real.png)
+
+Mesma semente nos dois lados: à esquerda os motoristas ficam parados (p90 de 8,8 min, não cumpre a meta de 7),
+à direita eles se reposicionam (5,8 min, cumpre). As zonas laranja são o mapa de calor que o motorista vê; as
+setas tracejadas, os destinos que ele escolheu.
+
+## 8. Como rodar ao vivo
+
+O replay não roda a simulação enquanto você assiste. Ele **grava uma réplica inteira em cerca de 2 segundos** e
+depois toca o filme num HTML que abre em qualquer navegador, sem servidor e sem internet. Para "rodar ao vivo",
+você gera e abre na hora.
+
+### Passo a passo (no terminal, na pasta do projeto)
+
+```bash
+# 1. Um replay de um cenário, numa frota escolhida
+uv run urbansim replay scenarios/cachoeirinha.yaml --vehicles 14 --profile ride_hailing
+
+# 2. Dois comportamentos lado a lado, mesma frota e mesma semente
+uv run urbansim replay scenarios/cachoeirinha.yaml --vehicles 14 --compare-behavior segue_oportunidade --profile ride_hailing
+
+# 3. Duas frotas lado a lado (o que um carro a menos muda)
+uv run urbansim replay scenarios/cachoeirinha.yaml --vehicles 13 --compare 15 --behavior segue_oportunidade --profile ride_hailing
+
+# 4. Outra réplica (outro sorteio de pedidos)
+uv run urbansim replay scenarios/cachoeirinha.yaml --vehicles 14 --seed 7 --profile ride_hailing
+```
+
+O comando imprime o caminho do arquivo (`outputs/cachoeirinha_replay_....html`). Para abrir direto do terminal:
+
+```powershell
+start outputs\cachoeirinha_replay_parado14_segue_oportunidade14_s0.html
+```
+
+Troque `scenarios/cachoeirinha.yaml` por `scenarios/base.yaml` (a grade), `centro_movel.yaml`, `demanda_baixa.yaml`
+ou `despacho_lote.yaml`. `--behavior` aceita `parado`, `segue_demanda`, `segue_oportunidade` e `plataforma`.
+`--profile ride_hailing` faz o painel mostrar a meta e o selo "cumpre / não cumpre".
+
+### Controles na tela
+
+| Controle | O que faz |
+| --- | --- |
+| ▶ Play / ❚❚ Pausa | toca o filme a partir do relógio atual |
+| Barra de tempo | arrasta para qualquer minuto do horizonte |
+| velocidade | minutos simulados por segundo de filme |
+| Ir para a janela de medição | pula para o pico (a borda azul aparece enquanto o relógio está na janela) |
+| mapa de calor / intenções | liga e desliga as zonas laranja e as setas de reposicionamento |
+| clicar num carro | abre a ficha do motorista: linha do tempo, km vazio, últimas decisões e o que ele viu |
+
+### Outra cidade
+
+```bash
+uv run urbansim network fetch --query "São José dos Campos, São Paulo, Brasil" --place sao-jose-dos-campos-sp
+uv run urbansim network list
+```
+
+Copie `scenarios/cachoeirinha.yaml`, troque `place` e `version` pelo que o `fetch` imprimiu e ajuste a demanda
+(`per_hour`) à área da cidade. O primeiro `fetch` de uma cidade leva alguns minutos (servidor do OSM); os
+seguintes usam o cache.
