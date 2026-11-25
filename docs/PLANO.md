@@ -376,7 +376,7 @@ Os parâmetros da v2 foram escolhidos num piloto com as sementes 100–129; o N\
 flowchart LR
     P1["plataforma E15<br/>N* = 77"] -->|"−2: previsão + B + C + D"| P2["plataforma v2<br/>N* = 75"]
     M1["segue_oportunidade<br/>N* = 77"] -->|"−2: só a previsão historico"| M2["segue_oportunidade<br/>+ historico · N* = 75"]
-    P2 -.->|"preço da anarquia 75/75 = 1,00"| M2
+    P2 -.->|"preço da anarquia 75/75 = 1,00<br/>(pontual; IC pareado na §11)"| M2
 ```
 
 ### O que a execução revelou (para discutir)
@@ -384,6 +384,10 @@ flowchart LR
 1. **O preço da anarquia continua em 1,00, agora com a régua forte.** A plataforma v2 ganha 2 carros da v1,
    mas o motorista sozinho ganha os mesmos 2 carros só por receber a mesma previsão. Neste cenário,
    **coordenar não rende carros; informação rende** (a última hipótese da §8.3, confirmada).
+
+   > **Corrigido na §11 (teste A/B pareado):** 1,00 é só a estimativa pontual. O IC pareado da coordenação vai
+   > de 0 a +2,7% (até 2 carros): o resultado é **inconclusivo**, não "coordenar não rende". E "informação rende"
+   > só passa no critério para a plataforma; para o motorista o IC toca o zero.
 2. **A informação que vale é o padrão espacial, não o oráculo.** `historico` (aprender com todos os pedidos
    vistos) dá o mesmo N\* que `modelo` (a intensidade verdadeira). A memória de 15 min é que era ruidosa demais
    para 49 zonas. Não é preciso supor uma previsão perfeita.

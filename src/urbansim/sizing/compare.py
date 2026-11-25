@@ -609,3 +609,23 @@ uv run urbansim compare {cmd}{var} --workers 13 --out docs/resultados
     path = out / "resumo.md"
     path.write_text(md, encoding="utf-8")
     return path
+
+
+def load_comparison(outdir: str | Path) -> Comparison:
+    """Relê uma comparação gravada (resultado.json e pareado.json), para montar o resumo sem simular de novo."""
+    out = Path(outdir)
+    raw = json.loads((out / "resultado.json").read_text(encoding="utf-8"))
+    results = {name: SizingResult(**d) for name, d in raw.items()}
+    first = next(iter(results.values()))
+    ab = []
+    grids = {}
+    pareado = out / "pareado.json"
+    if pareado.exists():
+        data = json.loads(pareado.read_text(encoding="utf-8"))
+        for row in data["gates"]:
+            d = row["delta"]
+            delta = PairedDelta(**{**d, "rel": tuple(d["rel"]), "abs": tuple(d["abs"])})
+            gate = Gate(row["id"], row["question"], row["a"], row["b"], row["direction"], row["veto_of"])
+            ab.append((gate, delta, row["resultado"]))
+        grids = {k: SeedGrid(**v) for k, v in data["grids"].items()}
+    return Comparison(first.scenario, first.profile, results, grids=grids, ab=tuple(ab))

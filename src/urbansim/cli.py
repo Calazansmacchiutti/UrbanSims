@@ -305,6 +305,18 @@ def cmd_compare(a: argparse.Namespace) -> None:
         print(f"resumo dos desenhos em {summary} ({(time.time() - t_all) / 60:.1f} min no total)")
 
 
+def cmd_ab_summary(a: argparse.Namespace) -> None:
+    from urbansim.sizing.compare import load_comparison, write_ab_summary
+
+    cmps = {}
+    for d in a.reports:
+        cmp = load_comparison(d)
+        cmps[cmp.scenario] = cmp
+    scenarios = [f"scenarios/{name}.yaml" for name in cmps]
+    path = write_ab_summary(cmps, a.out, scenarios, a.variants)
+    print(f"resumo dos desenhos em {path}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="urbansim", description="Dimensionamento de frotas sob demanda.")
     sub = p.add_subparsers(dest="command", required=True)
@@ -364,6 +376,14 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--out", default="outputs")
     cp.add_argument("--no-report", action="store_true")
     cp.set_defaults(func=cmd_compare)
+
+    ab = sub.add_parser(
+        "ab-summary", help="resumo A/B de vários desenhos a partir dos relatórios já gravados"
+    )
+    ab.add_argument("reports", nargs="+", help="pastas de relatório do compare, na ordem dos desenhos")
+    ab.add_argument("--variants", default=None, help="YAML de variantes usado (para o comando de reprodução)")
+    ab.add_argument("--out", required=True, help="pasta do resumo")
+    ab.set_defaults(func=cmd_ab_summary)
 
     ver = sub.add_parser("verify", help="roda a suíte de verificação V1, V2, V3 e V5")
     ver.add_argument("scenario", nargs="?", default="scenarios/estacionario.yaml", help="cenário para a V3")
