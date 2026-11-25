@@ -467,3 +467,145 @@ def _saving(sav: int | None) -> str:
     if sav > 0:
         return f"{sav} a menos"
     return "igual" if sav == 0 else f"{-sav} a mais"
+
+
+# --- resumo dos desenhos (E23) -------------------------------------------------------------
+
+DESIGN_COLORS = ("#1d1f24", "#2f6fdf", "#e0561a", "#2f9e57", "#7a4fc9", "#c9871f")
+
+
+def forest_svg(cmps: dict[str, Comparison], width: int = 760) -> str:
+    """Gráfico de floresta: uma linha por gate, um ponto com IC por desenho; faixa de ±efeito mínimo."""
+    gates = [g for g, _, _ in next(iter(cmps.values())).ab]
+    designs = list(cmps)
+    row_h, band = 20 * len(designs) + 14, tol.AB_MIN_EFFECT
+    L, R, T, B = 250, 30, 44, 46
+    height = T + B + row_h * len(gates)
+    vals = [x for c in cmps.values() for _, d, _ in c.ab for x in d.rel[1:]]
+    span = max(0.05, *(abs(v) for v in vals)) * 1.1
+
+    def X(v):
+        return L + (v + span) / (2 * span) * (width - L - R)
+
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
+        'font-family="system-ui, sans-serif" font-size="11">',
+        f'<rect width="{width}" height="{height}" fill="#ffffff"/>',
+        f'<text x="12" y="20" font-size="14" fill="#1d1f24">Δ relativa de N* com IC {tol.CONFIDENCE:.0%} pareado, por desenho</text>',
+        f'<rect x="{X(-band):.1f}" y="{T}" width="{X(band) - X(-band):.1f}" height="{row_h * len(gates)}" fill="#eef1f6"/>',
+        f'<line x1="{X(0):.1f}" x2="{X(0):.1f}" y1="{T}" y2="{T + row_h * len(gates)}" stroke="#6b6f78"/>',
+    ]
+    for v in (-span / 1.1, -band, band, span / 1.1):
+        out.append(
+            f'<text x="{X(v):.1f}" y="{height - B + 16}" text-anchor="middle" fill="#6b6f78">{v:+.0%}</text>'
+        )
+    out.append(
+        f'<text x="{(L + width - R) / 2:.0f}" y="{height - 10}" text-anchor="middle" fill="#6b6f78">'
+        "(N*_b − N*_a) / N*_a · faixa cinza = ±efeito mínimo</text>"
+    )
+    for i, g in enumerate(gates):
+        y0 = T + i * row_h
+        if i:
+            out.append(f'<line x1="12" x2="{width - R}" y1="{y0}" y2="{y0}" stroke="#e4e2dc"/>')
+        out.append(f'<text x="12" y="{y0 + 16}" fill="#1d1f24" font-weight="600">{escape(g.id)}</text>')
+        out.append(f'<text x="60" y="{y0 + 16}" fill="#3a3d44">{escape(g.question[:34])}</text>')
+        for k, name in enumerate(designs):
+            gd = next((t for t in cmps[name].ab if t[0].id == g.id), None)
+            if gd is None:
+                continue
+            _, d, res = gd
+            c = DESIGN_COLORS[k % len(DESIGN_COLORS)]
+            y = y0 + 14 + 20 * k
+            out.append(
+                f'<line x1="{X(d.rel[1]):.1f}" x2="{X(d.rel[2]):.1f}" y1="{y}" y2="{y}" stroke="{c}" stroke-width="2"/>'
+            )
+            fill = c if res == "passa" else "#ffffff"
+            out.append(
+                f'<circle cx="{X(d.rel[0]):.1f}" cy="{y}" r="4" fill="{fill}" stroke="{c}" stroke-width="2">'
+                f"<title>{escape(name)} · {g.id}: {d.rel[0]:+.1%} [{d.rel[1]:+.1%}; {d.rel[2]:+.1%}] · {res}</title></circle>"
+            )
+    lx = L
+    for k, name in enumerate(designs):
+        c = DESIGN_COLORS[k % len(DESIGN_COLORS)]
+        out.append(f'<circle cx="{lx}" cy="34" r="4" fill="{c}"/>')
+        out.append(f'<text x="{lx + 8}" y="38" fill="#1d1f24">{escape(name)}</text>')
+        lx += 18 + 7 * len(name)
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def write_ab_summary(
+    cmps: dict[str, Comparison], outdir: str | Path, scenario_paths=(), variants_path: str | None = None
+) -> Path:
+    out = Path(outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "floresta.svg").write_text(forest_svg(cmps), encoding="utf-8")
+    designs = list(cmps)
+    first = next(iter(cmps.values()))
+    gates = [g for g, _, _ in first.ab]
+    head = "| Gate | Pergunta | " + " | ".join(f"`{d}`" for d in designs) + " |"
+    rows = [head, "| --- | --- | " + " | ".join("---" for _ in designs) + " |"]
+    for g in gates:
+        cells = []
+        for name in designs:
+            gd = next((t for t in cmps[name].ab if t[0].id == g.id), None)
+            if gd is None:
+                cells.append("—")
+                continue
+            _, d, res = gd
+            cells.append(f"**{res}** {_pct(d.rel[0])} [{_pct(d.rel[1])}; {_pct(d.rel[2])}]")
+        rows.append(f"| {g.id} | {g.question} | " + " | ".join(cells) + " |")
+    names = list(first.results)
+    nrows = [
+        "| Variante | " + " | ".join(f"`{d}`" for d in designs) + " |",
+        "| --- | " + " | ".join("---" for _ in designs) + " |",
+    ]
+    for v in names:
+        cells = []
+        for d in designs:
+            r = cmps[d].results.get(v)
+            cells.append("—" if r is None else f"{r.n_star} [{r.ci[0]:.0f}, {r.ci[1]:.0f}]")
+        nrows.append(f"| `{v}` | " + " | ".join(cells) + " |")
+    links = "\n".join(
+        f"- `{d}`: [relatório]({'../' + d + '_' + first.profile + '_' + Path(variants_path).stem if variants_path else d}/relatorio.md)"
+        for d in designs
+    )
+    cmd = " ".join(Path(p).as_posix() for p in scenario_paths)
+    var = f" --variants {Path(variants_path).as_posix()}" if variants_path else ""
+    md = f"""# Teste A/B em {len(designs)} desenhos · perfil `{first.profile}`
+
+> Gerado por `urbansim compare` em {date.today():%d/%m/%Y}. Critério registrado antes de rodar (PLANO §10.5):
+> IC {tol.CONFIDENCE:.0%} pareado da diferença relativa de N\\*, efeito mínimo de {tol.AB_MIN_EFFECT:.0%}. O desenho
+> `{designs[0]}` decide; os outros dizem se a conclusão generaliza.
+
+## Gates por desenho
+
+Cada célula: resultado, Δ relativa e IC. **passa** = IC inteiro além de {tol.AB_MIN_EFFECT:.0%} no sentido da pergunta;
+**empate** = IC inteiro dentro de ±{tol.AB_MIN_EFFECT:.0%}; **não passa** = o resto. Um gate de controle (`veto_de`)
+que não passa veta o gate que ele controla.
+
+{chr(10).join(rows)}
+
+![Floresta](floresta.svg)
+
+Ponto cheio = passa; vazio = não passa ou empate.
+
+## N\\* por variante e desenho (IC 95% de cada um, não pareado)
+
+{chr(10).join(nrows)}
+
+## Relatórios de cada desenho
+
+{links}
+
+## Como reproduzir
+
+```bash
+uv run urbansim compare {cmd}{var} --workers 13 --out docs/resultados
+```
+
+{sum(r.n_runs for c in cmps.values() for r in c.results.values())} simulações.
+"""
+    path = out / "resumo.md"
+    path.write_text(md, encoding="utf-8")
+    return path

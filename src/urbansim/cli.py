@@ -250,40 +250,59 @@ def cmd_size(a: argparse.Namespace) -> None:
 def cmd_compare(a: argparse.Namespace) -> None:
     import time
 
-    from urbansim.sizing.compare import compare_behaviors, load_variants, write_comparison_report
+    from urbansim.sizing.compare import (
+        compare_behaviors,
+        load_variants,
+        write_ab_summary,
+        write_comparison_report,
+    )
     from urbansim.sizing.profiles import get_profile
 
-    sc = _load(a.scenario)
+    scenarios = a.scenario if isinstance(a.scenario, list) else [a.scenario]
     profile = get_profile(a.profile)
     behaviors = [b.strip() for b in a.behaviors.split(",") if b.strip()]
     vs = load_variants(a.variants) if a.variants else None
     names = list(vs.variants) if vs else behaviors
-    print(
-        f"cenário {sc.name} · perfil {profile.name} · {'variantes' if vs else 'comportamentos'}: {', '.join(names)}"
-    )
-    t0 = time.time()
-    cmp = compare_behaviors(sc, profile, behaviors, workers=a.workers, progress=print, variants=vs)
-    width = max(20, *(len(n) + 1 for n in names))
-    print(f"\n{'variante':{width}s} {'N*':>4s}  IC        p90   util   preço da anarquia")
-    for b, r in cmp.results.items():
-        poa = cmp.price_of_anarchy(b)
-        k = r.kpis_at_n_star
+    suffix = Path(a.variants).stem if vs else "agentes"
+    t_all = time.time()
+    done = {}
+    for path in scenarios:
+        sc = _load(path)
         print(
-            f"{b:{width}s} {r.n_star:4d}  [{r.ci[0]:.0f}, {r.ci[1]:.0f}]  {k['p90_wait_min']:.2f}  {k['utilization']:.1%}"
-            f"  {'' if poa is None or b == cmp.reference else f'{poa:.2f}'}"
+            f"cenário {sc.name} · perfil {profile.name} · {'variantes' if vs else 'comportamentos'}: {', '.join(names)}"
         )
-    print(f"{sum(r.n_runs for r in cmp.results.values())} simulações em {(time.time() - t0) / 60:.1f} min")
-    if not a.no_report:
-        suffix = Path(a.variants).stem if vs else "agentes"
-        path = write_comparison_report(
-            cmp,
-            sc,
-            profile,
-            Path(a.out) / f"{sc.name}_{profile.name}_{suffix}",
-            replays_of=vs.replays if vs else (),
-            variants_path=a.variants,
+        t0 = time.time()
+        cmp = compare_behaviors(sc, profile, behaviors, workers=a.workers, progress=print, variants=vs)
+        width = max(20, *(len(n) + 1 for n in names))
+        print(f"\n{'variante':{width}s} {'N*':>4s}  IC        p90   util   preço da anarquia")
+        for b, r in cmp.results.items():
+            poa = cmp.price_of_anarchy(b)
+            k = r.kpis_at_n_star
+            print(
+                f"{b:{width}s} {r.n_star:4d}  [{r.ci[0]:.0f}, {r.ci[1]:.0f}]  {k['p90_wait_min']:.2f}  {k['utilization']:.1%}"
+                f"  {'' if poa is None or b == cmp.reference else f'{poa:.2f}'}"
+            )
+        for g, d, out in cmp.ab:
+            print(f"  {g.id:6s} {d.rel[0]:+.1%} [{d.rel[1]:+.1%}; {d.rel[2]:+.1%}]  {out}")
+        print(
+            f"{sum(r.n_runs for r in cmp.results.values())} simulações em {(time.time() - t0) / 60:.1f} min\n"
         )
-        print(f"relatório em {path}")
+        done[sc.name] = cmp
+        if not a.no_report:
+            report = write_comparison_report(
+                cmp,
+                sc,
+                profile,
+                Path(a.out) / f"{sc.name}_{profile.name}_{suffix}",
+                replays_of=vs.replays if vs else (),
+                variants_path=a.variants,
+            )
+            print(f"relatório em {report}")
+    if not a.no_report and len(done) > 1 and any(c.ab for c in done.values()):
+        summary = write_ab_summary(
+            done, Path(a.out) / f"{suffix}_{profile.name}_resumo", scenarios, a.variants
+        )
+        print(f"resumo dos desenhos em {summary} ({(time.time() - t_all) / 60:.1f} min no total)")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -331,7 +350,7 @@ def build_parser() -> argparse.ArgumentParser:
     sz.set_defaults(func=cmd_size)
 
     cp = sub.add_parser("compare", help="N* de cada comportamento dos motoristas e o preço da anarquia")
-    cp.add_argument("scenario")
+    cp.add_argument("scenario", nargs="+", help="um ou mais cenários (desenhos, PLANO §10.4)")
     cp.add_argument("--profile", default="ride_hailing")
     cp.add_argument(
         "--behaviors",

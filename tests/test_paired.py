@@ -127,3 +127,27 @@ def test_compare_reports_ab_gates(tmp_path):
     assert "## Teste A/B" in md and "| Q0 |" in md and "**empate**" in md  # a mesma variante empata
     pareado = json.loads((out / "pareado.json").read_text(encoding="utf-8"))
     assert pareado["gates"][0]["delta"]["rel"] == [0.0, 0.0, 0.0]
+
+
+def test_compare_several_designs_writes_summary(tmp_path):
+    from urbansim.cli import main
+
+    base = (
+        "horizon_min: 120\nnetwork: {size: 11, cell_km: 0.5, speed_kmh: 25}\n"
+        "demand: {per_hour: 60, profile: [0.6, 1.4], patience_min: 10}\n"
+        "measurement: {window: {start: '01:00', end: '02:00'}, warmup: {method: fixed, min: 60}}\n"
+    )
+    a, b = tmp_path / "um.yaml", tmp_path / "dois.yaml"
+    a.write_text("name: um\n" + base, encoding="utf-8")
+    b.write_text("name: dois\n" + base.replace("per_hour: 60", "per_hour: 40"), encoding="utf-8")
+    variants = tmp_path / "ab.yaml"
+    variants.write_text(
+        "reference: v1\nvariants:\n  v1: {behavior: plataforma}\n  v2: {behavior: plataforma, demand_view: historico}\n"
+        "gates:\n  - {id: Q1, pergunta: v2 ganha, a: v1, b: v2}\n",
+        encoding="utf-8",
+    )
+    main(["compare", str(a), str(b), "--variants", str(variants), "--out", str(tmp_path)])
+    md = (tmp_path / "ab_ride_hailing_resumo" / "resumo.md").read_text(encoding="utf-8")
+    assert "| Q1 |" in md and "`um`" in md and "`dois`" in md
+    svg = (tmp_path / "ab_ride_hailing_resumo" / "floresta.svg").read_text(encoding="utf-8")
+    assert svg.startswith("<svg") and svg.count("<circle") >= 2 + 2  # dois pontos e a legenda

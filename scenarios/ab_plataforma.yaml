@@ -1,0 +1,64 @@
+# Teste A/B com controles embaralhados (PLANO §10, E23). Critério registrado e aprovado em 25/11/2026,
+# antes de rodar: IC 95% pareado da diferença relativa de N*, efeito mínimo de 1%.
+# Uso (os quatro desenhos de uma vez):
+#   uv run urbansim compare scenarios/base.yaml scenarios/centro_movel.yaml scenarios/demanda_baixa.yaml \
+#     scenarios/despacho_lote.yaml --variants scenarios/ab_plataforma.yaml --workers 13 --out docs/resultados
+#
+# v2 = os componentes B, C e D da §8 (quem vai chegar, alvo pela espera, corte de 15 min).
+
+reference: plataforma_v2_historico
+replicas_min: 40
+
+variants:
+  plataforma:                         # régua da E15
+    behavior: plataforma
+  plataforma_v2_memoria:
+    behavior: plataforma
+    platform: &v2 {count_incoming: true, target_exponent: 0.667, max_travel_min: 15}
+  plataforma_v2_historico:
+    behavior: plataforma
+    demand_view: historico
+    platform: *v2
+  plataforma_v2_modelo:
+    behavior: plataforma
+    demand_view: modelo
+    platform: *v2
+  plataforma_v2_uniforme:             # controle: sem padrão espacial
+    behavior: plataforma
+    demand_view: uniforme
+    platform: *v2
+  plataforma_v2_embaralhado:          # controle: padrão no lugar errado
+    behavior: plataforma
+    demand_view: embaralhado
+    platform: *v2
+  segue_oportunidade:
+    behavior: segue_oportunidade
+  segue_oportunidade_historico:
+    behavior: segue_oportunidade
+    demand_view: historico
+  segue_oportunidade_modelo:
+    behavior: segue_oportunidade
+    demand_view: modelo
+  segue_oportunidade_uniforme:
+    behavior: segue_oportunidade
+    demand_view: uniforme
+  segue_oportunidade_embaralhado:
+    behavior: segue_oportunidade
+    demand_view: embaralhado
+
+# sentido menor: passa se N*_b for menor que N*_a por mais de 1% (IC inteiro abaixo de −1%).
+# sentido maior: passa se N*_b for maior que N*_a por mais de 1%.
+gates:
+  - {id: Q1, pergunta: "A plataforma v2 ganha da E15?", a: plataforma, b: plataforma_v2_historico}
+  - {id: Q2m, pergunta: "A previsão rende para o motorista?", a: segue_oportunidade, b: segue_oportunidade_historico}
+  - {id: Q2m-u, pergunta: "… e vence o controle sem padrão?", a: segue_oportunidade_uniforme, b: segue_oportunidade_historico, veto_de: Q2m}
+  - {id: Q2m-e, pergunta: "… e vence o controle embaralhado?", a: segue_oportunidade_embaralhado, b: segue_oportunidade_historico, veto_de: Q2m}
+  - {id: Q2p, pergunta: "A previsão rende para a plataforma?", a: plataforma_v2_memoria, b: plataforma_v2_historico}
+  - {id: Q2p-u, pergunta: "… e vence o controle sem padrão?", a: plataforma_v2_uniforme, b: plataforma_v2_historico, veto_de: Q2p}
+  - {id: Q2p-e, pergunta: "… e vence o controle embaralhado?", a: plataforma_v2_embaralhado, b: plataforma_v2_historico, veto_de: Q2p}
+  - {id: Q3, pergunta: "A coordenação rende (previsão historico)?", a: plataforma_v2_historico, b: segue_oportunidade_historico, sentido: maior}
+  - {id: Q3o, pergunta: "A coordenação rende (previsão modelo)?", a: plataforma_v2_modelo, b: segue_oportunidade_modelo, sentido: maior}
+
+replays:
+  - [segue_oportunidade_historico, plataforma_v2_historico]
+  - [segue_oportunidade_embaralhado, segue_oportunidade_historico]
