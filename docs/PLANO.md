@@ -1071,6 +1071,81 @@ em tela de celular e nos temas claro e escuro, e cada número do painel sai de u
 > condições de contorno, aprender o comportamento com machine learning sobre ele e depois transferir o que foi
 > aprendido para outra cidade, a partir dos mesmos tipos de ponto (fronteira, semáforos, lugares para parar), para
 > que a simulação siga essa tendência. **Proposta: precisa de aprovação antes de qualquer código.**
+>
+> Revisão no mesmo dia (aprovada): Chicago entra como cidade de teste, e a metodologia **não mistura os dados**. O
+> grafo de qualquer cidade é construído só com dados que se consegue coletar em qualquer lugar (semáforos,
+> estacionamentos, pontos que geram tráfego: comércio, escolas, estações de trem e metrô...). O aprendizado liga
+> esses dados ao comportamento usando cidades com dado de viagem. A simulação da cidade de teste usa só o grafo e o
+> modelo aprendido, e só no fim se compara com o dado oficial dela. Começar por E42 e E43.
+
+### Metodologia: três camadas de dados que não se misturam
+
+O objetivo final é simular uma cidade que **não tem** dado de viagem. Por isso, cada dado tem um papel fixo, e um
+dado nunca troca de papel:
+
+| Camada | O que é | Onde pode ser usado | Exemplos |
+| --- | --- | --- | --- |
+| **1. Entrada** (coletável em qualquer cidade) | o grafo e o que está sobre ele | construir o grafo de **qualquer** cidade, inclusive a de teste | ruas, semáforos, placas de pare, faixas de pedestre, estacionamentos, estações de trem e metrô, pontos de ônibus, comércio, escolas, hospitais, escritórios, fronteira do município |
+| **2. Rótulo** (só nas cidades de treino) | o comportamento observado | ajustar o modelo que liga a camada 1 ao comportamento | viagens da TLC em Nova York: tempos de pedido, chegada, embarque e desembarque |
+| **3. Verdade** (só na cidade de teste, lacrada) | o dado oficial da cidade de teste | **uma vez**, no fim, para comparar com a simulação | corridas de Chicago (Transportation Network Providers) |
+
+Regras:
+
+- O modelo só pode ter como entrada variáveis da camada 1. Se uma variável não existe para uma cidade nova, ela não entra.
+- O dado de Chicago fica lacrado até o teste final. Antes disso, só se lê o **esquema** (nomes e unidades das
+  colunas), para definir o que comparar. Os critérios são registrados aqui antes de abrir o dado. Se o teste
+  falhar, não se volta a ajustar o modelo olhando para Chicago: a próxima rodada precisa de outra cidade de teste.
+- A camada 1 é baixada do mesmo jeito em todas as cidades (o mesmo código e as mesmas tags), e o relatório de
+  cobertura diz quanto de cada tag existe em cada cidade.
+
+```mermaid
+flowchart LR
+    subgraph C1["Camada 1: entrada, em qualquer cidade"]
+        O["OSM: ruas, semáforos, pare,<br/>estacionamento, estações,<br/>comércio, escolas, fronteira"]
+    end
+    subgraph Tr["Treino: Nova York"]
+        G1["grafo + feições"]
+        L["Camada 2: TLC<br/>(rótulos)"]
+        M["Modelo aprendido<br/>feições → comportamento"]
+    end
+    subgraph Te["Teste: Chicago"]
+        G2["grafo + feições<br/>(só camada 1)"]
+        S["Simulação"]
+        P["Medidas simuladas"]
+        V["Camada 3: dado oficial<br/>(lacrado até aqui)"]
+        R{"Comparação<br/>critérios registrados"}
+    end
+    O --> G1
+    O --> G2
+    G1 --> M
+    L --> M
+    M --> S
+    G2 --> S
+    S --> P --> R
+    V --> R
+```
+
+**Dois tipos de parâmetro.** Os **parâmetros aprendidos** são os que o modelo tira do treino e leva para a
+cidade nova: segundos por semáforo, por pare e por conversão; velocidade por tipo de via; tempo de parada por tipo
+de local; atraso de aceite; e, no E48, a sensibilidade ao custo β e o peso de cada tipo de ponto gerador de
+viagem. As **medidas de comparação** são o que a simulação produz e o dado oficial de Chicago também tem:
+
+| Medida | Por que serve |
+| --- | --- |
+| Duração mediana e p90 da viagem por faixa de distância (0–2, 2–5, 5–10, > 10 km) | testa o atrito; as viagens curtas são onde o fator único errava |
+| Viés nas viagens curtas | o erro que motivou a rodada |
+| Velocidade média por área (community area) | testa se o atrito varia no espaço como no real |
+| Parcela das viagens que começam em cada área (só com o E48) | testa os pontos geradores de tráfego |
+| Perfil das viagens ao longo do dia (só com o E48) | idem |
+
+O dado de Chicago não tem o horário em que o carro chega ao passageiro, então a **espera não se compara lá**: ela
+só se valida em Nova York (camada 2, separada por área). Os horários vêm arredondados a 15 minutos, mas a duração
+vem em segundos, e é ela que se usa.
+
+**Quais dados coletar numa cidade nova.** Cada grupo da camada 1 (semáforos, estacionamento, transporte sobre
+trilhos, comércio e serviços...) é retirado do modelo, um de cada vez, e mede-se quanto o erro piora no teste
+dentro de Nova York (ablação por camada). O resultado é uma lista do que vale a pena coletar, em ordem de ganho,
+junto com o custo de coletar. Semáforos são fáceis de coletar; o estacionamento no meio-fio é raro no OSM.
 
 ### A ideia em uma frase
 
@@ -1169,7 +1244,7 @@ Toda validação é **espacial**: o modelo nunca vê a área em que é testado.
 | --- | --- | --- | --- |
 | T1 tempo de viagem | dias ímpares → pares, Manhattan | erro mediano ≤ 10% **e** viés nas viagens curtas (< 2 km) dentro de ±10% | fator único (o de hoje) e afim sem tags |
 | T2 transferência em NY | Manhattan → Brooklyn e Queens | erro mediano ≤ 15% | os mesmos controles, recalibrados no destino |
-| T3 transferência entre cidades | Nova York → Chicago (TNP, horários arredondados a 15 min) | erro mediano ≤ 20%; se o dado de Chicago não permitir o teste, só relatado | idem |
+| T3 teste lacrado | modelo de Nova York + grafo de Chicago (só camada 1) → simulação → dado oficial de Chicago, uma vez | duração mediana por faixa de distância com erro ≤ 20% em todas as faixas, e viés nas curtas dentro de ±15% | idem, com o fator único e o afim calibrados em Nova York (não em Chicago) |
 | T4 tempo de parada | Manhattan → Brooklyn | p90 dentro de ±15% | a mediana global sem condicionar |
 | T5 classificador de semáforo | bairros de Manhattan → Brooklyn | precisão e revocação ≥ 0,8 | regra "grau ≥ 4 e via principal" |
 | Manhattan A–D | modelo novo, calibrado no regime com folga (fração de carros livres) | os critérios do §16 sem mudar | — |
@@ -1181,12 +1256,12 @@ estrutura do grafo, e isso também é um resultado.
 
 | Fase | Entrega |
 | --- | --- |
-| E42 | Grafo enriquecido: tags de nós (semáforo, pare, faixa), conversões, portões da fronteira e meio-fio, numa nova versão da rede. Relatório de cobertura das tags por cidade. |
+| E42 | Camada 1: feições do OSM em cada cruzamento (semáforo, pare, faixa, estacionamento, estações, pontos geradores, distância à fronteira), versionadas à parte da rede (a rede e seu id não mudam). Mesmo código para Manhattan, Westminster, Cachoeirinha e Chicago (a rede de Chicago também é baixada aqui). Relatório de cobertura por cidade. |
 | E43 | Decomposição descritiva da TLC: parada, piso da espera, fluxo nos portões. Só relatório, nada decide. |
 | E44 | Modelo de tempo de via (ponto fixo + resíduo), tempo de parada e classificador de semáforo. Testes T1, T2, T4 e T5. |
 | E45 | Motor: pesos do grafo aprendidos, atraso de aceite, parada no embarque e desembarque, portões abertos. Os testes de teoria (V1–V6) continuam passando com tudo desligado. |
 | E46 | Manhattan, segunda rodada (A–D), com calibração no regime com folga. |
-| E47 | Transferência: T3 (Chicago) e aplicação a Westminster e Cachoeirinha. Westminster é conferida contra as velocidades médias oficiais do DfT (CGN05). |
+| E47 | Teste lacrado T3 (Chicago, uma vez) e aplicação a Westminster e Cachoeirinha. Westminster é conferida contra as velocidades médias oficiais do DfT (CGN05). |
 | E48 | Máxima entropia: β aprendido em NY e demanda gravitacional nas cidades sem dado (aprovação separada). |
 
 **Dados novos:** tags do OSM (já vêm com o download da rede). Os tempos da TLC que ainda não são lidos
@@ -1194,6 +1269,6 @@ estrutura do grafo, e isso também é um resultado.
 Network Providers). Opcional: velocidades de trânsito do NYC DOT como checagem independente das velocidades
 aprendidas.
 
-**Decisões para o usuário:** (1) se a leitura de "direção entrópica" como máxima entropia de Wilson é a
-pretendida; (2) se Chicago entra como teste entre cidades; (3) se começamos por E42 e E43, que são descritivas e
-não mudam o motor.
+**Decisões do usuário (26/11/2026):** Chicago entra como cidade de teste lacrada; a metodologia de três camadas
+acima vale para todo o §20; começar por E42 e E43. A leitura de "direção entrópica" como máxima entropia de
+Wilson fica para confirmar no E48.
