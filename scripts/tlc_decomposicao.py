@@ -145,7 +145,7 @@ print(f"\n4) atrito: t ≈ {fr['affine_fit']['a_min']:.2f} min + {fr['affine_fit
       f"(andando a {fr['affine_fit']['implied_running_speed_kmh']} km/h)")
 print("   velocidade mediana por faixa (km/h):", fr["speed_by_band_kmh"])
 print(f"   só até 5 km: t ≈ {fr['affine_fit_under_5km']['a_min']:.2f} min + {fr['affine_fit_under_5km']['b_min_per_km']:.2f} min/km (andando a {fr['affine_fit_under_5km']['implied_running_speed_kmh']} km/h)")
-print("   curva mediana (km -> min):", list(zip(fr["median_curve"]["km"][::4], fr["median_curve"]["min"][::4])))
+print("   curva mediana (km -> min):", list(zip(fr["median_curve"]["km"][::4], fr["median_curve"]["min"][::4], strict=True)))
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
