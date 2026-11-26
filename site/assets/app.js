@@ -57,8 +57,11 @@
       if (j >= 0) { e.preventDefault(); activate(key(tabs[j]), true); }
     });
   });
-  document.addEventListener("click", (e) => { const a = e.target.closest("[data-goto]"); if (a) { e.preventDefault(); activate(a.dataset.goto); window.scrollTo({ top: $(".tabbar").offsetTop, behavior: "smooth" }); } });
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-goto]"); if (a) { e.preventDefault(); activate(a.dataset.goto); window.scrollTo({ top: a.classList.contains("brand") ? 0 : $(".tabbar").offsetTop, behavior: "smooth" }); } });
   window.addEventListener("hashchange", () => activate(location.hash.slice(1)));
+  const tabbar = $(".tabbar");
+  const stick = () => tabbar.classList.toggle("stuck", tabbar.getBoundingClientRect().top <= 0 && window.scrollY > 0);
+  window.addEventListener("scroll", stick, { passive: true }); stick();
 
   // ---------------------------------------------------------------- theme
   const toggle = $("#theme-toggle");
@@ -104,7 +107,10 @@
     const gates = D.ab.flatMap((a) => a.gates);
     const cities = D.cities.length;
     root.append(h(`
-      ${head("Project", "How many cars does a city need?", `UrbanSim simulates a ride-hailing fleet minute by minute and searches for <b>N*</b>, the smallest fleet that meets a service target (for ride-hailing: 90% of riders wait at most <b>${SLA.p90_wait_min} min</b> and at most <b>${pct(SLA.abandon_rate, 0)}</b> give up). Every N* comes with a confidence interval, every comparison is a paired A/B test with controls, and the model is checked against queueing theory and against real trips.`)}
+      <section class="hero"><span class="eyebrow">Discrete-event simulation · real street networks</span>
+        <h2>How many cars does a city <em>actually</em> need?</h2>
+        <p class="lede">UrbanSim simulates a ride-hailing fleet minute by minute and searches for <b>N*</b>, the smallest fleet that meets a service target (for ride-hailing: 90% of riders wait at most <b>${SLA.p90_wait_min} min</b> and at most <b>${pct(SLA.abandon_rate, 0)}</b> give up). Every N* comes with a confidence interval, every comparison is a paired A/B test with controls, and the model is checked against queueing theory and against real trips.</p>
+        <div class="actions"><a class="btn cta" href="#live" data-goto="live">Watch the simulation <span class="arrow">→</span></a><a class="btn" href="#realdata" data-goto="realdata">See the validation</a><a class="btn" href="https://github.com/Calazansmacchiutti/UrbanSims" target="_blank" rel="noopener">GitHub</a></div></section>
       <div class="grid cols-4">
         <div class="card accent kpi"><span class="label">Minimum fleet · base city</span><span class="value">${base ? base.n_star : "–"}<small>cars</small></span><span class="detail">${base && base.ci ? `95% CI ${base.ci[0]}–${base.ci[1]} · ${num(base.n_runs)} simulated runs` : ""}</span></div>
         <div class="card kpi"><span class="label">With smarter drivers</span><span class="value">${bestAgent ? bestAgent.n_star : "–"}<small>cars</small></span><span class="detail">${bestAgent && stayAgent ? `${esc(bestAgent.label)}: ${spct(bestAgent.n_star / stayAgent.n_star - 1, 0)} vs drivers who stay put` : ""}</span></div>
@@ -134,7 +140,7 @@
       ["cities", "Cities", `${cities} versioned OpenStreetMap networks, from a Brazilian town to Manhattan.`],
       ["methods", "Methods & roadmap", "The statistics behind each number, the limits, and what comes next."],
     ];
-    $("#ov-cards", root).append(h(cards.map(([id, t, d]) => `<a class="card" href="#${id}" data-goto="${id}" style="border-bottom:1px solid var(--rule);display:block"><span class="eyebrow">Open tab →</span><h3>${esc(t)}</h3><p class="sub" style="margin:0.3rem 0 0">${esc(d)}</p></a>`).join("")));
+    $("#ov-cards", root).append(h(cards.map(([id, t, d]) => `<a class="card" href="#${id}" data-goto="${id}"><span class="eyebrow">Open tab →</span><h3>${esc(t)}</h3><p class="sub" style="margin:0.3rem 0 0">${esc(d)}</p></a>`).join("")));
     const f = [];
     if (base && stayAgent && bestAgent) f.push(`On the base city, <b>${base.n_star}</b> cars meet the target when drivers stay where they drop off. Drivers who weigh demand against the free cars already there need <b>${bestAgent.n_star}</b> (${spct(bestAgent.n_star / stayAgent.n_star - 1, 0)}).`);
     const plat = baseAgents.find((r) => r.variant === "plataforma"), opp = baseAgents.find((r) => r.variant === "segue_oportunidade");
@@ -416,7 +422,7 @@
       <div class="grid cols-3">${m.map(([e, t, d, l]) => `<div class="card"><span class="eyebrow">${esc(e)}</span><h3>${esc(t)}</h3><p style="margin:0.4rem 0 0.6rem">${esc(d)}</p><p class="foot" style="margin:0"><b>Limit.</b> ${esc(l)}</p></div>`).join("")}</div>
       <div class="section-title">Roadmap</div>
       <div class="grid cols-3">
-        <div class="card"><span class="eyebrow">Next</span><h3>Manhattan, round two</h3><p class="sub">Affine travel time, acceptance delay, open boundary, calibration in the slack regime. New criteria registered first.</p></div>
+        <div class="card"><span class="eyebrow">In progress</span><h3>Manhattan, round two: learn the city&#39;s friction</h3><p class="sub">Learn what traffic signals, stops, curb space and the city boundary cost, from OpenStreetMap features and NYC trips; then simulate Chicago from its map alone and compare with its official trip data, sealed until the end.</p></div>
         <div class="card"><span class="eyebrow">Next</span><h3>Westminster speeds</h3><p class="sub">Calibrate London speeds with DfT CGN05 data by local authority; transfer service parameters from Manhattan.</p></div>
         <div class="card"><span class="eyebrow">Next</span><h3>N* under bursty demand</h3><p class="sub">Paired A/B of the base city with and without the calibrated Cox process.</p></div>
         <div class="card"><span class="eyebrow">Planned</span><h3>Learning and multi-agent research</h3><p class="sub">Trained demand forecasts, reinforcement-learning repositioning, drivers who interact.</p></div>
