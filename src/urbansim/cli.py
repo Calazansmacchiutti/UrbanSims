@@ -62,12 +62,32 @@ def cmd_verify(a: argparse.Namespace) -> None:
         v5_common_random_numbers,
     )
 
+    out: dict = {
+        "V1": [],
+        "tolerances": {"V2_slope_range": list(V2_SLOPE_RANGE), "V3_rel_error": tol.LITTLE_REL_ERROR},
+    }
     print("V1 Erlang C (fila M/M/10, serviço médio 10 min, sem desistência)")
     for rho in tol.ERLANG_RHOS:
         r = v1_erlang_c(rho)
+        out["V1"].append(
+            {
+                "rho": rho,
+                "theory": r.theory_min,
+                "sim": r.simulated.mean,
+                "hw": r.simulated.half_width,
+                "n": r.simulated.n,
+                "pass": r.passed,
+            }
+        )
         ok = "passa" if r.passed else "FALHA"
         print(f"  ρ = {rho:.1f}: teoria {r.theory_min:6.3f} min · simulação {r.simulated} min · {ok}")
     v2 = v2_pickup_scaling()
+    out["V2"] = {
+        "slope": v2.slope,
+        "n_points": v2.n_points,
+        "bins": [list(b) for b in v2.bins],
+        "pass": v2.passed,
+    }
     ok = "passa" if v2.passed else "FALHA"
     print(
         f"V2 Lei de busca (distância ∝ livres^−1/2): inclinação {v2.slope:.3f},"
@@ -76,18 +96,33 @@ def cmd_verify(a: argparse.Namespace) -> None:
     sc = load_scenario(a.scenario)
     log = sc.simulation().run().log
     v3 = little(log, resolve_window(sc, log))
+    out["V3"] = {
+        "scenario": sc.name,
+        "L": v3.L,
+        "lam": v3.lam,
+        "W": v3.W,
+        "rel_error": v3.rel_error,
+        "pass": v3.passed,
+    }
     ok = "passa" if v3.passed else "FALHA"
     print(
         f"V3 Lei de Little ({sc.name}): L = {v3.L:.3f} · λW = {v3.lam * v3.W:.3f}"
         f" · erro {v3.rel_error:.2%} · {ok}"
     )
     problems = v5_common_random_numbers(SimConfig(horizon_min=120))
+    out["V5"] = {"problems": problems, "pass": not problems}
     print("V5 Sementes comuns: " + ("passa" if not problems else "FALHA: " + "; ".join(problems)))
     print("V4 (piso offline ≤ N*) roda dentro de cada `urbansim size`.")
 
     from urbansim.verification.v6 import RATIO, V6B_REL_TOL, v6a_static, v6b_simulation
 
     v6a = v6a_static()
+    out["V6a"] = {
+        "supply_aware": list(v6a.supply_aware),
+        "demand_only": list(v6a.demand_only),
+        "expected": list(v6a.expected),
+        "pass": v6a.passed,
+    }
     print(
         f"V6a Equilíbrio, mercado estático (λ 3:1, {sum(v6a.supply_aware)} motoristas): vendo a oferta"
         f" {v6a.supply_aware[0]}:{v6a.supply_aware[1]} (esperado {v6a.expected[0]:.0f}:{v6a.expected[1]:.0f});"
@@ -102,6 +137,17 @@ def cmd_verify(a: argparse.Namespace) -> None:
             f" {r['segue_demanda']:.2f} só a demanda, {r['parado']:.2f} parado"
         )
     print("V6b: " + ("passa" if v6b.passed else "FALHA"))
+    out["V6b"] = {
+        "rates_per_h": [[r * 60 for r in rates] for rates in v6b.rates],
+        "ratio": {b: [v6b.ratio(b, i) for i in range(len(v6b.rates))] for b in v6b.free},
+        "target": RATIO,
+        "rel_tol": V6B_REL_TOL,
+        "pass": v6b.passed,
+    }
+    if a.json:
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.json).write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(f"resultado salvo em {a.json}")
 
 
 def cmd_replay(a: argparse.Namespace) -> None:
@@ -352,6 +398,13 @@ def cmd_ab_summary(a: argparse.Namespace) -> None:
     print(f"resumo dos desenhos em {path}")
 
 
+def cmd_site(a: argparse.Namespace) -> None:
+    from urbansim.site.build import build_site
+
+    path = build_site(a.root, a.out, with_replays=not a.no_replays)
+    print(f"dashboard written to {path} (open it in a browser)")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="urbansim", description="Dimensionamento de frotas sob demanda.")
     sub = p.add_subparsers(dest="command", required=True)
@@ -434,7 +487,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     ver = sub.add_parser("verify", help="roda a suíte de verificação V1, V2, V3 e V5")
     ver.add_argument("scenario", nargs="?", default="scenarios/estacionario.yaml", help="cenário para a V3")
+    ver.add_argument("--json", help="grava os resultados num JSON (lido pelo painel)")
     ver.set_defaults(func=cmd_verify)
+    st = sub.add_parser(
+        "site", help="builds the project dashboard (all results, in English) into a static site"
+    )
+    st.add_argument(
+        "--root", default=".", help="repository root (reads docs/resultados, networks, scenarios)"
+    )
+    st.add_argument("--out", default="site", help="output folder (default: site)")
+    st.add_argument("--no-replays", action="store_true", help="skip re-rendering the replays (faster)")
+    st.set_defaults(func=cmd_site)
     return p
 
 

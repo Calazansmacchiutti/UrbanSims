@@ -10,6 +10,21 @@ meta, com intervalo de confiança, piso teórico com futuro conhecido e replay v
 **Motoristas como agentes:** [docs/resultados/base_ride_hailing_agentes/](docs/resultados/base_ride_hailing_agentes/relatorio.md)
 (N\* cai de 111 para 79 quando o motorista livre escolhe a zona vendo pedidos e carros livres).
 
+## Dashboard
+
+All results in one page, in English, with tabs for live replays, fleet sizing, driver behavior, A/B experiments,
+theory checks, real-data validation (Manhattan) and cities. It opens offline as plain files:
+
+```bash
+uv run urbansim verify --json docs/resultados/verificacao/resultado.json   # theory checks for the dashboard
+uv run urbansim site                                                       # writes site/index.html
+```
+
+Every number comes from a result file in `docs/resultados/`. On GitHub, `.github/workflows/pages.yml` publishes
+`site/` to GitHub Pages (one-time setup: Settings → Pages → Source: GitHub Actions). The visual template
+(`src/urbansim/site/assets/theme.css` and `charts.js`) follows calazansmacchiutti.github.io and can be reused in
+other projects. Plan: [docs/PLANO.md §19](docs/PLANO.md).
+
 ## Documentação
 
 - [docs/PLANO.md](docs/PLANO.md): etapas E0–E10 até o primeiro resultado, com o que foi entregue em cada uma

@@ -300,14 +300,22 @@ def _agents_block(log: EventLog) -> dict | None:
     }
 
 
-def export_replay(
-    runs: list[ReplayRun], path: str | Path, title: str, curve: list[dict] | None = None
-) -> Path:
+def replay_html(data: dict) -> str:
+    """The self-contained replay page for a payload, in the project theme (PLANO §19)."""
     template = (
         resources.files("urbansim.analysis").joinpath("replay_template.html").read_text(encoding="utf-8")
     )
-    data = json.dumps(replay_data(runs, title, curve), separators=(",", ":"))
-    html = template.replace("/*__DATA__*/null", data.replace("</", "<\\/"))
+    theme = resources.files("urbansim.site").joinpath("assets", "theme.css").read_text(encoding="utf-8")
+    payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    return template.replace("/*__THEME__*/", theme).replace("/*__DATA__*/null", payload)
+
+
+def export_replay(
+    runs: list[ReplayRun], path: str | Path, title: str, curve: list[dict] | None = None
+) -> Path:
+    from urbansim.site import terms
+
+    html = replay_html(terms.replay_data(replay_data(runs, title, curve)))
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(html, encoding="utf-8")

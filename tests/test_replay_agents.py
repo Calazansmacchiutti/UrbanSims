@@ -86,5 +86,5 @@ def test_viewer_free_counts_and_card_match_log(run, tmp_path):
         card = got["card"]
         assert card["trips"] == trips and card["decisions"] == ndec, f"t={t}"
         assert card["freeShare"] == pytest.approx(share) and card["emptyKm"] == pytest.approx(empty)
-        assert f"Motorista {vid}" in got["cardHtml"]
-    assert "foi para lá" in result["out"][-1][0]["cardHtml"] or "ficou" in result["out"][-1][0]["cardHtml"]
+        assert f"Driver {vid}" in got["cardHtml"]
+    assert "went there" in result["out"][-1][0]["cardHtml"] or "stayed" in result["out"][-1][0]["cardHtml"]

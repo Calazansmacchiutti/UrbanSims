@@ -140,7 +140,7 @@ flowchart TB
     Q2 --> M
 ```
 
-## 7. Proposta (não aprovada; segue a regra de plano antes de código)
+## 7. Proposta (só no radar: em 26/11/2026 o usuário decidiu não trabalhar nisto agora)
 
 **E40: bancada de frota mínima de caminhões, clássica contra quântica.** Rascunho dos critérios, a registrar antes
 de rodar:

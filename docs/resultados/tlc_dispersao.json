@@ -1,0 +1,13 @@
+{
+ "source": "NYC TLC FHVHV trip records, Manhattan origins, weekdays of September 2026",
+ "requests": 5333831,
+ "script": "scripts/tlc_dispersao.py",
+ "rows": [
+  {"scale": "Whole day, city, per minute", "vmr": 38.4, "poisson_band": null, "reading": "the rate changes through the day: what the non-homogeneous model captures"},
+  {"scale": "Within each hour, city, per minute", "vmr": 2.01, "p10": 1.31, "p90": 7.43, "poisson_band": [0.67, 1.39], "outside_share": 0.87, "reading": "extra variance left"},
+  {"scale": "Within each hour, city, per 5 minutes", "vmr": 3.32, "poisson_band": [0.35, 1.99], "reading": "grows with the window: slow rate fluctuations"},
+  {"scale": "City, around a 15-min moving mean", "vmr": 1.42, "poisson_band": null, "reading": "part of the excess was a trend within the hour"},
+  {"scale": "Per zone, within the hour, per minute", "vmr": 1.07, "range": [1.03, 1.17], "poisson_band": [0.67, 1.39], "reading": "practically Poisson at the simulator's scale"}
+ ],
+ "cox_fit": {"mean_per_min": 183.3, "vmr_1": 2.01, "vmr_5": 3.32, "cv": 0.0742, "tau_min": 1.53}
+}

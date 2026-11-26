@@ -1025,3 +1025,41 @@ exatamente os VMR de 2,01 (1 min) e 3,32 (5 min). Os testes conferem a média pr
 fórmula, a memória (correlação entre passos = e^(−passo/τ)) e o controle negativo: sem memória (τ = 0) o VMR não
 cresce com a janela. O teste da calibração pegou um erro na primeira versão da função (uma exponencial a mais).
 Ainda não medido: quanto o N* muda com rajadas.
+
+## 19. Painel do projeto em inglês, no estilo do portfólio (E41)
+
+> Pedido de 26/11/2026: a interface estava em português, simples (só o replay e duas curvas) e sem as validações.
+> O usuário quer um UX em inglês, em várias abas, que mostre tudo, e um template de projeto padronizado no estilo
+> do seu GitHub.io (tema "Dimension": fundo grafite, Source Sans Pro, rótulos em caixa alta espaçada, bordas finas
+> brancas, acento turquesa #4ecdc4). Daqui em diante, o projeto publicado é a pasta `UrbanSims/`.
+
+```mermaid
+flowchart LR
+    subgraph Dados["Resultados já gravados (docs/resultados)"]
+        R1["resultado.json<br/>N*, IC, curvas"]
+        R2["pareado.json<br/>gates do A/B"]
+        R3["verificacao/resultado.json<br/>V1–V6 (novo: verify --json)"]
+        R4["nyc_validacao + tlc_dispersao<br/>dado real"]
+        R5["replay_*.html<br/>EventLogs"]
+        R6["networks/<br/>ruas versionadas"]
+    end
+    Dados --> B["urbansim site<br/>(monta e traduz)"]
+    T["Template do projeto<br/>theme.css + charts.js"] --> B
+    B --> S["site/index.html<br/>8 abas"]
+    B --> RP["site/replays/<br/>replays no novo tema"]
+    S --> GH["GitHub Pages"]
+```
+
+**Abas:** Overview · Live simulation · Fleet sizing · Driver behavior · A/B experiments · Theory checks ·
+Real-data validation · Cities. Mais uma de Methods & roadmap, com o radar (otimização quântica, sem trabalho previsto).
+
+**Template:** `src/urbansim/site/theme.css` (tokens claro e escuro, navegação, abas, cartões, KPIs, tabelas,
+selos de status) e `charts.js` (linha com faixa de IC, floresta, barras com IC, dispersão log-log). Nenhuma
+dependência externa além da fonte. O replay passa a usar o mesmo tema.
+
+**Idioma:** a interface sai em inglês. Os nomes internos (comportamentos, previsões, gates) são traduzidos num
+lugar só (`site/terms.py`). Os documentos em `docs/` continuam em português.
+
+**Aceite:** o painel abre offline como arquivo, as abas funcionam pelo teclado e com link direto (#aba), funciona
+em tela de celular e nos temas claro e escuro, e cada número do painel sai de um JSON de resultado (nada digitado
+à mão, exceto a tabela da dispersão da TLC, que vira JSON).

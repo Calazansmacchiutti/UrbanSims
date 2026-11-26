@@ -11,15 +11,23 @@ function mkEl(id) {
   const kids = {};
   return {
     id, textContent: "", innerHTML: "", value: "2", style: {}, clientWidth: 500, width: 0, height: 0, className: "",
+    firstChild: { textContent: "" }, dataset: {}, hidden: false,
     children: [], appendChild(c) { this.children.push(c); },
     querySelector(sel) { return kids[sel] || (kids[sel] = mkEl(sel)); },
     getContext() { return ctx; }, addEventListener() {}, setAttribute() {},
     getBoundingClientRect() { return { left: 0, top: 0 }; },
   };
 }
-global.document = { getElementById: (id) => els[id] || (els[id] = mkEl(id)), createElement: (t) => mkEl(t), documentElement: {} };
+global.document = {
+  getElementById: (id) => els[id] || (els[id] = mkEl(id)), createElement: (t) => mkEl(t), documentElement: { dataset: {} },
+  body: { classList: { add() {} } }, querySelectorAll: () => [], addEventListener() {}, title: "",
+};
+global.location = { search: "" };
+global.localStorage = { getItem: () => null };
+global.MutationObserver = class { observe() {} };
 global.getComputedStyle = () => ({ getPropertyValue: () => "#123456" });
 global.window = { devicePixelRatio: 1, addEventListener() {}, matchMedia: () => ({ addEventListener() {} }) };
+window.parent = window;
 global.requestAnimationFrame = () => {};
 const out = [];
 eval(js + `
