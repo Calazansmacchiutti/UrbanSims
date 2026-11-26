@@ -31,26 +31,30 @@
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const built = new Set();
   const builders = {};
+  // Panels are "panel-<id>" while the hash is "#<id>": no element carries the hash id, so the browser never
+  // jumps past the header to a panel on load.
+  const key = (t) => t.getAttribute("aria-controls").replace(/^panel-/, "");
+  const panel = (id) => document.getElementById("panel-" + id);
   function activate(id, focus) {
-    const tab = tabs.find((t) => t.getAttribute("aria-controls") === id) || tabs[0];
-    id = tab.getAttribute("aria-controls");
+    const tab = tabs.find((t) => key(t) === id) || tabs[0];
+    id = key(tab);
     for (const t of tabs) {
       const on = t === tab;
       t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      panel(key(t)).hidden = !on;
     }
-    if (!built.has(id) && builders[id]) { built.add(id); try { builders[id](document.getElementById(id)); } catch (e) { document.getElementById(id).innerHTML = `<p class="empty">This section could not be built: ${esc(e.message)}</p>`; console.error(e); } }
+    if (!built.has(id) && builders[id]) { built.add(id); try { builders[id](panel(id)); } catch (e) { panel(id).innerHTML = `<p class="empty">This section could not be built: ${esc(e.message)}</p>`; console.error(e); } }
     if (focus) tab.focus();
     if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
     const bar = tab.parentElement, l = tab.offsetLeft - bar.offsetLeft, r = l + tab.offsetWidth;
     if (l < bar.scrollLeft || r > bar.scrollLeft + bar.clientWidth) bar.scrollTo({ left: l - 24, behavior: "smooth" });
   }
   tabs.forEach((t, i) => {
-    t.addEventListener("click", () => activate(t.getAttribute("aria-controls")));
+    t.addEventListener("click", () => activate(key(t)));
     t.addEventListener("keydown", (e) => {
       const k = e.key, n = tabs.length;
       const j = k === "ArrowRight" ? (i + 1) % n : k === "ArrowLeft" ? (i - 1 + n) % n : k === "Home" ? 0 : k === "End" ? n - 1 : -1;
-      if (j >= 0) { e.preventDefault(); activate(tabs[j].getAttribute("aria-controls"), true); }
+      if (j >= 0) { e.preventDefault(); activate(key(tabs[j]), true); }
     });
   });
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-goto]"); if (a) { e.preventDefault(); activate(a.dataset.goto); window.scrollTo({ top: $(".tabbar").offsetTop, behavior: "smooth" }); } });
