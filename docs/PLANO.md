@@ -1063,3 +1063,137 @@ lugar só (`site/terms.py`). Os documentos em `docs/` continuam em português.
 **Aceite:** o painel abre offline como arquivo, as abas funcionam pelo teclado e com link direto (#aba), funciona
 em tela de celular e nos temas claro e escuro, e cada número do painel sai de um JSON de resultado (nada digitado
 à mão, exceto a tabela da dispersão da TLC, que vira JSON).
+
+## 20. Manhattan, segunda rodada: aprender o atrito da cidade no grafo e transferir (E42–E48)
+
+> Pedido de 26/11/2026: seguir pela segunda rodada de Manhattan, entendendo de onde vem o tempo que o motor não
+> tem (semáforos, parar, estacionar, embarcar, sair da ilha). Estruturar Manhattan como um grafo com essas
+> condições de contorno, aprender o comportamento com machine learning sobre ele e depois transferir o que foi
+> aprendido para outra cidade, a partir dos mesmos tipos de ponto (fronteira, semáforos, lugares para parar), para
+> que a simulação siga essa tendência. **Proposta: precisa de aprovação antes de qualquer código.**
+
+### A ideia em uma frase
+
+O tempo real de uma viagem é o tempo de andar mais o **atrito** da cidade: cada semáforo, parada, conversão e
+embarque custa alguns segundos. Se esse atrito for aprendido como função de **características do grafo que
+existem em qualquer cidade** (as tags do OpenStreetMap), o mesmo modelo vale para uma cidade sem dado de viagem.
+
+```mermaid
+flowchart LR
+    subgraph G["Grafo de Manhattan (OSM, versionado)"]
+        E["arestas: km, tipo de via,<br/>faixas, mão única, maxspeed"]
+        N["nós: semáforo, pare, faixa de<br/>pedestre, grau, conversões"]
+        B["fronteira: pontes e túneis<br/>(portões da ilha)"]
+        P["meio-fio: estacionamento,<br/>proibido parar, densidade de POI"]
+    end
+    subgraph T["TLC (viagens reais)"]
+        T1["pedido → carro chega<br/>(aceite + aproximação)"]
+        T2["carro chega → embarque<br/>(parar e embarcar)"]
+        T3["embarque → desembarque<br/>(trip_time, trip_miles)"]
+        T4["viagens que cruzam a fronteira"]
+    end
+    G --> M["Aprendizado<br/>1 tempo de via<br/>2 tempo de parada<br/>3 atraso de aceite<br/>4 fluxo nos portões"]
+    T --> M
+    M --> V1["Validação em NY<br/>(Manhattan → Brooklyn/Queens)"]
+    V1 --> V2["Validação em outra cidade<br/>(Chicago, dado público de TNP)"]
+    V2 --> S["Motor: pesos do grafo,<br/>atrasos e portões aprendidos"]
+    S --> C["Manhattan 2ª rodada (A–D)<br/>e transferência: Westminster, Cachoeirinha"]
+```
+
+### O que o dado permite aprender (e o que não)
+
+A TLC dá quatro tempos por viagem: pedido, chegada do carro, embarque e desembarque, além das zonas (263, sem
+GPS), da distância e do tempo da viagem. Isso decompõe a espera que o motor não tinha:
+
+| Componente | Como se mede | Hoje no motor |
+| --- | --- | --- |
+| Parar e embarcar | `pickup − on_scene`: medido direto, por viagem | não existe |
+| Aceite e casamento | parte de `on_scene − request` que não é deslocamento: estimada pelo piso da espera quando há muito carro livre (quantis baixos por zona e hora) | não existe |
+| Atrito na via | `trip_time` contra o caminho no grafo: o que sobra depois do tempo de fluxo livre | um fator único (0,283) |
+| Fronteira | viagens com origem ou destino fora da ilha, por portão e hora | ilha fechada |
+
+**Limite principal:** sem GPS, não se aprende a velocidade de cada rua, só o **efeito médio de cada tipo de
+atrito** (quanto custa um semáforo, uma conversão à esquerda, um km de avenida). É isso que transfere, e é isso
+que se quer.
+
+### O método, por partes
+
+**1. Tempo de via: regressão sobre a soma do caminho.** Dado o caminho de uma viagem no grafo, o tempo é uma soma:
+
+  t = Σ km por tipo de via / v(tipo) + n_semáforos × s + n_pare × p + n_conversões_esquerda × c + a
+
+Com o caminho fixo, a fórmula é **linear nos parâmetros** (1/v, s, p, c, a). Ajusta-se por mínimos quadrados com
+parâmetros não negativos. Como os novos pesos mudam o caminho mais curto, recalcula-se o caminho e ajusta-se de
+novo, até parar de mudar (ponto fixo, em geral 3 a 5 voltas). Exemplo de leitura: "cada semáforo custa 14 s e
+cada conversão à esquerda, 9 s". Depois, um **gradient boosting sobre o resíduo** (hora do dia, densidade da zona)
+captura o que a fórmula não pega, mas só fica se reduzir o erro na validação, e o termo linear continua sendo a
+parte que se transfere.
+*Limite:* semáforos se concentram nas áreas densas, onde também há congestionamento, então os efeitos se
+confundem. Por isso: regularização e checagem de sinal e ordem de grandeza (um semáforo não pode custar 3 min).
+
+**2. Tempo de parada: modelo condicional.** A distribuição de `pickup − on_scene` por características do local:
+tipo de via, se há estacionamento ou proibição de parar, densidade de pontos de interesse e hora. Usa-se uma
+regressão quantílica (mediana e p90), porque o que importa para o motor é a distribuição, não a média.
+
+**3. Atraso de aceite: distribuição empírica** do piso da espera, por hora.
+
+**4. Fronteira: portões.** Os portões são as arestas onde o grafo cruza o limite da cidade (pontes e túneis). O
+fluxo de carros que entram livres e saem por portão e hora vem das viagens que cruzam a fronteira.
+
+**Semáforo faltando no OSM.** A cobertura das tags varia muito: boa em Manhattan, fraca em Cachoeirinha. Onde a
+tag existe, treina-se um **classificador "aqui tem semáforo?"** a partir do grau do nó, do tipo das vias que se
+cruzam e da densidade. Ele completa o mapa da cidade nova. É outro aprendizado que se transfere, e o painel
+mostra a cobertura real das tags de cada cidade.
+
+### Transferência e a "direção entrópica"
+
+Na cidade nova, o grafo e as tags existem, mas não há viagens. Duas coisas se transferem:
+
+- **Os parâmetros de atrito** (itens 1 a 3): aplicados direto às tags do grafo da cidade nova.
+- **O que não tem dado:** de onde saem e para onde vão as viagens, e o fluxo nos portões. Aqui entra a entropia,
+  no sentido preciso do **modelo de máxima entropia de Wilson (1967)**. Entre todas as distribuições de viagens
+  compatíveis com o que se sabe (quanta gente sai de cada zona, quanto destino há em cada zona, o custo médio de
+  viajar), escolhe-se a de maior entropia, a que não supõe nada além disso. O resultado é o modelo gravitacional:
+
+  T_ij = A_i · O_i · B_j · D_j · exp(−β · custo_ij)
+
+  O β (quanto o custo de viagem desencoraja a viagem) **é aprendido em Nova York e levado para a outra cidade**.
+  Os custos vêm do grafo com o atrito aprendido. Assim, a simulação da cidade nova segue a tendência mais provável
+  dada a estrutura dela, sem inventar padrão.
+
+### Critérios (registrados antes de rodar)
+
+Toda validação é **espacial**: o modelo nunca vê a área em que é testado.
+
+| Teste | Treino → teste | Critério | Controle (tem de ser batido) |
+| --- | --- | --- | --- |
+| T1 tempo de viagem | dias ímpares → pares, Manhattan | erro mediano ≤ 10% **e** viés nas viagens curtas (< 2 km) dentro de ±10% | fator único (o de hoje) e afim sem tags |
+| T2 transferência em NY | Manhattan → Brooklyn e Queens | erro mediano ≤ 15% | os mesmos controles, recalibrados no destino |
+| T3 transferência entre cidades | Nova York → Chicago (TNP, horários arredondados a 15 min) | erro mediano ≤ 20%; se o dado de Chicago não permitir o teste, só relatado | idem |
+| T4 tempo de parada | Manhattan → Brooklyn | p90 dentro de ±15% | a mediana global sem condicionar |
+| T5 classificador de semáforo | bairros de Manhattan → Brooklyn | precisão e revocação ≥ 0,8 | regra "grau ≥ 4 e via principal" |
+| Manhattan A–D | modelo novo, calibrado no regime com folga (fração de carros livres) | os critérios do §16 sem mudar | — |
+
+Se o modelo com tags não bater o afim sem tags em T1 e T2, **as tags não entram**: o ganho não está na
+estrutura do grafo, e isso também é um resultado.
+
+### Fases
+
+| Fase | Entrega |
+| --- | --- |
+| E42 | Grafo enriquecido: tags de nós (semáforo, pare, faixa), conversões, portões da fronteira e meio-fio, numa nova versão da rede. Relatório de cobertura das tags por cidade. |
+| E43 | Decomposição descritiva da TLC: parada, piso da espera, fluxo nos portões. Só relatório, nada decide. |
+| E44 | Modelo de tempo de via (ponto fixo + resíduo), tempo de parada e classificador de semáforo. Testes T1, T2, T4 e T5. |
+| E45 | Motor: pesos do grafo aprendidos, atraso de aceite, parada no embarque e desembarque, portões abertos. Os testes de teoria (V1–V6) continuam passando com tudo desligado. |
+| E46 | Manhattan, segunda rodada (A–D), com calibração no regime com folga. |
+| E47 | Transferência: T3 (Chicago) e aplicação a Westminster e Cachoeirinha. Westminster é conferida contra as velocidades médias oficiais do DfT (CGN05). |
+| E48 | Máxima entropia: β aprendido em NY e demanda gravitacional nas cidades sem dado (aprovação separada). |
+
+**Dados novos:** tags do OSM (já vêm com o download da rede). Os tempos da TLC que ainda não são lidos
+(`dropoff_datetime`, viagens que cruzam a fronteira). O dado público de corridas de Chicago (Transportation
+Network Providers). Opcional: velocidades de trânsito do NYC DOT como checagem independente das velocidades
+aprendidas.
+
+**Decisões para o usuário:** (1) se a leitura de "direção entrópica" como máxima entropia de Wilson é a
+pretendida; (2) se Chicago entra como teste entre cidades; (3) se começamos por E42 e E43, que são descritivas e
+não mudam o motor.
