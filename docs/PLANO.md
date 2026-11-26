@@ -984,3 +984,37 @@ O critério da §16.3 deixava detalhes em aberto. Ficam fixados aqui, antes de q
 Leitura honesta: **o motor ainda não reproduz Manhattan.** O protocolo funcionou: o critério registrado antes
 de rodar impediu que a calibração por um número escondesse a falha, e os testes não calibrados (A, B, C)
 apontaram onde ela está.
+
+## 18. Processo de Cox no gerador de demanda (E39)
+
+> Pedido em 25/11/2026, depois do teste de dispersão ([resultados/tlc_dispersao.md](resultados/tlc_dispersao.md)):
+> por zona a demanda real é quase Poisson (VMR 1,07), mas na cidade sobra variância (VMR 2,01 por minuto e 3,32 por
+> 5 minutos, dentro da hora).
+
+**Modelo.** A taxa do Poisson não homogêneo ganha um multiplicador aleatório M(t), de média 1, que muda a cada
+`step_min` minutos:
+
+```
+λ_efetiva(t) = λ(t) · M(t)
+M = exp(σ·X − σ²/2),  X um processo AR(1) gaussiano estacionário,  corr(X_k, X_{k+j}) = exp(−j·step/τ)
+CV de M = √(e^{σ²} − 1)
+```
+
+É um processo de Cox log-gaussiano. O multiplicador é o mesmo para a cidade inteira (um choque comum: chuva,
+fim de evento). A média dos pedidos não muda; só a variância cresce.
+
+**Por que correlacionado.** Com blocos independentes, o VMR seria o mesmo em janelas de 1 e de 5 min. No dado ele
+cresce de 2,01 para 3,32: as oscilações duram alguns minutos. Dois parâmetros (CV e τ) encaixam os dois números.
+
+**Calibração.** Para janelas de m passos com média μ₁ por passo:
+VMR_m = 1 + μ₁ · (1/m) · Σᵢⱼ [exp(σ²·ρ^|i−j|) − 1], com ρ = exp(−step/τ). Resolvemos σ e τ com os dois VMR do dado.
+
+**Desligado por padrão** (`cv: 0`): a demanda e todos os logs de referência ficam idênticos.
+
+| Teste | Critério |
+| --- | --- |
+| `cv = 0` | pedidos idênticos aos de hoje (hash) |
+| média preservada | contagem média de pedidos igual à do Poisson, dentro do erro de amostragem |
+| VMR gerado | o VMR das contagens geradas bate com a fórmula (1 e 5 min) |
+| calibração | a função de calibração recupera σ e τ de VMRs gerados pela própria fórmula |
+| determinismo | mesma semente, mesmo multiplicador; corrente aleatória própria |
