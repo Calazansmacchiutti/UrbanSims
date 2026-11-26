@@ -33,6 +33,11 @@ class SimConfig:
     # t = 0, interpolado linearmente entre as horas e parado depois da última. None = centro fixo da grade.
     center_path: tuple[tuple[float, float], ...] | None = None
 
+    # Processo de Cox (PLANO §18): oscilação da taxa, comum à cidade. cox_cv = 0 desliga (Poisson puro).
+    cox_cv: float = 0.0
+    cox_tau_min: float = 0.0  # memória da oscilação; 0 = passos independentes
+    cox_step_min: float = 1.0
+
     # Rede real (PLANO §14): versão do OSM em networks/<road_place>/<road_version>. None = a grade acima.
     road_place: str | None = None
     road_version: str | None = None

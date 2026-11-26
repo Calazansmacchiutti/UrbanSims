@@ -57,11 +57,20 @@ class FleetSpec(_Strict):
     n_vehicles: int = Field(50, ge=1)
 
 
+class CoxSpec(_Strict):
+    """Processo de Cox log-gaussiano (PLANO §18). cv = 0 desliga."""
+
+    cv: float = Field(0.0, ge=0)
+    tau_min: float = Field(0.0, ge=0)
+    step_min: float = Field(1.0, gt=0)
+
+
 class DemandSpec(_Strict):
     per_hour: float = Field(120.0, gt=0)
     profile: tuple[float, ...] = (0.6, 1.0, 1.4, 1.0)
     patience_min: float | None = Field(10.0, gt=0)
     center_path: tuple[tuple[float, float], ...] | None = None  # centro (x, y) em nós, um por hora
+    cox: CoxSpec = CoxSpec()  # rajadas: oscilação aleatória da taxa
 
     @field_validator("center_path")
     @classmethod
@@ -212,6 +221,9 @@ class Scenario(_Strict):
             demand_profile=self.demand.profile,
             patience_min=self.demand.patience_min,
             center_path=self.demand.center_path,
+            cox_cv=self.demand.cox.cv,
+            cox_tau_min=self.demand.cox.tau_min,
+            cox_step_min=self.demand.cox.step_min,
             road_place=self.network.place if self.network.kind == "osm" else None,
             road_version=self.network.version if self.network.kind == "osm" else None,
             road_speed_factor=self.network.speed_factor,

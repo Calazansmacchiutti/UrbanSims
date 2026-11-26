@@ -27,3 +27,13 @@ a faixa que um Poisson produziria só por acaso.
    volume. A tendência dentro da hora explica parte disso (VMR cai de 2,01 para 1,42 quando a média é de 15 min).
 4. **O que melhorar no gerador:** perfil de demanda por 15 min em vez de por hora (captura a tendência) e um fator
    aleatório na taxa, com CV de ~10% (processo de Cox), para reproduzir as rajadas.
+
+## Implementado: processo de Cox (PLANO §18)
+
+O gerador agora aceita `demand.cox: {cv, tau_min}`. Calibrado nestes números (média de 183,3 pedidos/min,
+VMR 2,01 em 1 min e 3,32 em 5 min): **CV = 7,42% e τ = 1,53 min**. Para usar a calibração de Manhattan num cenário:
+
+```yaml
+demand:
+  cox: {cv: 0.0742, tau_min: 1.53}
+```

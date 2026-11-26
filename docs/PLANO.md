@@ -1018,3 +1018,10 @@ VMR_m = 1 + μ₁ · (1/m) · Σᵢⱼ [exp(σ²·ρ^|i−j|) − 1], com ρ = e
 | VMR gerado | o VMR das contagens geradas bate com a fórmula (1 e 5 min) |
 | calibração | a função de calibração recupera σ e τ de VMRs gerados pela própria fórmula |
 | determinismo | mesma semente, mesmo multiplicador; corrente aleatória própria |
+
+**Feito (E39).** `demand.cox: {cv, tau_min, step_min}` no YAML; desligado por padrão, com os logs de referência
+idênticos. Calibrado no dado da TLC (Manhattan, dentro da hora): **CV = 7,42%, τ = 1,53 min**, que reproduzem
+exatamente os VMR de 2,01 (1 min) e 3,32 (5 min). Os testes conferem a média preservada, o VMR gerado contra a
+fórmula, a memória (correlação entre passos = e^(−passo/τ)) e o controle negativo: sem memória (τ = 0) o VMR não
+cresce com a janela. O teste da calibração pegou um erro na primeira versão da função (uma exponencial a mais).
+Ainda não medido: quanto o N* muda com rajadas.
