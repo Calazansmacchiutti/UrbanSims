@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay da frota</title>
+<style>
+:root {
+  --bg: #f4f3ef; --panel: #ffffff; --ink: #1d1f24; --muted: #6b6f78; --line: #dcdad3;
+  --road: #c9c6bd; --block: #e9e6dc; --window: #2f6fdf;
+  --idle: #2e9d5b; --pickup: #e09b1a; --occupied: #2f6fdf; --person: #c77d0a; --late: #d23c3c;
+  --repos: #14a3a3; --heat: #e0561a; --select: #1d1f24;
+  --ok: #2e9d5b; --bad: #d23c3c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171b; --panel: #1d2026; --ink: #e8e9ec; --muted: #9aa0ab; --line: #2e323a;
+    --road: #2a2e36; --block: #23272e; --window: #6d9cff;
+    --idle: #4cc27d; --pickup: #f0b440; --occupied: #6d9cff; --person: #f0b440; --late: #ff6b6b;
+    --repos: #3fd0d0; --heat: #ff7a3d; --select: #ffffff;
+    --ok: #4cc27d; --bad: #ff6b6b;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171b; --panel: #1d2026; --ink: #e8e9ec; --muted: #9aa0ab; --line: #2e323a;
+  --road: #2a2e36; --block: #23272e; --window: #6d9cff;
+  --idle: #4cc27d; --pickup: #f0b440; --occupied: #6d9cff; --person: #f0b440; --late: #ff6b6b;
+  --repos: #3fd0d0; --heat: #ff7a3d; --select: #ffffff;
+  --ok: #4cc27d; --bad: #ff6b6b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 20px; margin: 0 0 2px; }
+.sub { color: var(--muted); margin: 0 0 14px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; position: sticky; top: 0; z-index: 2; }
+.bar button, .bar select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+.bar input[type=range] { flex: 1 1 220px; min-width: 160px; }
+.clock { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 64px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; margin: 10px 2px 0; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.legend i.dot { border-radius: 50%; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 14px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+.panel h2 { font-size: 16px; margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; color: #fff; }
+.badge.ok { background: var(--ok); } .badge.bad { background: var(--bad); }
+canvas { width: 100%; aspect-ratio: 1; display: block; margin: 10px 0; border-radius: 8px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.stat { background: var(--bg); border-radius: 7px; padding: 6px 8px; min-width: 0; }
+.stat b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 11.5px; }
+.kpis { margin-top: 8px; color: var(--muted); font-size: 12.5px; }
+.kpis .ok { color: var(--ok); font-weight: 600; } .kpis .bad { color: var(--bad); font-weight: 600; }
+.note { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
+.curves { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+svg text { fill: var(--muted); font-size: 11px; }
+.toggles { display: flex; gap: 12px; color: var(--muted); font-size: 12.5px; }
+.toggles[hidden] { display: none; }
+.card { margin-top: 10px; background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+.card:empty { display: none; }
+.card h3 { font-size: 13.5px; margin: 0 0 4px; }
+.card ol { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.card li b { color: var(--ink); font-weight: 600; }
+.free { margin-top: 8px; }
+canvas { cursor: pointer; }
+@media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="bar">
+    <button id="play">▶ Play</button>
+    <span class="clock" id="clock">00:00</span>
+    <input type="range" id="slider" min="0" step="0.1" value="0">
+    <label>velocidade
+      <select id="speed">
+        <option value="0.5">0,5 min/s</option><option value="1">1 min/s</option>
+        <option value="2" selected>2 min/s</option><option value="5">5 min/s</option><option value="10">10 min/s</option>
+      </select>
+    </label>
+    <button id="jump">Ir para a janela de medição</button>
+    <span class="toggles" id="toggles" hidden>
+      <label><input type="checkbox" id="heat" checked> mapa de calor que o motorista vê</label>
+      <label><input type="checkbox" id="intent" checked> intenções</label>
+    </span>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--idle)"></i>livre</span>
+    <span><i style="background:var(--pickup)"></i>indo buscar</span>
+    <span><i style="background:var(--occupied)"></i>ocupado</span>
+    <span data-agents hidden><i style="background:var(--repos)"></i>reposicionando (seta tracejada até o destino escolhido)</span>
+    <span data-agents hidden><i style="background:var(--heat);opacity:.4"></i>pedidos recentes por zona</span>
+    <span data-agents hidden>○ pulso = decisão · clique num carro para ver a ficha</span>
+    <span><i class="dot" style="background:var(--person)"></i>pessoa esperando (o halo cresce com a espera)</span>
+    <span><i class="dot" style="background:var(--late)"></i>passou da meta</span>
+    <span>✕ desistiu</span>
+    <span><i style="background:transparent;border:2px solid var(--window)"></i>borda azul = dentro da janela de medição</span>
+  </div>
+  <div class="grid" id="panels"></div>
+  <p class="note" id="pairnote"></p>
+  <div class="curves" id="curves"></div>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+
+const $ = (id) => document.getElementById(id);
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmtClock = (t) => { const m = Math.floor(t); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const pct = (x) => (100 * x).toFixed(1) + "%";
+
+$("title").textContent = DATA.title;
+$("sub").textContent = (DATA.network_desc ? `${DATA.network_desc} · ${DATA.attribution}` : `Grade ${DATA.grid_size} × ${DATA.grid_size} nós · quadra de ${DATA.cell_km} km · ${DATA.speed_kmh} km/h`) + ` · horizonte ${DATA.horizon} min · política ${DATA.runs[0].policy}`;
+if (DATA.runs.length === 2) {
+  const [ra, rb] = DATA.runs, beh = (r) => (r.agents ? r.agents.behavior : "parado");
+  const diff = ra.n_vehicles !== rb.n_vehicles ? "o tamanho da frota" : beh(ra) !== beh(rb) ? "o comportamento dos motoristas (mesma frota)" : "nada além do rótulo";
+  $("pairnote").textContent = `Mesma semente nos dois lados: os mesmos pedidos chegam nas mesmas horas e lugares. A única diferença é ${diff}. Um replay é uma réplica só; a conclusão vem do IC.`;
+}
+
+const G = DATA.grid_size;
+// Rede real: a tela segue o formato da cidade (altura / largura limitada a 1,3); a grade continua quadrada.
+const ROAD = Boolean(DATA.streets);
+const ASPECT = ROAD ? Math.min(1.3, Math.max(0.6, DATA.extent[1] / DATA.extent[0])) : 1;
+const STEP_PER_MIN = DATA.step_per_min || DATA.speed_kmh / 60 / DATA.cell_km;  // rede real: passos de tempo iguais
+
+function meets(run) {
+  const s = run.sla, k = run.kpis;
+  if (!s || Object.keys(s).length === 0) return null;
+  return Object.entries(s).every(([key, lim]) => !(k[key] > lim));
+}
+
+const runs = DATA.runs.map((run, idx) => {
+  const byV = new Map();
+  for (const leg of run.legs) {
+    if (!byV.has(leg[0])) byV.set(leg[0], []);
+    byV.get(leg[0]).push(leg);
+  }
+  for (const arr of byV.values()) arr.sort((a, b) => a[2] - b[2]);
+  const panel = document.createElement("section");
+  panel.className = "panel";
+  const ok = meets(run);
+  const badge = ok === null ? "" : `<span class="badge ${ok ? "ok" : "bad"}">${ok ? "cumpre a meta" : "não cumpre"}</span>`;
+  const k = run.kpis, s = run.sla || {};
+  const cls = (key) => (s[key] === undefined ? "" : (k[key] > s[key] ? "bad" : "ok"));
+  panel.innerHTML = `
+    <h2><span>${run.label}</span>${badge}</h2>
+    <canvas></canvas>
+    <div class="stats">
+      <div class="stat"><b data-k="wait">0</b><span>esperando agora</span></div>
+      <div class="stat"><b data-k="served">0</b><span>embarcaram</span></div>
+      <div class="stat"><b data-k="aband">0</b><span>desistiram</span></div>
+      <div class="stat"><b data-k="busy">0</b><span>veículos ocupados</span></div>
+    </div>
+    <div class="kpis">Na janela ${fmtClock(run.window[0])}–${fmtClock(run.window[1])}:
+      espera p90 <span class="${cls("p90_wait_min")}">${k.p90_wait_min.toFixed(1)} min</span>${s.p90_wait_min !== undefined ? " (meta ≤ " + s.p90_wait_min + ")" : ""} ·
+      abandono <span class="${cls("abandon_rate")}">${pct(k.abandon_rate)}</span>${s.abandon_rate !== undefined ? " (meta ≤ " + pct(s.abandon_rate) + ")" : ""} ·
+      utilização ${pct(k.utilization)} · ${k.n_requests} pedidos</div>
+    ${run.agents ? `<div class="kpis">Motoristas: <b>${run.agents.behavior}</b> · livres agora: <b data-k="freec">0</b> no centro, <b data-k="freep">0</b> na periferia</div><div class="free" data-k="freechart"></div>` : ""}
+    <div class="card" data-k="card"></div>`;
+  $("panels").appendChild(panel);
+  const decByV = new Map();
+  if (run.agents) for (const d of run.agents.decisions) { if (!decByV.has(d[1])) decByV.set(d[1], []); decByV.get(d[1]).push(d); }
+  if (ROAD) panel.querySelector("canvas").style.aspectRatio = `1 / ${ASPECT}`;
+  const view = { run, byV, decByV, panel, canvas: panel.querySelector("canvas"), stat: (key) => panel.querySelector(`[data-k="${key}"]`), pos: new Map(), selected: null };
+  if (run.agents) {
+    view.central = new Set(run.agents.central);
+    freeChart(view);
+  }
+  view.canvas.addEventListener("click", (e) => {
+    const rect = view.canvas.getBoundingClientRect();
+    const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+    let best = null, bd = 18 * 18;
+    for (const [vid, [x, y]] of view.pos) { const d = (x - cx) ** 2 + (y - cy) ** 2; if (d < bd) { bd = d; best = vid; } }
+    for (const v of runs) v.selected = best;  // mesmo carro nos dois lados do par
+    render();
+  });
+  return view;
+});
+if (DATA.runs.some((r) => r.agents)) {
+  $("toggles").hidden = false;
+  for (const el of document.querySelectorAll ? document.querySelectorAll("[data-agents]") : []) el.hidden = false;
+}
+
+function legAt(arr, t) {
+  let lo = 0, hi = arr.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (arr[mid][2] <= t) lo = mid; else hi = mid - 1; }
+  return arr[lo];
+}
+
+function position(leg, t) {
+  const r = leg[4], nodes = r.length / 2;
+  if (nodes === 1) return [r[0], r[1]];
+  let s = Math.max(0, Math.min((t - leg[2]) * STEP_PER_MIN, nodes - 1));
+  const i = Math.min(Math.floor(s), nodes - 2), f = s - i;
+  return [r[2 * i] + (r[2 * i + 2] - r[2 * i]) * f, r[2 * i + 1] + (r[2 * i + 3] - r[2 * i + 1]) * f];
+}
+
+function zoneOf(ag, x, y) { return Math.floor(x / ag.zone_k) + ag.zones_per_side * Math.floor(y / ag.zone_k); }
+
+function zoneDemand(run, t) {
+  const ag = run.agents, counts = new Array(ag.zones_per_side * ag.zones_per_side).fill(0);
+  for (const r of run.requests) if (r[0] <= t && r[0] > t - ag.memory_min) counts[zoneOf(ag, r[1], r[2])]++;
+  return counts;
+}
+
+function lastDecision(decs, t) {
+  let lo = 0, hi = decs.length - 1, best = null;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (decs[mid][0] <= t) { best = decs[mid]; lo = mid + 1; } else hi = mid - 1; }
+  return best;
+}
+
+const STATE_NAMES = ["livre", "indo buscar", "ocupado", "reposicionando"];
+
+function zoneName(view, z) { return `zona ${z}` + (view.central && view.central.has(z) ? " (centro)" : ""); }
+
+function decisionText(view, d) {
+  const [td, , go, , , zf, zt, nf, nt, sf, st] = d;
+  const seenHere = `${nf} pedido${nf === 1 ? "" : "s"}` + (sf >= 0 ? `, ${sf} livre${sf === 1 ? "" : "s"}` : "");
+  if (!go) return `<b>${fmtClock(td)}</b> viu ${seenHere} na ${zoneName(view, zf)} → <b>ficou</b>`;
+  const seenThere = `${nt} pedido${nt === 1 ? "" : "s"}` + (st >= 0 ? `, ${st} livre${st === 1 ? "" : "s"}` : "");
+  return `<b>${fmtClock(td)}</b> viu ${seenHere} aqui e ${seenThere} na ${zoneName(view, zt)} → <b>foi para lá</b>`;
+}
+
+function cardData(view, vid, t) {
+  const legs = view.byV.get(vid) || [];
+  let trips = 0, emptyKm = 0, free = 0;
+  for (const leg of legs) {
+    if (leg[2] >= t) break;
+    const end = Math.min(leg[3], t), nodes = leg[4].length / 2;
+    if (leg[1] === 2 && leg[3] <= t) trips++;
+    if (leg[1] === 0 || leg[1] === 3) free += end - leg[2];
+    if (leg[1] === 1 || leg[1] === 3) {
+      if (leg[5] !== undefined) emptyKm += leg[3] > leg[2] ? leg[5] * (end - leg[2]) / (leg[3] - leg[2]) : 0;  // rede real: km do trecho
+      else emptyKm += Math.min(nodes - 1, (end - leg[2]) * STEP_PER_MIN) * DATA.cell_km;
+    }
+  }
+  const decs = (view.decByV.get(vid) || []).filter((d) => d[0] <= t);
+  return { trips, emptyKm, freeShare: t > 0 ? free / t : 0, decisions: decs.length, state: legs.length ? legAt(legs, t)[1] : 0 };
+}
+
+function renderCard(view, t) {
+  const el = view.stat("card");
+  if (view.selected === null || !view.byV.has(view.selected)) { el.innerHTML = ""; return; }
+  const vid = view.selected, c = cardData(view, vid, t), legs = view.byV.get(vid);
+  const W = 460, H = 16, X = (tt) => (tt / DATA.horizon) * W;
+  let strip = `<svg viewBox="0 0 ${W} ${H + 4}" width="100%" aria-label="linha do tempo do motorista">`;
+  for (const leg of legs) strip += `<rect x="${X(leg[2])}" y="2" width="${Math.max(0.5, X(leg[3]) - X(leg[2]))}" height="${H}" fill="var(${["--idle", "--pickup", "--occupied", "--repos"][leg[1]]})"/>`;
+  strip += `<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H + 4}" stroke="var(--ink)" stroke-width="1.5"/></svg>`;
+  const decs = (view.decByV.get(vid) || []).filter((d) => d[0] <= t).slice(-6).reverse();
+  const list = decs.length ? `<ol>${decs.map((d) => `<li>${decisionText(view, d)}</li>`).join("")}</ol>` : `<div class="kpis">Sem decisões registradas${view.run.agents ? " até agora" : " (motoristas sem comportamento próprio)"}.</div>`;
+  el.innerHTML = `<h3>Motorista ${vid} · ${STATE_NAMES[c.state]}</h3>${strip}
+    <div class="kpis">corridas: <b>${c.trips}</b> · km vazio: <b>${c.emptyKm.toFixed(1)}</b> · tempo livre: <b>${pct(c.freeShare)}</b> · decisões: <b>${c.decisions}</b></div>${list}`;
+}
+
+function freeChart(view) {
+  const s = view.run.agents.free_series;
+  if (!s.length) return;
+  const W = 460, H = 104, L = 30, R = 8, T = 24, B = 18;
+  const mx = Math.max(1, ...s.map((p) => Math.max(p[1], p[2])));
+  const X = (tt) => L + (tt / DATA.horizon) * (W - L - R), Y = (v) => H - B - (v / mx) * (H - T - B);
+  const line = (i) => s.map((p) => `${X(p[0])},${Y(p[i])}`).join(" ");
+  const el = view.stat("freechart");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="carros livres no centro e na periferia ao longo do tempo">
+    <text x="${L}" y="12">carros livres: <tspan style="fill:var(--repos)">centro</tspan> × <tspan style="fill:var(--idle)">periferia</tspan></text>
+    <line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>
+    <text x="${L - 4}" y="${Y(mx) + 4}" text-anchor="end">${mx}</text><text x="${L - 4}" y="${Y(0) + 4}" text-anchor="end">0</text>
+    <polyline points="${line(2)}" fill="none" stroke="var(--idle)" stroke-width="1.5"/>
+    <polyline points="${line(1)}" fill="none" stroke="var(--repos)" stroke-width="2"/>
+    <line data-cursor x1="${X(0)}" x2="${X(0)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-width="1"/>
+  </svg>`;
+  view.cursor = el.querySelector ? el.querySelector("[data-cursor]") : null;
+  view.cursorX = X;
+}
+
+function jitter(id) { const a = (id * 2.399963) % (2 * Math.PI); return [Math.cos(a), Math.sin(a)]; }
+
+function draw(view, t) {
+  const c = view.canvas, dpr = window.devicePixelRatio || 1;
+  const W = c.clientWidth, H = W * ASPECT;
+  if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const ctx = c.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pad = 14;
+  let cell, px, py;
+  if (ROAD) {  // cabe a cidade inteira, centrada
+    const [ex, ey] = DATA.extent;
+    cell = Math.min((W - 2 * pad) / ex, (H - 2 * pad) / ey);
+    const ox = (W - ex * cell) / 2, oy = (H - ey * cell) / 2;
+    px = (x) => ox + x * cell; py = (y) => oy + (ey - y) * cell;
+  } else {
+    cell = (W - 2 * pad) / (G - 1);
+    px = (x) => pad + x * cell; py = (y) => pad + (G - 1 - y) * cell;
+  }
+  const near = ROAD ? 3 : cell * 0.22;  // espalha as pessoas no mesmo ponto
+  const colors = { road: css("--road"), block: css("--block"), win: css("--window"), state: [css("--idle"), css("--pickup"), css("--occupied"), css("--repos")], heat: css("--heat"), select: css("--select"), person: css("--person"), late: css("--late") };
+
+  if (DATA.streets) {  // rede real: quarteirões ao fundo, ruas por cima
+    ctx.fillStyle = colors.block; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = colors.road; ctx.lineWidth = 1.3; ctx.lineCap = "round";
+    ctx.beginPath();
+    const s = DATA.streets;
+    for (let i = 0; i < s.length; i += 4) { ctx.moveTo(px(s[i]), py(s[i + 1])); ctx.lineTo(px(s[i + 2]), py(s[i + 3])); }
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = colors.road; ctx.fillRect(0, 0, W, W);
+    const gap = Math.max(2, cell * 0.16);
+    ctx.fillStyle = colors.block;
+    for (let x = 0; x < G - 1; x++) for (let y = 0; y < G - 1; y++) {
+      ctx.beginPath();
+      ctx.roundRect(px(x) + gap, py(y + 1) + gap, cell - 2 * gap, cell - 2 * gap, Math.min(4, cell * 0.1));
+      ctx.fill();
+    }
+  }
+  const [w0, w1] = view.run.window;
+  if (t >= w0 && t < w1) { ctx.strokeStyle = colors.win; ctx.lineWidth = 4; ctx.strokeRect(2, 2, W - 4, H - 4); }
+
+  const ag = view.run.agents;
+  if (ag && $("heat").checked !== false) {
+    const counts = zoneDemand(view.run, t);
+    const mx = Math.max(1, ...counts), K = ag.zone_k;
+    ctx.fillStyle = colors.heat;
+    counts.forEach((c, z) => {
+      if (!c) return;
+      const zx = (z % ag.zones_per_side) * K, zy = Math.floor(z / ag.zones_per_side) * K;
+      const x1 = Math.min(zx + K, G) - 1, y1 = Math.min(zy + K, G) - 1;
+      ctx.globalAlpha = 0.07 + 0.33 * (c / mx);
+      ctx.fillRect(px(zx) - cell / 2, py(y1) - cell / 2, (x1 - zx + 1) * cell, (y1 - zy + 1) * cell);
+    });
+    ctx.globalAlpha = 1;
+  }
+  const target = (view.run.sla && view.run.sla.p90_wait_min) || 10;
+  let waiting = 0, served = 0, aband = 0;
+  for (const r of view.run.requests) {
+    const [tr, ox, oy, end, outcome] = r;
+    if (tr > t) continue;
+    if (outcome === "p" && end <= t) { served++; continue; }
+    if (outcome === "a" && end <= t) {
+      aband++;
+      const age = t - end;
+      if (age < 4) {
+        const [jx, jy] = jitter(tr * 1000);
+        const x = px(ox) + jx * near, y = py(oy) + jy * near, s = 4;
+        ctx.globalAlpha = 1 - age / 4; ctx.strokeStyle = colors.late; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y - s); ctx.lineTo(x - s, y + s); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      continue;
+    }
+    waiting++;
+    const w = t - tr, late = w > target;
+    const [jx, jy] = jitter(tr * 1000);
+    const x = px(ox) + jx * near, y = py(oy) + jy * near;
+    const halo = 3 + Math.min(w / target, 1.6) * (ROAD ? 7 : Math.min(10, cell * 0.3));
+    ctx.globalAlpha = 0.25; ctx.fillStyle = late ? colors.late : colors.person;
+    ctx.beginPath(); ctx.arc(x, y, halo, 0, 2 * Math.PI); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 2 * Math.PI); ctx.fill();
+  }
+
+  let busy = 0, freeC = 0, freeP = 0;
+  const size = ROAD ? 10 : Math.max(5, Math.min(10, cell * 0.32));
+  const showIntent = ag && $("intent").checked !== false;
+  for (const [vid, arr] of view.byV) {
+    const leg = legAt(arr, t);
+    if (leg[1] === 1 || leg[1] === 2) busy++;
+    const [gx, gy] = position(leg, t);
+    if (ag && (leg[1] === 0 || leg[1] === 3) && t < leg[3]) {
+      const z = zoneOf(ag, Math.floor(gx + 0.5), Math.floor(gy + 0.5));
+      if (view.central.has(z)) freeC++; else freeP++;
+    }
+    const [jx, jy] = jitter(vid + 0.5);
+    const x = px(gx) + jx * 2.5, y = py(gy) + jy * 2.5;
+    view.pos.set(vid, [x, y]);
+    if (showIntent && leg[1] === 3) {
+      const r = leg[4], ex = px(r[r.length - 2]), ey = py(r[r.length - 1]);
+      ctx.strokeStyle = colors.state[3]; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.7;
+      ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(ex, ey, 3, 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = colors.state[leg[1]];
+    ctx.beginPath(); ctx.roundRect(x - size / 2, y - size / 2, size, size, 2); ctx.fill();
+    const decs = view.decByV.get(vid);
+    if (decs) {
+      const d = lastDecision(decs, t);
+      if (d && t - d[0] < 0.8) {
+        ctx.strokeStyle = colors.state[3]; ctx.lineWidth = 1.5; ctx.globalAlpha = 1 - (t - d[0]) / 0.8;
+        ctx.beginPath(); ctx.arc(x, y, size * (0.8 + (t - d[0]) * 1.5), 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+    }
+    if (vid === view.selected) {
+      ctx.strokeStyle = colors.select; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, size + 3, 0, 2 * Math.PI); ctx.stroke();
+    }
+  }
+  if (ag) {
+    view.stat("freec").textContent = freeC;
+    view.stat("freep").textContent = freeP;
+    if (view.cursor && view.cursor.setAttribute) { const X = view.cursorX(t); view.cursor.setAttribute("x1", X); view.cursor.setAttribute("x2", X); }
+  }
+  view.free = [freeC, freeP];
+  renderCard(view, t);
+  view.stat("wait").textContent = waiting;
+  view.stat("served").textContent = served;
+  view.stat("aband").textContent = aband;
+  view.stat("busy").textContent = `${busy}/${view.run.n_vehicles}`;
+}
+
+let t = DATA.runs[0].window[0] - 10 > 0 ? DATA.runs[0].window[0] - 10 : 0, playing = false, last = null;
+const slider = $("slider");
+slider.max = DATA.horizon;
+function render() { $("clock").textContent = fmtClock(t); slider.value = t; for (const v of runs) draw(v, t); }
+function frame(now) {
+  if (!playing) return;
+  if (last !== null) t = Math.min(DATA.horizon - 1e-6, t + ((now - last) / 1000) * Number($("speed").value));
+  last = now;
+  render();
+  if (t >= DATA.horizon - 1e-6) { playing = false; $("play").textContent = "▶ Play"; return; }
+  requestAnimationFrame(frame);
+}
+$("play").onclick = () => {
+  playing = !playing; last = null;
+  $("play").textContent = playing ? "❚❚ Pausa" : "▶ Play";
+  if (playing) requestAnimationFrame(frame);
+};
+slider.oninput = () => { t = Number(slider.value); render(); };
+$("jump").onclick = () => { t = DATA.runs[0].window[0]; render(); };
+window.addEventListener("resize", render);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+for (const id of ["heat", "intent"]) $(id).onchange = render;
+
+// --- curvas atendimento × frota -------------------------------------------------
+function chart(title, key, fmt, limit, hwKey) {
+  const pts = DATA.curve.filter((p) => Number.isFinite(p[key]));
+  if (pts.length < 2) return;
+  const W = 520, H = 220, L = 46, R = 12, T = 26, B = 32;
+  const xs = pts.map((p) => p.n), ys = pts.map((p) => p[key] + (hwKey ? p[hwKey] || 0 : 0));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const y1 = Math.max(...ys, limit || 0) * 1.1 || 1;
+  const X = (n) => L + ((n - x0) / (x1 - x0 || 1)) * (W - L - R), Y = (v) => H - B - (v / y1) * (H - T - B);
+  const ink = css("--occupied"), lim = css("--bad"), mark = css("--pickup"), grid = css("--line");
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title}">`;
+  s += `<text x="${L}" y="16" style="font-size:13px;fill:${css("--ink")}">${title}</text>`;
+  for (let i = 0; i <= 4; i++) { const v = (y1 * i) / 4; s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${grid}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
+  for (const p of pts) s += `<text x="${X(p.n)}" y="${H - B + 16}" text-anchor="middle">${pts.length > 14 && p.n % 2 ? "" : p.n}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">frota (veículos)</text>`;
+  if (hwKey) {
+    const up = pts.map((p) => `${X(p.n)},${Y(p[key] + (p[hwKey] || 0))}`), dn = pts.map((p) => `${X(p.n)},${Y(Math.max(0, p[key] - (p[hwKey] || 0)))}`).reverse();
+    s += `<polygon points="${up.concat(dn).join(" ")}" fill="${ink}" opacity="0.15"/>`;
+  }
+  s += `<polyline points="${pts.map((p) => `${X(p.n)},${Y(p[key])}`).join(" ")}" fill="none" stroke="${ink}" stroke-width="2"/>`;
+  for (const p of pts) s += `<circle cx="${X(p.n)}" cy="${Y(p[key])}" r="3" fill="${ink}"><title>N = ${p.n}: ${fmt(p[key])}</title></circle>`;
+  if (limit !== undefined) s += `<line x1="${L}" x2="${W - R}" y1="${Y(limit)}" y2="${Y(limit)}" stroke="${lim}" stroke-dasharray="5 4"/><text x="${W - R}" y="${Y(limit) - 5}" text-anchor="end" style="fill:${lim}">meta ${fmt(limit)}</text>`;
+  for (const run of DATA.runs) if (run.n_vehicles >= x0 && run.n_vehicles <= x1) s += `<line x1="${X(run.n_vehicles)}" x2="${X(run.n_vehicles)}" y1="${T}" y2="${H - B}" stroke="${mark}" stroke-width="1.5"/>`;
+  s += "</svg>";
+  const div = document.createElement("div"); div.className = "panel"; div.innerHTML = s; $("curves").appendChild(div);
+}
+if (DATA.curve.length) {
+  const sla = DATA.runs[0].sla || {};
+  chart("Espera p90 por tamanho de frota (média ± IC)", "p90_wait_min", (v) => v.toFixed(1), sla.p90_wait_min, "p90_hw");
+  chart("Abandono por tamanho de frota", "abandon_rate", (v) => (100 * v).toFixed(0) + "%", sla.abandon_rate, "abandon_hw");
+}
+render();
+</script>
+</body>
+</html>

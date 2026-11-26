@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 936" width="760" font-family="system-ui, sans-serif" font-size="11">
+<rect width="760" height="936" fill="#ffffff"/>
+<text x="12" y="20" font-size="14" fill="#1d1f24">Δ relativa de N* com IC 95% pareado, por desenho</text>
+<rect x="478.8" y="44" width="22.4" height="846" fill="#eef1f6"/>
+<line x1="490.0" x2="490.0" y1="44" y2="890" stroke="#6b6f78"/>
+<text x="271.8" y="906" text-anchor="middle" fill="#6b6f78">-20%</text>
+<text x="478.8" y="906" text-anchor="middle" fill="#6b6f78">-1%</text>
+<text x="501.2" y="906" text-anchor="middle" fill="#6b6f78">+1%</text>
+<text x="708.2" y="906" text-anchor="middle" fill="#6b6f78">+20%</text>
+<text x="490" y="926" text-anchor="middle" fill="#6b6f78">(N*_b − N*_a) / N*_a · faixa cinza = ±efeito mínimo</text>
+<text x="12" y="60" fill="#1d1f24" font-weight="600">Q1</text>
+<text x="60" y="60" fill="#3a3d44">A plataforma v2 ganha da E15?</text>
+<line x1="432.7" x2="461.0" y1="58" y2="58" stroke="#1d1f24" stroke-width="2"/>
+<circle cx="461.0" cy="58" r="4" fill="#1d1f24" stroke="#1d1f24" stroke-width="2"><title>base · Q1: -2.6% [-5.1%; -2.6%] · passa</title></circle>
+<line x1="542.0" x2="582.1" y1="78" y2="78" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="542.6" cy="78" r="4" fill="#ffffff" stroke="#2f6fdf" stroke-width="2"><title>centro_movel · Q1: +4.7% [+4.7%; +8.2%] · não passa</title></circle>
+<line x1="358.4" x2="421.5" y1="98" y2="98" stroke="#e0561a" stroke-width="2"/>
+<circle cx="400.5" cy="98" r="4" fill="#e0561a" stroke="#e0561a" stroke-width="2"><title>demanda_baixa · Q1: -8.0% [-11.8%; -6.1%] · passa</title></circle>
+<line x1="420.1" x2="448.1" y1="118" y2="118" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="447.5" cy="118" r="4" fill="#2f9e57" stroke="#2f9e57" stroke-width="2"><title>despacho_lote · Q1: -3.8% [-6.2%; -3.8%] · passa</title></circle>
+<line x1="12" x2="730" y1="138" y2="138" stroke="#e4e2dc"/>
+<text x="12" y="154" fill="#1d1f24" font-weight="600">Q2m</text>
+<text x="60" y="154" fill="#3a3d44">A previsão rende para o motorista?</text>
+<line x1="460.6" x2="490.0" y1="152" y2="152" stroke="#1d1f24" stroke-width="2"/>
+<circle cx="461.0" cy="152" r="4" fill="#ffffff" stroke="#1d1f24" stroke-width="2"><title>base · Q2m: -2.6% [-2.6%; +0.0%] · não passa</title></circle>
+<line x1="640.0" x2="708.2" y1="172" y2="172" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="680.9" cy="172" r="4" fill="#ffffff" stroke="#2f6fdf" stroke-width="2"><title>centro_movel · Q2m: +17.1% [+13.4%; +19.5%] · não passa</title></circle>
+<line x1="402.3" x2="490.0" y1="192" y2="192" stroke="#e0561a" stroke-width="2"/>
+<circle cx="444.4" cy="192" r="4" fill="#ffffff" stroke="#e0561a" stroke-width="2"><title>demanda_baixa · Q2m: -4.1% [-7.8%; +0.0%] · não passa</title></circle>
+<line x1="461.0" x2="490.0" y1="212" y2="212" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="461.3" cy="212" r="4" fill="#ffffff" stroke="#2f9e57" stroke-width="2"><title>despacho_lote · Q2m: -2.6% [-2.6%; +0.0%] · não passa</title></circle>
+<line x1="12" x2="730" y1="232" y2="232" stroke="#e4e2dc"/>
+<text x="12" y="248" fill="#1d1f24" font-weight="600">Q2m-u</text>
+<text x="60" y="248" fill="#3a3d44">… e vence o controle sem padrão?</text>
+<line x1="446.4" x2="475.7" y1="246" y2="246" stroke="#1d1f24" stroke-width="2"/>
+<circle cx="461.0" cy="246" r="4" fill="#1d1f24" stroke="#1d1f24" stroke-width="2"><title>base · Q2m-u: -2.6% [-3.9%; -1.3%] · passa</title></circle>
+<line x1="502.2" x2="562.9" y1="266" y2="266" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="538.6" cy="266" r="4" fill="#ffffff" stroke="#2f6fdf" stroke-width="2"><title>centro_movel · Q2m-u: +4.3% [+1.1%; +6.5%] · não passa</title></circle>
+<line x1="465.2" x2="514.3" y1="286" y2="286" stroke="#e0561a" stroke-width="2"/>
+<circle cx="490.0" cy="286" r="4" fill="#ffffff" stroke="#e0561a" stroke-width="2"><title>demanda_baixa · Q2m-u: +0.0% [-2.2%; +2.2%] · não passa</title></circle>
+<line x1="447.5" x2="475.8" y1="306" y2="306" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="461.3" cy="306" r="4" fill="#2f9e57" stroke="#2f9e57" stroke-width="2"><title>despacho_lote · Q2m-u: -2.6% [-3.8%; -1.3%] · passa</title></circle>
+<line x1="12" x2="730" y1="326" y2="326" stroke="#e4e2dc"/>
+<text x="12" y="342" fill="#1d1f24" font-weight="600">Q2m-e</text>
+<text x="60" y="342" fill="#3a3d44">… e vence o controle embaralhado?</text>
+<line x1="432.7" x2="461.7" y1="340" y2="340" stroke="#1d1f24" stroke-width="2"/>
+<circle cx="433.4" cy="340" r="4" fill="#1d1f24" stroke="#1d1f24" stroke-width="2"><title>base · Q2m-e: -5.1% [-5.1%; -2.5%] · passa</title></circle>
+<line x1="478.0" x2="537.6" y1="360" y2="360" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="513.8" cy="360" r="4" fill="#ffffff" stroke="#2f6fdf" stroke-width="2"><title>centro_movel · Q2m-e: +2.1% [-1.1%; +4.3%] · não passa</title></circle>
+<line x1="422.9" x2="490.0" y1="380" y2="380" stroke="#e0561a" stroke-width="2"/>
+<circle cx="466.7" cy="380" r="4" fill="#ffffff" stroke="#e0561a" stroke-width="2"><title>demanda_baixa · Q2m-e: -2.1% [-6.0%; +0.0%] · não passa</title></circle>
+<line x1="421.0" x2="462.0" y1="400" y2="400" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="434.1" cy="400" r="4" fill="#2f9e57" stroke="#2f9e57" stroke-width="2"><title>despacho_lote · Q2m-e: -5.0% [-6.2%; -2.5%] · passa</title></circle>
+<line x1="12" x2="730" y1="420" y2="420" stroke="#e4e2dc"/>
+<text x="12" y="436" fill="#1d1f24" font-weight="600">Q2p</text>
+<text x="60" y="436" fill="#3a3d44">A previsão rende para a plataforma</text>
+<line x1="447.0" x2="475.3" y1="434" y2="434" stroke="#1d1f24" stroke-width="2"/>
+<circle cx="475.3" cy="434" r="4" fill="#1d1f24" stroke="#1d1f24" stroke-width="2"><title>base · Q2p: -1.3% [-3.8%; -1.3%] · passa</title></circle>
+<line x1="542.0" x2="570.8" y1="454" y2="454" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="556.6" cy="454" r="4" fill="#ffffff" stroke="#2f6fdf" stroke-width="2"><title>centro_movel · Q2p: +6.0% [+4.7%; +7.2%] · não passa</title></circle>
+<line x1="418.6" x2="490.0" y1="474" y2="474" stroke="#e0561a" stroke-width="2"/>
+<circle cx="466.2" cy="474" r="4" fill="#ffffff" stroke="#e0561a" stroke-width="2"><title>demanda_baixa · Q2p: -2.1% [-6.4%; +0.0%] · não passa</title></circle>
+<line x1="447.0" x2="490.0" y1="494" y2="494" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="461.3" cy="494" r="4" fill="#ffffff" stroke="#2f9e57" stroke-width="2"><title>despacho_lote · Q2p: -2.6% [-3.8%; +0.0%] · não passa</title></circle>
+<line x1="12" x2="730" y1="514" y2="514" stroke="#e4e2dc"/>
+<text x="12" y="530" fill="#1d1f24" font-weight="600">Q2p-u</text>
+<text x="60" y="530" fill="#3a3d44">… e vence o controle sem padrão?</text>
+<line x1="433.4" x2="475.3" y1="528" y2="528" stroke="#1d1f24" stroke-width="2"/>
+<circle cx="461.0" cy="528" r="4" fill="#1d1f24" stroke="#1d1f24" stroke-width="2"><title>base · Q2p-u: -2.6% [-5.1%; -1.3%] · passa</title></circle>
+<line x1="388.3" x2="441.9" y1="548" y2="548" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="419.4" cy="548" r="4" fill="#2f6fdf" stroke="#2f6fdf" stroke-width="2"><title>centro_movel · Q2p-u: -6.3% [-9.1%; -4.3%] · passa</title></circle>
+<line x1="321.2" x2="382.5" y1="568" y2="568" stroke="#e0561a" stroke-width="2"/>
+<circle cx="361.0" cy="568" r="4" fill="#e0561a" stroke="#e0561a" stroke-width="2"><title>demanda_baixa · Q2p-u: -11.5% [-15.1%; -9.6%] · passa</title></circle>
+<line x1="446.4" x2="475.5" y1="588" y2="588" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="461.3" cy="588" r="4" fill="#2f9e57" stroke="#2f9e57" stroke-width="2"><title>despacho_lote · Q2p-u: -2.6% [-3.9%; -1.3%] · passa</title></circle>
+<line x1="12" x2="730" y1="608" y2="608" stroke="#e4e2dc"/>
+<text x="12" y="624" fill="#1d1f24" font-weight="600">Q2p-e</text>
+<text x="60" y="624" fill="#3a3d44">… e vence o controle embaralhado?</text>
+<line x1="446.4" x2="475.3" y1="622" y2="622" stroke="#1d1f24" stroke-width="2"/>
+<circle cx="461.0" cy="622" r="4" fill="#1d1f24" stroke="#1d1f24" stroke-width="2"><title>base · Q2p-e: -2.6% [-3.9%; -1.3%] · passa</title></circle>
+<line x1="477.1" x2="502.9" y1="642" y2="642" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="477.6" cy="642" r="4" fill="#ffffff" stroke="#2f6fdf" stroke-width="2"><title>centro_movel · Q2p-e: -1.1% [-1.1%; +1.1%] · não passa</title></circle>
+<line x1="441.4" x2="490.0" y1="662" y2="662" stroke="#e0561a" stroke-width="2"/>
+<circle cx="466.2" cy="662" r="4" fill="#ffffff" stroke="#e0561a" stroke-width="2"><title>demanda_baixa · Q2p-e: -2.1% [-4.3%; +0.0%] · não passa</title></circle>
+<line x1="447.5" x2="490.0" y1="682" y2="682" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="475.5" cy="682" r="4" fill="#ffffff" stroke="#2f9e57" stroke-width="2"><title>despacho_lote · Q2p-e: -1.3% [-3.8%; +0.0%] · não passa</title></circle>
+<line x1="12" x2="730" y1="702" y2="702" stroke="#e4e2dc"/>
+<text x="12" y="718" fill="#1d1f24" font-weight="600">Q3</text>
+<text x="60" y="718" fill="#3a3d44">A coordenação rende (previsão hist</text>
+<line x1="490.0" x2="519.8" y1="716" y2="716" stroke="#1d1f24" stroke-width="2"/>
+<circle cx="490.0" cy="716" r="4" fill="#ffffff" stroke="#1d1f24" stroke-width="2"><title>base · Q3: +0.0% [+0.0%; +2.7%] · não passa</title></circle>
+<line x1="540.3" x2="591.7" y1="736" y2="736" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="577.9" cy="736" r="4" fill="#2f6fdf" stroke="#2f6fdf" stroke-width="2"><title>centro_movel · Q3: +7.9% [+4.5%; +9.1%] · passa</title></circle>
+<line x1="490.0" x2="566.2" y1="756" y2="756" stroke="#e0561a" stroke-width="2"/>
+<circle cx="514.3" cy="756" r="4" fill="#ffffff" stroke="#e0561a" stroke-width="2"><title>demanda_baixa · Q3: +2.2% [+0.0%; +6.8%] · não passa</title></circle>
+<line x1="490.0" x2="519.4" y1="776" y2="776" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="490.0" cy="776" r="4" fill="#ffffff" stroke="#2f9e57" stroke-width="2"><title>despacho_lote · Q3: +0.0% [+0.0%; +2.6%] · não passa</title></circle>
+<line x1="12" x2="730" y1="796" y2="796" stroke="#e4e2dc"/>
+<text x="12" y="812" fill="#1d1f24" font-weight="600">Q3o</text>
+<text x="60" y="812" fill="#3a3d44">A coordenação rende (previsão mode</text>
+<line x1="490.0" x2="520.6" y1="810" y2="810" stroke="#1d1f24" stroke-width="2"/>
+<circle cx="490.0" cy="810" r="4" fill="#ffffff" stroke="#1d1f24" stroke-width="2"><title>base · Q3o: +0.0% [+0.0%; +2.7%] · não passa</title></circle>
+<line x1="434.1" x2="462.7" y1="830" y2="830" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="448.6" cy="830" r="4" fill="#ffffff" stroke="#2f6fdf" stroke-width="2"><title>centro_movel · Q3o: -3.7% [-5.0%; -2.4%] · não passa</title></circle>
+<line x1="490.0" x2="539.7" y1="850" y2="850" stroke="#e0561a" stroke-width="2"/>
+<circle cx="514.3" cy="850" r="4" fill="#ffffff" stroke="#e0561a" stroke-width="2"><title>demanda_baixa · Q3o: +2.2% [+0.0%; +4.4%] · não passa</title></circle>
+<line x1="490.0" x2="520.2" y1="870" y2="870" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="504.9" cy="870" r="4" fill="#ffffff" stroke="#2f9e57" stroke-width="2"><title>despacho_lote · Q3o: +1.3% [+0.0%; +2.7%] · não passa</title></circle>
+<circle cx="250" cy="34" r="4" fill="#1d1f24"/>
+<text x="258" y="38" fill="#1d1f24">base</text>
+<circle cx="296" cy="34" r="4" fill="#2f6fdf"/>
+<text x="304" y="38" fill="#1d1f24">centro_movel</text>
+<circle cx="398" cy="34" r="4" fill="#e0561a"/>
+<text x="406" y="38" fill="#1d1f24">demanda_baixa</text>
+<circle cx="507" cy="34" r="4" fill="#2f9e57"/>
+<text x="515" y="38" fill="#1d1f24">despacho_lote</text>
+</svg>

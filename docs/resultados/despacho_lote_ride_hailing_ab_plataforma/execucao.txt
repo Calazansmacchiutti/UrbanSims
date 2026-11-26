@@ -1,0 +1,48 @@
+cenário despacho_lote · perfil ride_hailing · variantes: plataforma, plataforma_v2_memoria, plataforma_v2_historico, plataforma_v2_modelo, plataforma_v2_uniforme, plataforma_v2_embaralhado, segue_oportunidade, segue_oportunidade_historico, segue_oportunidade_modelo, segue_oportunidade_uniforme, segue_oportunidade_embaralhado
+plataforma:
+  R = 40: N* = 79, IC [77, 80], 440 simulações
+plataforma_v2_memoria:
+  R = 40: N* = 78, IC [76, 79], 440 simulações
+plataforma_v2_historico:
+  R = 40: N* = 76, IC [74, 77], 400 simulações
+plataforma_v2_modelo:
+  R = 40: N* = 75, IC [74, 76], 400 simulações
+plataforma_v2_uniforme:
+  R = 40: N* = 78, IC [76, 80], 440 simulações
+plataforma_v2_embaralhado:
+  R = 40: N* = 77, IC [76, 79], 440 simulações
+segue_oportunidade:
+  R = 40: N* = 78, IC [75, 80], 600 simulações
+segue_oportunidade_historico:
+  R = 40: N* = 76, IC [75, 78], 400 simulações
+segue_oportunidade_modelo:
+  R = 40: N* = 76, IC [74, 78], 400 simulações
+segue_oportunidade_uniforme:
+  R = 40: N* = 78, IC [77, 79], 440 simulações
+segue_oportunidade_embaralhado:
+  R = 40: N* = 80, IC [78, 81], 440 simulações
+
+variante                          N*  IC        p90   util   preço da anarquia
+plataforma                        79  [77, 80]  7.00  61.8%  1.04
+plataforma_v2_memoria             78  [76, 79]  6.80  62.8%  1.03
+plataforma_v2_historico           76  [74, 77]  6.74  64.3%  
+plataforma_v2_modelo              75  [74, 76]  6.84  65.1%  0.99
+plataforma_v2_uniforme            78  [76, 80]  6.92  62.8%  1.03
+plataforma_v2_embaralhado         77  [76, 79]  6.94  63.8%  1.01
+segue_oportunidade                78  [75, 80]  6.81  63.0%  1.03
+segue_oportunidade_historico      76  [75, 78]  6.92  64.5%  1.00
+segue_oportunidade_modelo         76  [74, 78]  6.90  64.1%  1.00
+segue_oportunidade_uniforme       78  [77, 79]  6.88  62.7%  1.03
+segue_oportunidade_embaralhado    80  [78, 81]  6.75  61.5%  1.05
+  Q1     -3.8% [-6.2%; -3.8%]  passa
+  Q2m    -2.6% [-2.6%; +0.0%]  não passa
+  Q2m-u  -2.6% [-3.8%; -1.3%]  passa
+  Q2m-e  -5.0% [-6.2%; -2.5%]  passa
+  Q2p    -2.6% [-3.8%; +0.0%]  não passa
+  Q2p-u  -2.6% [-3.9%; -1.3%]  passa
+  Q2p-e  -1.3% [-3.8%; +0.0%]  não passa
+  Q3     +0.0% [+0.0%; +2.6%]  não passa
+  Q3o    +1.3% [+0.0%; +2.7%]  não passa
+7000 simulações em 9.7 min
+
+relatório em docs\resultados\despacho_lote_ride_hailing_ab_plataforma\relatorio.md

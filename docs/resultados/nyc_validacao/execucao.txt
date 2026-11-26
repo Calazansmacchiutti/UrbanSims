@@ -1,0 +1,20 @@
+speed_factor = 0.2832 (199597 viagens dos dias ímpares)
+teste C: erro mediano 16.2% em 2508 pares de zonas
+  N = 8000: espera média 0.74 min (alvo 4.14)
+  N = 4000: espera média 63.78 min (alvo 4.14)
+  N = 6000: espera média 0.92 min (alvo 4.14)
+  N = 5000: espera média 1.40 min (alvo 4.14)
+  N = 4500: espera média 7.49 min (alvo 4.14)
+  N = 4750: espera média 2.12 min (alvo 4.14)
+  N = 4625: espera média 2.82 min (alvo 4.14)
+  N = 4562: espera média 3.45 min (alvo 4.14)
+  N = 4531: espera média 4.14 min (alvo 4.14)
+  N = 4546: espera média 3.76 min (alvo 4.14)
+frota calibrada: N = 4531 (espera 4.14 contra 4.14)
+A {'spearman': -0.36076923076923073, 'zones': 25, 'pass': False}
+control {'spearman': -0.4015384615384615, 'pass': True}
+B {'sim': 1.4243188085292762, 'real': 2.3333333333333335, 'rel': -0.3895776534874531, 'pass': False}
+D {'sim_busy': 4531.0, 'real_busy': 4456.825555555555, 'rel': 0.01664288707732453, 'pass': True}
+C {'pairs': 2508, 'median_rel_error': 0.16222291940406577, 'p90_rel_error': 0.43607696390027073, 'pass': False}
+fora da amostra {'sim': 47.738865263803795, 'real': 4.013550417255816}
+40.8 min

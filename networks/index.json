@@ -1,0 +1,32 @@
+{
+  "cachoeirinha-rs": [
+    {
+      "created_at": "2026-11-25T18:57:19Z",
+      "id": "f0612278a808",
+      "km_total": 688.076,
+      "n_edges": 6083,
+      "n_nodes": 2065,
+      "query": "Cachoeirinha, Rio Grande do Sul, Brasil"
+    }
+  ],
+  "london-westminster": [
+    {
+      "created_at": "2026-11-25T20:34:29Z",
+      "id": "4a6c8f7fc136",
+      "km_total": 513.965,
+      "n_edges": 5202,
+      "n_nodes": 2041,
+      "query": "City of Westminster, London, England, United Kingdom"
+    }
+  ],
+  "nyc-manhattan": [
+    {
+      "created_at": "2026-11-25T22:02:48Z",
+      "id": "f7eb4337a746",
+      "km_total": 1135.197,
+      "n_edges": 8469,
+      "n_nodes": 3664,
+      "query": "Manhattan, New York County, New York, United States"
+    }
+  ]
+}

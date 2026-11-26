@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagramas UrbanSim</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px auto; max-width: 1400px; padding: 0 16px; background: #fafaf8; color: #222; }
+  h1 { font-size: 22px; } h2 { font-size: 16px; color: #555; margin-top: 40px; }
+  .mermaid { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; overflow-x: auto; }
+</style></head><body>
+<h1>Diagramas do projeto</h1>
+<p>Gerado de <code>docs/*.md</code> por <code>scripts/render_diagrams.py</code>. Edite os .md, não este arquivo.</p>
+<h2>ALINHAMENTO.md · 1. Cobertura hoje</h2>
+<pre class="mermaid">
+flowchart LR
+    S[&quot;1 · Simulação&lt;br/&gt;forte&quot;]:::ok
+    C[&quot;3 · Cenários&lt;br/&gt;forte&quot;]:::ok
+    V[&quot;4 · Validação&lt;br/&gt;método forte,&lt;br/&gt;sem dado real&quot;]:::mid
+    R[&quot;5 · Pesquisa&lt;br/&gt;multiagente sim,&lt;br/&gt;RL não&quot;]:::mid
+    M[&quot;2 · ML e IA&lt;br/&gt;sem modelo treinado&quot;]:::gap
+    S --&gt; C --&gt; V
+    S --&gt; M
+    V -.-&gt;|&quot;dado real calibra&lt;br/&gt;e treina&quot;| M
+    M -.-&gt;|&quot;modelo vira política&lt;br/&gt;testada no A/B&quot;| R
+    classDef ok fill:#d8f0dd,stroke:#2f9e57
+    classDef mid fill:#fdf0d5,stroke:#c9871f
+    classDef gap fill:#f8d7d7,stroke:#d23c3c
+</pre>
+<h2>ALINHAMENTO.md · 2. Próximas fases propostas</h2>
+<pre class="mermaid">
+flowchart TD
+    F1[&quot;F1 · Validação com dados reais&lt;br/&gt;NYC: rede de Manhattan + viagens de&lt;br/&gt;Uber/Lyft da TLC (públicas)&quot;] --&gt; F2
+    F1 --&gt; F4
+    F2[&quot;F2 · Dados sintéticos e ML&lt;br/&gt;EventLog → datasets; previsão de demanda&lt;br/&gt;aprendida vira demand_view; metamodelo de N*&quot;] --&gt; F3
+    F3[&quot;F3 · Reinforcement learning&lt;br/&gt;ambiente Gymnasium sobre a mediadora;&lt;br/&gt;PPO para reposicionar; A/B contra a plataforma v2&quot;]
+    F4[&quot;F4 · Condições urbanas&lt;br/&gt;velocidade por hora do dia calibrada,&lt;br/&gt;recarga de elétricos&quot;]
+    F3 --&gt; G[&quot;Portfólio: cada tema com&lt;br/&gt;resultado medido e reprodutível&quot;]
+    F4 --&gt; G
+</pre>
+<h2>ARQUITETURA.md · 1b. Perfis de serviço: uma plataforma, três tipos de cliente</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph CLI[&quot;Clientes&quot;]
+        K1[&quot;Locadora de frota&quot;]
+        K2[&quot;Plataforma de ride-hailing&quot;]
+        K3[&quot;Prefeitura ou operadora&lt;br/&gt;de transporte sob demanda&quot;]
+    end
+
+    subgraph PERF[&quot;ServiceProfile (configuração)&quot;]
+        F1[&quot;locadora&lt;br/&gt;meta ride-hailing + utilização&lt;br/&gt;carro · elétrico no caminho crítico&quot;]
+        F2[&quot;ride_hailing&lt;br/&gt;p90 ≤ 7 min · abandono ≤ 5%&lt;br/&gt;carro · turnos voluntários&quot;]
+        F3[&quot;transporte_sob_demanda&lt;br/&gt;p90 ≤ 15 min · abandono ≤ 10%&lt;br/&gt;van · pooling obrigatório&quot;]
+    end
+
+    subgraph MOD[&quot;Módulos que cada perfil exige&quot;]
+        M1[&quot;SupplyModel + recarga [M3.2]&quot;]
+        M2[&quot;Turnos [M3.1]&quot;]
+        M3[&quot;Rebalanceamento LP [M2.2]&quot;]
+        M4[&quot;Pooling e pontos virtuais [M2.4]&quot;]
+        M5[&quot;CostModel por perfil [M1.4]&quot;]
+    end
+
+    CORE[&quot;Mesmo motor + mesmo FleetSizer&lt;br/&gt;pico como regime próprio (D4)&quot;]
+
+    subgraph OUT[&quot;N* na unidade do cliente&quot;]
+        O1[&quot;Carros a comprar&lt;br/&gt;e carregadores&quot;]
+        O2[&quot;Motoristas ativos por hora&lt;br/&gt;e posicionamento&quot;]
+        O3[&quot;Veículos-hora contratados&lt;br/&gt;por zona e horário&quot;]
+    end
+
+    K1 --&gt; F1
+    K2 --&gt; F2
+    K3 --&gt; F3
+    F1 --&gt; M1 &amp; M5
+    F2 --&gt; M2 &amp; M3 &amp; M5
+    F3 --&gt; M2 &amp; M4 &amp; M5
+    M1 &amp; M2 &amp; M3 &amp; M4 &amp; M5 --&gt; CORE
+    CORE --&gt; O1 &amp; O2 &amp; O3
+</pre>
+<h2>ARQUITETURA.md · 2. Visão geral</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph DADOS[&quot;1 · Dados e premissas&quot;]
+        D1[&quot;OpenStreetMap&lt;br/&gt;rede viária&quot;]
+        D3[&quot;Censo e pesquisa OD&lt;br/&gt;demanda&quot;]
+        D4[&quot;Frota e custos&quot;]
+        D5[&quot;Meta de serviço&quot;]
+    end
+
+    subgraph MUNDO[&quot;2 · Geradores do mundo&quot;]
+        G1[&quot;Network&lt;br/&gt;grade ou rede real versionada (OSM)&quot;]
+        G2[&quot;DemandModel&lt;br/&gt;cidade inteira, sem amostra (R9)&quot;]
+        G3[&quot;SupplyModel&lt;br/&gt;tipos, turnos, recarga&quot;]
+        G6[&quot;EnergyModel&lt;br/&gt;plano → declividade, só se pesar (R10)&quot;]
+        G4[&quot;CostModel&quot;]
+    end
+
+    subgraph MOTOR[&quot;3 · Motor SimPy&quot;]
+        S0[&quot;DecisionScheduler&lt;br/&gt;evento, periódico, autoagendado (R5)&quot;]
+        S1[&quot;Pedidos&quot;]
+        S3[&quot;Veículos&quot;]
+        S4[&quot;Carregadores&quot;]
+        S5[&quot;EventLog&quot;]
+    end
+
+    subgraph POL[&quot;4 · PolicyBundle&quot;]
+        P1[&quot;Despacho&lt;br/&gt;mais próximo, húngaro&quot;]
+        P2[&quot;Rebalanceamento&lt;br/&gt;programa linear (R4)&quot;]
+        P3[&quot;Recarga&quot;]
+        P4[&quot;RL de dois níveis&lt;br/&gt;aprende alvo, LP executa (R6)&quot;]
+    end
+
+    subgraph SIZ[&quot;5 · Dimensionamento&quot;]
+        Z1[&quot;AnalyticSizer&lt;br/&gt;faixa inicial de N (R1)&quot;]
+        Z2[&quot;FleetSizer&lt;br/&gt;bisseção com sementes comuns&quot;]
+        Z3[&quot;OfflineBound&lt;br/&gt;frota mínima com futuro conhecido (R2)&quot;]
+        Z4[&quot;Runner&lt;br/&gt;MSER-5, réplicas, IC (R8)&quot;]
+    end
+
+    subgraph CART[&quot;6 · Carteira&quot;]
+        C1[&quot;Portfolio&lt;br/&gt;hipercubo latino&quot;]
+        C2[&quot;Kriging estocástico&lt;br/&gt;N* = f(cenário) (R7)&quot;]
+        C3[&quot;Frota robusta&quot;]
+    end
+
+    VER[&quot;Suíte de verificação&lt;br/&gt;V1–V5 (R3)&quot;]
+    REL[&quot;Relatório de dimensionamento&quot;]
+
+    D1 --&gt; G1
+    D3 --&gt; G2
+    D4 --&gt; G3 &amp; G4
+    D5 --&gt; Z2
+    G1 --&gt; G6
+    G1 &amp; G2 &amp; G3 &amp; G6 --&gt; MOTOR
+    S0 --&gt; P1 &amp; P2 &amp; P3 &amp; P4
+    P1 &amp; P2 &amp; P3 --&gt; S3
+    P4 -. define alvo .-&gt; P2
+    S1 &amp; S3 &amp; S4 --&gt; S5
+    S5 --&gt; Z4
+    G4 --&gt; Z4
+    Z1 --&gt; Z2
+    Z4 --&gt; Z2
+    Z3 -. compara .-&gt; Z2
+    Z2 --&gt; C1 --&gt; C2 --&gt; C3 --&gt; REL
+    VER -. portão .-&gt; Z4
+    VER -. invariantes .-&gt; Z2
+</pre>
+<h2>ARQUITETURA.md · 3. Núcleo: o pipeline de dimensionamento</h2>
+<pre class="mermaid">
+flowchart TD
+    A[&quot;Scenario + PolicyBundle + meta de serviço&quot;] --&gt; B[&quot;AnalyticSizer&lt;br/&gt;limites de filas fechadas (Benjaafar 2022)&lt;br/&gt;+ escala λ^2/3 (Besbes 2022)&quot;]
+    B --&gt; C[&quot;Faixa inicial [N_lo, N_hi]&quot;]
+    C --&gt; D[&quot;Simular N_lo e N_hi&lt;br/&gt;mesmas sementes&quot;]
+    D --&gt; E{&quot;Meta falha em N_lo&lt;br/&gt;e passa em N_hi?&quot;}
+    E -- não --&gt; F[&quot;Alargar a faixa&lt;br/&gt;(registrar: limite analítico errou)&quot;]
+    F --&gt; D
+    E -- sim --&gt; G[&quot;Bisseção&lt;br/&gt;réplicas até o IC fechar&quot;]
+    G --&gt; H[&quot;N* da política, com IC&quot;]
+    A --&gt; I[&quot;OfflineBound&lt;br/&gt;cobertura mínima de caminhos&lt;br/&gt;(Vazifeh 2018)&quot;]
+    I --&gt; J[&quot;N_offline&quot;]
+    H &amp; J --&gt; K{&quot;N_offline ≤ N*?&quot;}
+    K -- não --&gt; L[&quot;Erro: rodada inválida&lt;br/&gt;(bug no motor ou no limite)&quot;]
+    K -- sim --&gt; M[&quot;Saída: N*, IC, N_offline,&lt;br/&gt;lacuna = N* − N_offline,&lt;br/&gt;custo em N*&quot;]
+</pre>
+<h2>ARQUITETURA.md · 4. Momento da decisão (R5) e RL de dois níveis (R6)</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph SCHED[&quot;DecisionScheduler (no motor)&quot;]
+        E1[&quot;Evento&lt;br/&gt;pedido chega, carro fica livre&quot;]
+        E2[&quot;Periódico&lt;br/&gt;a cada dt&quot;]
+        E3[&quot;Autoagendado&lt;br/&gt;a política devolve o próximo instante&quot;]
+    end
+    E1 --&gt; DISP[&quot;Despacho&lt;br/&gt;mais próximo: por evento&lt;br/&gt;húngaro: periódico&quot;]
+    E2 --&gt; REB[&quot;Rebalanceamento LP&quot;]
+    E3 --&gt; RL[&quot;Agente RL&quot;]
+    RL -- &quot;distribuição-alvo por zona&quot; --&gt; REB
+    REB -- &quot;movimentos&quot; --&gt; V[&quot;Veículos&quot;]
+    DISP -- &quot;pares carro-pedido&quot; --&gt; V
+    V --&gt; LOG[&quot;EventLog → recompensa&lt;br/&gt;da janela desde a última decisão&quot;]
+    LOG --&gt; RL
+</pre>
+<h2>ENTREGAVEIS.md · Macro entregáveis e portões</h2>
+<pre class="mermaid">
+flowchart TD
+    M0[&quot;M0 Fundação e verificação&lt;br/&gt;aquecimento, log, réplicas com IC,&lt;br/&gt;cenários em arquivo, verificação analítica,&lt;br/&gt;replay na grade&quot;]
+    M1[&quot;M1 Dimensionamento base&lt;br/&gt;varredura de N, N* por bisseção,&lt;br/&gt;meta de serviço, camada de custo&quot;]
+    M2[&quot;M2 Operação que reduz N&lt;br/&gt;rebalanceamento, lote, pooling,&lt;br/&gt;paciência estocástica&quot;]
+    M3[&quot;M3 Oferta realista&lt;br/&gt;turnos, energia, recarga, mix&quot;]
+    M4[&quot;M4 Cidade real&lt;br/&gt;OSMnx, altitude, pico, H3,&lt;br/&gt;demanda calibrada, replay no mapa&quot;]
+    M5[&quot;M5 Carteira de cenários e metamodelo&lt;br/&gt;hipercubo latino, paralelo,&lt;br/&gt;N* = f(cenário), frota robusta&quot;]
+    M6[&quot;M6 RL e multiagente (opcional)&quot;]
+    M7[&quot;M7 Relatório de dimensionamento&quot;]
+
+    M0 --&gt;|&quot;portão: suíte V1–V5 passa&quot;| M1
+    M1 --&gt;|&quot;portão: curva monótona, N* com IC&quot;| M2 &amp; M3 &amp; M4
+    M2 &amp; M3 &amp; M4 --&gt;|&quot;portão: cada eixo validado isoladamente&quot;| M5
+    M5 --&gt;|&quot;portão: metamodelo validado fora da amostra&quot;| M7
+    M2 -.-&gt; M6
+    M5 -.-&gt; M6
+    M6 -.-&gt; M7
+</pre>
+<h2>LITERATURA.md · 1. Fluxograma: da literatura para a arquitetura</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph T[&quot;Temas da literatura&quot;]
+        L1[&quot;Filas e dimensionamento analítico&lt;br/&gt;Besbes 2022 · Zhang 2016 ·&lt;br/&gt;George 2011 · Benjaafar 2022&quot;]
+        L2[&quot;Frota mínima com demanda conhecida&lt;br/&gt;Vazifeh 2018&quot;]
+        L3[&quot;Rebalanceamento&lt;br/&gt;Pavone 2012&quot;]
+        L4[&quot;Compartilhamento&lt;br/&gt;Santi 2014 · Alonso-Mora 2017&quot;]
+        L5[&quot;Estudos de frota por agentes&lt;br/&gt;Fagnant 2014 · Spieser 2014 ·&lt;br/&gt;Chen 2016&quot;]
+        L6[&quot;Simuladores e ambientes&lt;br/&gt;FleetPy · AMoDeus · OpenHail&quot;]
+        L7[&quot;RL para frota&lt;br/&gt;Qin 2022 · Xu 2018 ·&lt;br/&gt;Gammelli 2021 · Pilot 2025&quot;]
+        L8[&quot;Demanda sintética&lt;br/&gt;Hörl e Balac 2021&quot;]
+        L9[&quot;Metodologia de simulação&lt;br/&gt;Welch · MSER-5 · Ankenman 2010&quot;]
+        L10[&quot;Energia e declividade&lt;br/&gt;Fiori 2016 · NREL&quot;]
+    end
+
+    subgraph A[&quot;Blocos da arquitetura (entregáveis)&quot;]
+        B1[&quot;Verificação analítica [M0.2]&quot;]
+        B2[&quot;Estimador analítico de faixa de N*&lt;br/&gt;NOVO&quot;]
+        B3[&quot;Limite inferior offline&lt;br/&gt;NOVO&quot;]
+        B4[&quot;FleetSizer [M1.1, M1.2]&quot;]
+        B5[&quot;RebalancingPolicy [M2.2]&quot;]
+        B6[&quot;Pooling [M2.4]&quot;]
+        B7[&quot;SupplyModel e recarga [M3.2]&quot;]
+        B8[&quot;Ponte RL e momento da decisão [M6.1]&quot;]
+        B9[&quot;DemandModel calibrado [M4.5]&quot;]
+        B10[&quot;Aquecimento e réplicas [M0.1, M0.5]&quot;]
+        B11[&quot;Metamodelo [M5.3]&quot;]
+        B12[&quot;Energia por trecho [M4.2]&quot;]
+    end
+
+    L1 --&gt; B1
+    L1 --&gt; B2
+    B2 --&gt; B4
+    L2 --&gt; B3
+    B3 --&gt; B4
+    L3 --&gt; B5
+    L4 --&gt; B6
+    L5 --&gt; B7
+    L5 --&gt; B9
+    L6 --&gt; B8
+    L6 --&gt; B7
+    L7 --&gt; B8
+    L7 --&gt; B5
+    L8 --&gt; B9
+    L9 --&gt; B10
+    L9 --&gt; B11
+    L10 --&gt; B12
+</pre>
+<h2>MULTIAGENTE.md · 2. A zona como mediadora</h2>
+<pre class="mermaid">
+flowchart LR
+    M[&quot;Motoristas livres&quot;] --&gt;|&quot;intenções&quot;| Z[&quot;Zona mediadora&lt;br/&gt;livres, pedidos recentes,&lt;br/&gt;razão oferta/demanda&quot;]
+    P[&quot;Passageiros&quot;] --&gt;|&quot;pedidos&quot;| Z
+    Z --&gt;|&quot;resultado da rodada&lt;br/&gt;(ordem sorteada, semente própria)&quot;| M
+    Z --&gt;|&quot;resumo agregado&quot;| V[&quot;Zonas vizinhas&lt;br/&gt;e plataforma&quot;]
+</pre>
+<h2>MULTIAGENTE.md · 4. Efeito no dimensionamento</h2>
+<pre class="mermaid">
+flowchart TD
+    B[&quot;Bisseção em N&quot;] --&gt; E[&quot;Simular até os agentes se acomodarem&lt;br/&gt;(aquecimento de 60 min)&quot;]
+    E --&gt; M[&quot;Medir a meta na janela de pico&quot;]
+    M --&gt; B
+    B --&gt; R[&quot;N* por comportamento&quot;]
+    R --&gt; A[&quot;Preço da anarquia =&lt;br/&gt;N* motorista autônomo / N* plataforma&quot;]
+</pre>
+<h2>PESQUISA_LACUNAS.md · 1. Mapa</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph F1[&quot;F1 · Validação com dado real&quot;]
+        T[&quot;toddwschneider/nyc-taxi-data&lt;br/&gt;esquema das viagens Uber/Lyft da TLC&quot;]
+        O[&quot;L-Strobel/omosim&lt;br/&gt;demanda sintética a partir do OSM&quot;]
+    end
+    subgraph F2[&quot;F2 · Dados sintéticos e ML&quot;]
+        L[&quot;LibCity&lt;br/&gt;previsão de demanda sob demanda&quot;]
+        S[&quot;SMTorg/smt&lt;br/&gt;metamodelo (kriging)&quot;]
+    end
+    subgraph F3[&quot;F3 · RL e multiagente&quot;]
+        G[&quot;gnn-rl-for-amod&lt;br/&gt;RL em dois níveis&quot;]
+        H[&quot;openhail&lt;br/&gt;Gymnasium por eventos, PPO&quot;]
+        K[&quot;TaxiSimulatorOnGraph&lt;br/&gt;MARL + GNN em rede OSMnx&quot;]
+        R[&quot;sumo-rl&lt;br/&gt;Gymnasium + PettingZoo&quot;]
+    end
+    subgraph F4[&quot;F4 · Condições urbanas&quot;]
+        U[&quot;UXsim&lt;br/&gt;congestionamento mesoscópico&quot;]
+    end
+    T --&gt; US[&quot;UrbanSimulation&quot;]
+    O -.-&gt; US
+    L --&gt; US
+    S --&gt; US
+    G --&gt; US
+    H -.-&gt; US
+    K -.-&gt; US
+    R -.-&gt; US
+    U --&gt; US
+</pre>
+<h2>PESQUISA_LONDRES.md · 2. O que dá para fazer em Westminster</h2>
+<pre class="mermaid">
+flowchart LR
+    M[&quot;Manhattan&lt;br/&gt;(dado por viagem)&quot;] --&gt;|&quot;mede o que é&lt;br/&gt;comportamento do serviço&quot;| K[&quot;Conhecimento que viaja:&lt;br/&gt;custo fixo da viagem,&lt;br/&gt;atraso de casamento e aceite,&lt;br/&gt;método de validação&quot;]
+    L[&quot;Westminster&lt;br/&gt;(dado agregado)&quot;] --&gt;|&quot;mede o que é&lt;br/&gt;da cidade&quot;| V[&quot;velocidade por período&lt;br/&gt;(DfT, TfL)&quot;]
+    K --&gt; W[&quot;Cenário de Westminster&lt;br/&gt;calibrado em parte&quot;]
+    V --&gt; W
+    W --&gt; D[&quot;Declarar: velocidade validada;&lt;br/&gt;espera transferida, não validada&quot;]
+</pre>
+<h2>PLANO.md · 1. Sequência</h2>
+<pre class="mermaid">
+flowchart TD
+    E0[&quot;E0 Configuração e pacote-alvo&quot;] --&gt; E1[&quot;E1 Cenário em YAML&quot;]
+    E1 --&gt; E2[&quot;E2 EventLog e correção do tempo ocupado&quot;]
+    E2 --&gt; E3[&quot;E3 DecisionScheduler&quot;]
+    E3 --&gt; E4[&quot;E4 Aquecimento e janela de pico&quot;]
+    E4 --&gt; E5[&quot;E5 Réplicas com IC&quot;]
+    E5 --&gt; E6[&quot;E6 Verificação V1, V3, V5&quot;]
+    E2 --&gt; E7[&quot;E7 Replay na grade&quot;]
+    E6 --&gt; G0{{&quot;Portão M0&quot;}}
+    E7 --&gt; G0
+    G0 --&gt; E8[&quot;E8 Perfis de serviço e varredura de N&quot;]
+    E8 --&gt; E9[&quot;E9 N* por bisseção, piso offline,&lt;br/&gt;faixa analítica, V2 e V4&quot;]
+    E9 --&gt; E10[&quot;E10 Primeiro resultado&quot;]
+    E10 --&gt; G1{{&quot;Portão M1&quot;}}
+</pre>
+<h2>PLANO.md · 3. Como cada etapa anda</h2>
+<pre class="mermaid">
+flowchart LR
+    A[&quot;Meta visível&lt;br/&gt;da etapa&quot;] --&gt; B[&quot;Escrevo o código&quot;]
+    B --&gt; C[&quot;Escrevo os testes&quot;]
+    C --&gt; D{&quot;pytest e ruff&lt;br/&gt;passam?&quot;}
+    D --&gt;|&quot;não&quot;| B
+    D --&gt;|&quot;sim&quot;| E[&quot;Rodo a meta visível&lt;br/&gt;e registro a saída&quot;]
+    E --&gt; F[&quot;Um commit por etapa&quot;]
+    F --&gt; G[&quot;Resumo curto para você&quot;]
+</pre>
+<h2>PLANO.md · Primeiro resultado</h2>
+<pre class="mermaid">
+flowchart LR
+    C[&quot;Carga oferecida&lt;br/&gt;44 veículos&quot;] --&gt; P[&quot;Piso com futuro conhecido&lt;br/&gt;55 veículos&quot;]
+    P --&gt; N[&quot;N* = 113&lt;br/&gt;IC 95% [111, 116]&quot;]
+    P -. &quot;lacuna de 58 veículos:&lt;br/&gt;o que o M2 pode disputar&quot; .-&gt; N
+</pre>
+<h2>PLANO.md · 6.1 O ciclo de decisão do motorista</h2>
+<pre class="mermaid">
+flowchart TD
+    D[&quot;Deixa o passageiro&quot;] --&gt; L[&quot;Fica livre&quot;]
+    L --&gt; Z[&quot;Zona mediadora&lt;br/&gt;(rodada a cada 30 s)&quot;]
+    Z --&gt; O[&quot;Observação do motorista:&lt;br/&gt;pedidos recentes por zona&lt;br/&gt;e, conforme o comportamento,&lt;br/&gt;carros livres por zona&quot;]
+    O --&gt; B{&quot;Comportamento decide&quot;}
+    B --&gt;|&quot;ficar&quot;| W[&quot;Espera parado&quot;]
+    B --&gt;|&quot;ir para a zona Z&quot;| R[&quot;Reposicionando&lt;br/&gt;(novo estado no log)&quot;]
+    W --&gt;|&quot;5 min sem corrida&quot;| Z
+    R --&gt;|&quot;chegou sem corrida&quot;| Z
+    W --&gt;|&quot;despachante chama&quot;| P[&quot;Indo buscar&quot;]
+    R --&gt;|&quot;despachante chama:&lt;br/&gt;termina a quadra e vai&quot;| P
+    P --&gt; C[&quot;Ocupado&quot;] --&gt; D
+    B -.-&gt; LOG[(&quot;EventLog: decisão,&lt;br/&gt;motivo, o que observou&quot;)]
+</pre>
+<h2>PLANO.md · Resultado: N\* por comportamento</h2>
+<pre class="mermaid">
+flowchart LR
+    P[&quot;parado&lt;br/&gt;N* = 111&quot;] --&gt;|&quot;−9: o motorista&lt;br/&gt;vê só os pedidos&quot;| D[&quot;segue_demanda&lt;br/&gt;N* = 102&quot;]
+    D --&gt;|&quot;−23: ele vê também&lt;br/&gt;os carros livres&quot;| O[&quot;segue_oportunidade&lt;br/&gt;N* = 79&quot;]
+    O -.-&gt;|&quot;empate (ICs se sobrepõem)&quot;| PL[&quot;plataforma&lt;br/&gt;N* = 80&quot;]
+</pre>
+<h2>PLANO.md · 8.1 Informação ou coordenação?</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph INFO[&quot;Informação (vale para todos)&quot;]
+        A[&quot;A · previsão&lt;br/&gt;memoria → historico → modelo&quot;]
+    end
+    subgraph COORD[&quot;Coordenação (só a plataforma)&quot;]
+        B[&quot;B · conta quem vai chegar&quot;]
+        C[&quot;C · alvo pela espera&quot;]
+        D[&quot;D · corte de deslocamento&quot;]
+    end
+    A --&gt; M[&quot;segue_oportunidade&lt;br/&gt;com a mesma previsão&quot;]
+    A --&gt; P[&quot;plataforma v2&quot;]
+    B --&gt; P
+    C --&gt; P
+    D --&gt; P
+    M --&gt; R[&quot;Preço da anarquia justo =&lt;br/&gt;N* motorista / N* plataforma,&lt;br/&gt;mesma informação&quot;]
+    P --&gt; R
+</pre>
+<h2>PLANO.md · Resultado: a escada</h2>
+<pre class="mermaid">
+flowchart LR
+    P1[&quot;plataforma E15&lt;br/&gt;N* = 77&quot;] --&gt;|&quot;−2: previsão + B + C + D&quot;| P2[&quot;plataforma v2&lt;br/&gt;N* = 75&quot;]
+    M1[&quot;segue_oportunidade&lt;br/&gt;N* = 77&quot;] --&gt;|&quot;−2: só a previsão historico&quot;| M2[&quot;segue_oportunidade&lt;br/&gt;+ historico · N* = 75&quot;]
+    P2 -.-&gt;|&quot;preço da anarquia 75/75 = 1,00&lt;br/&gt;(pontual; IC pareado na §11)&quot;| M2
+</pre>
+<h2>PLANO.md · 10.2 IC pareado de ΔN\* (item 1)</h2>
+<pre class="mermaid">
+flowchart LR
+    S[&quot;Sementes 0…R−1&lt;br/&gt;(as mesmas nos dois braços)&quot;] --&gt; B[&quot;Bootstrap: sorteia R sementes&lt;br/&gt;com reposição, 2.000 vezes&quot;]
+    B --&gt; A[&quot;N*ₐ com essas sementes&lt;br/&gt;(vizinhança de N*ₐ)&quot;]
+    B --&gt; C[&quot;N*_b com as mesmas sementes&lt;br/&gt;(vizinhança de N*_b)&quot;]
+    A --&gt; D[&quot;Δ relativa = (N*_b − N*ₐ) / N*ₐ&quot;]
+    C --&gt; D
+    D --&gt; I[&quot;IC 95% da Δ&quot;]
+</pre>
+<h2>PLANO.md · 11.2 Conclusão da fase (quatro desenhos)</h2>
+<pre class="mermaid">
+flowchart TD
+    Q1[&quot;Q1 · v2 ganha da E15?&quot;] --&gt;|&quot;passa em 3 de 4&lt;br/&gt;(base, demanda_baixa, despacho_lote)&quot;| A[&quot;a v2 é a plataforma a usar&lt;br/&gt;quando a demanda tem padrão estável&quot;]
+    Q1 --&gt;|&quot;falha no centro_movel&quot;| B[&quot;com a demanda andando,&lt;br/&gt;o historico aprende o lugar errado&quot;]
+    Q2[&quot;Q2 · a previsão rende?&quot;] --&gt;|&quot;passa só para a plataforma no base,&lt;br/&gt;com os dois controles&quot;| C[&quot;informação rende pouco&lt;br/&gt;e depende do padrão ser estável&quot;]
+    Q3[&quot;Q3 · a coordenação rende?&quot;] --&gt;|&quot;inconclusivo em 3 de 4,&lt;br/&gt;IC de 0 a +2,7%&quot;| D[&quot;coordenar vale no máximo&lt;br/&gt;uns 2 carros, se valer&quot;]
+    Q3 --&gt;|&quot;centro_movel: passa com historico,&lt;br/&gt;perde com modelo&quot;| E[&quot;a plataforma limita o estrago&lt;br/&gt;da previsão errada&quot;]
+</pre>
+<h2>PLANO.md · 12.2 Motorista que recusa (degrau D2)</h2>
+<pre class="mermaid">
+flowchart LR
+    D[&quot;Despachante escolhe&lt;br/&gt;(mais próximo ou lote)&quot;] --&gt; A{&quot;busca ≤ limite&lt;br/&gt;do motorista?&quot;}
+    A --&gt;|&quot;sim&quot;| P[&quot;Vai buscar&quot;]
+    A --&gt;|&quot;não&quot;| R[&quot;Recusa (evento no log)&lt;br/&gt;o par fica proibido&quot;]
+    R --&gt; D
+</pre>
+<h2>PLANO.md · 14.2 O que é uma versão</h2>
+<pre class="mermaid">
+flowchart LR
+    Q[&quot;Nome do município&lt;br/&gt;Cachoeirinha, RS&quot;] --&gt; F[&quot;urbansim network fetch&lt;br/&gt;(osmnx, OSM)&quot;]
+    F --&gt; C[&quot;Limpeza registrada&lt;br/&gt;maior componente forte,&lt;br/&gt;cruzamentos a menos de 15 m juntos,&lt;br/&gt;velocidades e tempos por trecho&quot;]
+    C --&gt; H[&quot;Conteúdo → sha256&lt;br/&gt;id da versão = 12 primeiros dígitos&quot;]
+    H --&gt; S[(&quot;networks/cachoeirinha-rs/&amp;lt;id&amp;gt;/&lt;br/&gt;rede.npz + manifesto.json&quot;)]
+    S --&gt; Y[&quot;cenário YAML&lt;br/&gt;network: {kind: osm,&lt;br/&gt;place: cachoeirinha-rs,&lt;br/&gt;version: &amp;lt;id&amp;gt;}&quot;]
+    Y --&gt; L[&quot;Carregar confere o hash:&lt;br/&gt;se a rede mudou, recusa&quot;]
+</pre>
+<h2>PLANO.md · 16.2 Desenho da validação</h2>
+<pre class="mermaid">
+flowchart TD
+    D[(&quot;TLC set/2026&lt;br/&gt;viagens com pedido,&lt;br/&gt;carro no local, embarque&quot;)] --&gt; S[&quot;Separar dias&lt;br/&gt;ímpares = calibrar&lt;br/&gt;pares = validar&quot;]
+    S --&gt; V[&quot;Velocidade por hora:&lt;br/&gt;speed_factor que faz o tempo&lt;br/&gt;da rede bater com trip_time&quot;]
+    S --&gt; T[&quot;Pedidos reais de um dia útil&lt;br/&gt;(traço: hora, zona de origem&lt;br/&gt;e de destino de cada pedido)&quot;]
+    V --&gt; SIM[&quot;Simulação em Manhattan&lt;br/&gt;rede OSM versionada&quot;]
+    T --&gt; SIM
+    SIM --&gt; C[&quot;Calibrar UM número:&lt;br/&gt;a frota ativa às 18h que iguala&lt;br/&gt;a espera média observada&quot;]
+    C --&gt; VAL{&quot;Validar o que não foi calibrado&quot;}
+    VAL --&gt; A[&quot;A · padrão espacial:&lt;br/&gt;espera média por zona,&lt;br/&gt;simulada × real&quot;]
+    VAL --&gt; B[&quot;B · forma da distribuição:&lt;br/&gt;p90 / mediana&quot;]
+    VAL --&gt; E[&quot;C · tempo de viagem nos dias&lt;br/&gt;de validação&quot;]
+    VAL --&gt; L[&quot;D · frota ocupada pela&lt;br/&gt;Lei de Little no dado × simulada&quot;]
+</pre>
+<h2>REQUISITOS.md · Resumo</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph PRONTO[&quot;Pronto (verificado)&quot;]
+        R1[&quot;Python 3.12 + uv&quot;]
+        R2[&quot;SimPy, NumPy, SciPy, pytest&quot;]
+        R3[&quot;ruff instalado&quot;]
+        R4[&quot;14 núcleos, 31,5 GB RAM,&lt;br/&gt;60 GB livres&quot;]
+        R5[&quot;Acesso a PyPI e Overpass&quot;]
+        R6[&quot;Protótipo: 5 testes passam,&lt;br/&gt;0,03 s por rodada&quot;]
+    end
+
+    subgraph PEND[&quot;Pendências antes do M0&quot;]
+        P1[&quot;P1 Primeiro commit do git&lt;br/&gt;(você aprova)&quot;]
+        P2[&quot;P2 Tolerâncias numéricas&lt;br/&gt;(você aprova)&quot;]
+        P3[&quot;P3 Config do ruff e do pytest&quot;]
+        P4[&quot;P4 Extras por fase no pyproject&quot;]
+        P5[&quot;P5 Cenários em YAML&lt;br/&gt;validados por pydantic&quot;]
+        P6[&quot;P6 Unidades fixadas&quot;]
+    end
+
+    M0[&quot;Início do M0&quot;]
+
+    PRONTO --&gt; M0
+    P1 &amp; P2 &amp; P3 &amp; P4 &amp; P5 &amp; P6 --&gt; M0
+
+    subgraph DEPOIS[&quot;Necessário só mais tarde&quot;]
+        L1[&quot;M4: extrato OSM da cidade,&lt;br/&gt;modelo de terreno, censo/OD&quot;]
+        L2[&quot;M5: scikit-learn, Ray (opcional)&quot;]
+        L3[&quot;M6: gymnasium, SB3 + torch,&lt;br/&gt;PettingZoo&quot;]
+        L4[&quot;Validação: dados de um serviço real&quot;]
+    end
+    M0 -.-&gt; DEPOIS
+</pre>
+<h2>VISUALIZACAO.md · 1. Princípio: replay a partir do log, nunca dentro do motor</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph Motor[&quot;Motor SimPy (sem tela)&quot;]
+        SIM[&quot;Réplicas da bisseção de N*&quot;]
+    end
+    SIM --&gt; LOG[(&quot;EventLog&lt;br/&gt;trechos com rota&quot;)]
+    SIM --&gt; KPI[&quot;KPIs, N*, IC&quot;]
+    LOG --&gt; SEL{&quot;Escolher réplicas&lt;br/&gt;para assistir&quot;}
+    SEL --&gt; PAR[&quot;Par N*−1 contra N*&lt;br/&gt;(mesma semente)&quot;]
+    SEL --&gt; UNI[&quot;Réplica única&quot;]
+    PAR --&gt; VIEW[&quot;Visualizador de replay&quot;]
+    UNI --&gt; VIEW
+    KPI --&gt; PAINEL[&quot;Painel: KPIs ao vivo&lt;br/&gt;e curva atendimento × N&quot;]
+    VIEW --- PAINEL
+    VIEW --&gt; REL[&quot;Relatório M7.1&lt;br/&gt;link ou vídeo do replay&quot;]
+</pre>
+<h2>VISUALIZACAO.md · 4. Tecnologia por fase</h2>
+<pre class="mermaid">
+flowchart TD
+    G[&quot;M0.7 Grade sintética&lt;br/&gt;HTML + Canvas, lê o log em JSON&quot;] --&gt;|&quot;M4.1 rede real&quot;| M[&quot;M4.6 Mapa real&lt;br/&gt;deck.gl TripsLayer + MapLibre + mapa OSM&quot;]
+    M -.-&gt;|&quot;só se o tráfego entrar no modelo&quot;| T[&quot;Tráfego microscópico&lt;br/&gt;SUMO-GUI ou animação do UXsim&quot;]
+    G --&gt; R[&quot;M7.1 Relatório&quot;]
+    M --&gt; R
+</pre>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", flowchart: { curve: "basis" } });
+</script>
+</body></html>

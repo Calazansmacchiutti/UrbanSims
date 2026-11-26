@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" font-family="system-ui, sans-serif" font-size="11">
+<rect width="680" height="300" fill="#ffffff"/>
+<text x="56" y="20" font-size="14" fill="#1d1f24">Utilização da frota × frota</text>
+<line x1="56" x2="530" y1="260.0" y2="260.0" stroke="#e4e2dc"/>
+<text x="50" y="264.0" text-anchor="end" fill="#6b6f78">0%</text>
+<line x1="56" x2="530" y1="203.5" y2="203.5" stroke="#e4e2dc"/>
+<text x="50" y="207.5" text-anchor="end" fill="#6b6f78">28%</text>
+<line x1="56" x2="530" y1="147.0" y2="147.0" stroke="#e4e2dc"/>
+<text x="50" y="151.0" text-anchor="end" fill="#6b6f78">55%</text>
+<line x1="56" x2="530" y1="90.5" y2="90.5" stroke="#e4e2dc"/>
+<text x="50" y="94.5" text-anchor="end" fill="#6b6f78">82%</text>
+<line x1="56" x2="530" y1="34.0" y2="34.0" stroke="#e4e2dc"/>
+<text x="50" y="38.0" text-anchor="end" fill="#6b6f78">110%</text>
+<text x="56.0" y="276" text-anchor="middle" fill="#6b6f78">6</text>
+<text x="102.9" y="276" text-anchor="middle" fill="#6b6f78">25</text>
+<text x="149.8" y="276" text-anchor="middle" fill="#6b6f78">44</text>
+<text x="196.7" y="276" text-anchor="middle" fill="#6b6f78">63</text>
+<text x="243.6" y="276" text-anchor="middle" fill="#6b6f78">82</text>
+<text x="290.5" y="276" text-anchor="middle" fill="#6b6f78">101</text>
+<text x="337.4" y="276" text-anchor="middle" fill="#6b6f78">120</text>
+<text x="384.3" y="276" text-anchor="middle" fill="#6b6f78">139</text>
+<text x="431.2" y="276" text-anchor="middle" fill="#6b6f78">158</text>
+<text x="478.2" y="276" text-anchor="middle" fill="#6b6f78">177</text>
+<text x="525.1" y="276" text-anchor="middle" fill="#6b6f78">196</text>
+<text x="293" y="294" text-anchor="middle" fill="#6b6f78">frota (veículos)</text>
+<polyline points="196.7,76.0 226.3,109.2 256.0,135.7 285.6,153.9 312.8,166.4 315.2,167.4 344.8,177.8 374.5,186.2 404.1,193.0 433.7,198.7" fill="none" stroke="#8a8f98" stroke-width="2"/>
+<circle cx="315.2" cy="167.4" r="4" fill="#8a8f98"/>
+<line x1="542" x2="560" y1="44" y2="44" stroke="#8a8f98" stroke-width="3"/>
+<text x="566" y="48" fill="#1d1f24">parado · N* 111</text>
+<polyline points="56.0,54.5 115.2,54.5 174.5,60.8 233.8,123.0 290.5,157.7 293.0,158.8 352.2,179.2 411.5,192.7 470.8,202.4 530.0,209.7" fill="none" stroke="#e0561a" stroke-width="2"/>
+<circle cx="293.0" cy="158.8" r="4" fill="#e0561a"/>
+<line x1="542" x2="560" y1="64" y2="64" stroke="#e0561a" stroke-width="3"/>
+<text x="566" y="68" fill="#1d1f24">segue_demanda · N* 102</text>
+<polyline points="206.6,95.5 214.0,103.4 221.4,112.6 228.8,121.2 233.8,124.7 236.2,127.3 243.6,132.8 251.0,138.2 258.4,143.5 265.8,147.8" fill="none" stroke="#14a3a3" stroke-width="2"/>
+<circle cx="236.2" cy="127.3" r="4" fill="#14a3a3"/>
+<line x1="542" x2="560" y1="84" y2="84" stroke="#14a3a3" stroke-width="3"/>
+<text x="566" y="88" fill="#1d1f24">segue_oportunidade · N* 79</text>
+<polyline points="223.9,115.3 226.3,118.1 228.8,121.1 231.3,122.4 233.8,125.7 236.2,126.9 238.7,129.9 241.2,131.1 243.6,133.0 246.1,135.8 248.6,137.5 251.0,138.9 253.5,140.3" fill="none" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="238.7" cy="129.9" r="4" fill="#2f6fdf"/>
+<line x1="542" x2="560" y1="104" y2="104" stroke="#2f6fdf" stroke-width="3"/>
+<text x="566" y="108" fill="#1d1f24">plataforma · N* 80</text>
+</svg>

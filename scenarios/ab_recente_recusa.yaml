@@ -1,0 +1,53 @@
+# Previsão que esquece (recente) e motorista que recusa (D2): PLANO §12. Critério registrado antes de rodar
+# (§12.3): IC 95% pareado da diferença relativa de N*, efeito mínimo de 1%.
+# Uso (os quatro desenhos, 8 processos para não faltar memória):
+#   uv run urbansim compare scenarios/base.yaml scenarios/centro_movel.yaml scenarios/demanda_baixa.yaml \
+#     scenarios/despacho_lote.yaml --variants scenarios/ab_recente_recusa.yaml --workers 8 --out docs/resultados
+#
+# recente: τ = 15 min (piloto nas sementes 100–129, PLANO §12). Recusa: limite de busca de cada motorista
+# uniforme em [4, 12] min, sorteado uma vez por motorista.
+
+reference: plataforma_v2_historico
+replicas_min: 40
+
+variants:
+  segue_oportunidade:
+    behavior: segue_oportunidade
+  segue_oportunidade_historico:
+    behavior: segue_oportunidade
+    demand_view: historico
+  segue_oportunidade_recente:
+    behavior: segue_oportunidade
+    demand_view: recente
+  plataforma_v2_historico:
+    behavior: plataforma
+    demand_view: historico
+    platform: &v2 {count_incoming: true, target_exponent: 0.667, max_travel_min: 15}
+  plataforma_v2_recente:
+    behavior: plataforma
+    demand_view: recente
+    platform: *v2
+  segue_oportunidade_historico_recusa:
+    behavior: segue_oportunidade
+    demand_view: historico
+    reject_pickup_min: [4, 12]
+  plataforma_v2_historico_recusa:
+    behavior: plataforma
+    demand_view: historico
+    platform: *v2
+    reject_pickup_min: [4, 12]
+
+gates:
+  - {id: E1, pergunta: "O recente corrige o centro_movel? (motorista)", a: segue_oportunidade_historico, b: segue_oportunidade_recente}
+  - {id: E1p, pergunta: "… e para a plataforma?", a: plataforma_v2_historico, b: plataforma_v2_recente}
+  - {id: E2, pergunta: "O recente não piora? (motorista)", a: segue_oportunidade_historico, b: segue_oportunidade_recente, sentido: nao_pior}
+  - {id: E2p, pergunta: "… e para a plataforma?", a: plataforma_v2_historico, b: plataforma_v2_recente, sentido: nao_pior}
+  - {id: E3, pergunta: "O recente ganha da memória crua?", a: segue_oportunidade, b: segue_oportunidade_recente}
+  - {id: Q3r, pergunta: "A coordenação rende com o recente?", a: plataforma_v2_recente, b: segue_oportunidade_recente, sentido: maior}
+  - {id: D2a, pergunta: "A recusa custa carros? (motorista)", a: segue_oportunidade_historico, b: segue_oportunidade_historico_recusa, sentido: maior}
+  - {id: D2p, pergunta: "… e com a plataforma?", a: plataforma_v2_historico, b: plataforma_v2_historico_recusa, sentido: maior}
+  - {id: Q3d, pergunta: "A coordenação rende quando o motorista recusa?", a: plataforma_v2_historico_recusa, b: segue_oportunidade_historico_recusa, sentido: maior}
+
+replays:
+  - [segue_oportunidade_historico, segue_oportunidade_recente]
+  - [segue_oportunidade_historico_recusa, plataforma_v2_historico_recusa]

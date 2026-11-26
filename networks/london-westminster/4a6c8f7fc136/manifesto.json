@@ -1,0 +1,35 @@
+{
+  "query": "City of Westminster, London, England, United Kingdom",
+  "osm_display_name": "City of Westminster, Greater London, England, United Kingdom",
+  "area_km2": 22.049,
+  "centroid_km": [
+    3.9221,
+    3.0727
+  ],
+  "created_at": "2026-11-25T20:34:29Z",
+  "software": {
+    "osmnx": "2.2.0",
+    "networkx": "3.7",
+    "numpy": "2.5.5"
+  },
+  "crs": "EPSG:32630",
+  "origin_utm_km": [
+    693.1023504873446,
+    5707.674361231905
+  ],
+  "cleaning": {
+    "network_type": "drive",
+    "largest_strong_component": true,
+    "consolidate_intersections_m": 15.0,
+    "speeds": "osmnx add_edge_speeds (maxspeed ou padrão do tipo de via)",
+    "parallel_edges": "o mais rápido"
+  },
+  "centroid_lonlat": null,
+  "place": "london-westminster",
+  "id": "4a6c8f7fc136",
+  "sha256": "4a6c8f7fc136d59b397a8e7f63280a7cb6ee6f491cbd112e922ae5c2e12d324a",
+  "n_nodes": 2041,
+  "n_edges": 5202,
+  "km_total": 513.965,
+  "attribution": "© colaboradores do OpenStreetMap, dados sob a licença ODbL (openstreetmap.org/copyright)"
+}

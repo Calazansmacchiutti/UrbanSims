@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" font-family="system-ui, sans-serif" font-size="11">
+<rect width="680" height="300" fill="#ffffff"/>
+<text x="56" y="20" font-size="14" fill="#1d1f24">Utilização da frota × frota</text>
+<line x1="56" x2="530" y1="260.0" y2="260.0" stroke="#e4e2dc"/>
+<text x="50" y="264.0" text-anchor="end" fill="#6b6f78">0%</text>
+<line x1="56" x2="530" y1="203.5" y2="203.5" stroke="#e4e2dc"/>
+<text x="50" y="207.5" text-anchor="end" fill="#6b6f78">20%</text>
+<line x1="56" x2="530" y1="147.0" y2="147.0" stroke="#e4e2dc"/>
+<text x="50" y="151.0" text-anchor="end" fill="#6b6f78">41%</text>
+<line x1="56" x2="530" y1="90.5" y2="90.5" stroke="#e4e2dc"/>
+<text x="50" y="94.5" text-anchor="end" fill="#6b6f78">61%</text>
+<line x1="56" x2="530" y1="34.0" y2="34.0" stroke="#e4e2dc"/>
+<text x="50" y="38.0" text-anchor="end" fill="#6b6f78">82%</text>
+<text x="56.0" y="276" text-anchor="middle" fill="#6b6f78">69</text>
+<text x="115.2" y="276" text-anchor="middle" fill="#6b6f78">71</text>
+<text x="174.5" y="276" text-anchor="middle" fill="#6b6f78">73</text>
+<text x="233.8" y="276" text-anchor="middle" fill="#6b6f78">75</text>
+<text x="293.0" y="276" text-anchor="middle" fill="#6b6f78">77</text>
+<text x="352.2" y="276" text-anchor="middle" fill="#6b6f78">79</text>
+<text x="411.5" y="276" text-anchor="middle" fill="#6b6f78">81</text>
+<text x="470.8" y="276" text-anchor="middle" fill="#6b6f78">83</text>
+<text x="530.0" y="276" text-anchor="middle" fill="#6b6f78">85</text>
+<text x="293" y="294" text-anchor="middle" fill="#6b6f78">frota (veículos)</text>
+<polyline points="115.2,60.6 144.9,65.1 174.5,69.2 204.1,73.1 233.8,76.0 263.4,79.8 293.0,82.4 322.6,85.6 352.2,88.1 381.9,91.1 411.5,93.5 441.1,95.7 470.8,98.6" fill="none" stroke="#2f6fdf" stroke-width="2"/>
+<circle cx="293.0" cy="82.4" r="4" fill="#2f6fdf"/>
+<line x1="542" x2="560" y1="44" y2="44" stroke="#2f6fdf" stroke-width="3"/>
+<text x="566" y="48" fill="#1d1f24">plataforma · N* 77</text>
+<polyline points="85.6,57.5 115.2,61.1 144.9,64.8 174.5,69.1 204.1,72.8 233.8,76.3 263.4,79.4 293.0,82.9 322.6,85.6 352.2,88.1 381.9,90.8 411.5,93.6 441.1,96.2" fill="none" stroke="#c9871f" stroke-width="2"/>
+<circle cx="263.4" cy="79.4" r="4" fill="#c9871f"/>
+<line x1="542" x2="560" y1="64" y2="64" stroke="#c9871f" stroke-width="3"/>
+<text x="566" y="68" fill="#1d1f24">plataforma_v2_memoria · N* 76</text>
+<polyline points="56.0,54.5 85.6,59.2 115.2,63.5 144.9,67.1 174.5,71.4 204.1,75.0 233.8,78.4 263.4,81.6 293.0,84.7 322.6,87.4 352.2,90.4 381.9,93.2 411.5,95.6" fill="none" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="233.8" cy="78.4" r="4" fill="#2f9e57"/>
+<line x1="542" x2="560" y1="84" y2="84" stroke="#2f9e57" stroke-width="3"/>
+<text x="566" y="88" fill="#1d1f24">plataforma_v2_historico · N* 75</text>
+<polyline points="56.0,55.5 85.6,60.6 115.2,64.2 144.9,69.0 174.5,72.3 204.1,76.0 233.8,79.2 263.4,82.3 293.0,85.5 322.6,88.4 352.2,90.9 381.9,93.6 411.5,96.2" fill="none" stroke="#c23f86" stroke-width="2"/>
+<circle cx="233.8" cy="79.2" r="4" fill="#c23f86"/>
+<line x1="542" x2="560" y1="104" y2="104" stroke="#c23f86" stroke-width="3"/>
+<text x="566" y="108" fill="#1d1f24">plataforma_v2_modelo · N* 75</text>
+<polyline points="115.2,60.2 144.9,64.3 174.5,68.5 204.1,72.2 233.8,75.9 263.4,80.0 293.0,82.9 322.6,85.3 352.2,88.5 381.9,91.5 411.5,94.2 441.1,96.5 470.8,99.2" fill="none" stroke="#4f7a9e" stroke-width="2"/>
+<circle cx="293.0" cy="82.9" r="4" fill="#4f7a9e"/>
+<line x1="542" x2="560" y1="124" y2="124" stroke="#4f7a9e" stroke-width="3"/>
+<text x="566" y="128" fill="#1d1f24">plataforma_v2_uniforme · N* 77</text>
+<polyline points="115.2,61.1 144.9,63.9 174.5,69.0 204.1,72.6 233.8,76.5 263.4,79.4 293.0,82.9 322.6,85.9 352.2,88.8 381.9,91.5 411.5,94.1 441.1,96.5 470.8,99.1" fill="none" stroke="#9e4f4f" stroke-width="2"/>
+<circle cx="293.0" cy="82.9" r="4" fill="#9e4f4f"/>
+<line x1="542" x2="560" y1="144" y2="144" stroke="#9e4f4f" stroke-width="3"/>
+<text x="566" y="148" fill="#1d1f24">plataforma_v2_embaralhado · N* 77</text>
+<polyline points="115.2,61.0 144.9,64.6 174.5,68.8 204.1,72.5 233.8,75.4 263.4,79.2 293.0,82.1 322.6,84.9 352.2,87.6 381.9,90.8 411.5,93.0 441.1,95.2 470.8,97.9" fill="none" stroke="#14a3a3" stroke-width="2"/>
+<circle cx="293.0" cy="82.1" r="4" fill="#14a3a3"/>
+<line x1="542" x2="560" y1="164" y2="164" stroke="#14a3a3" stroke-width="3"/>
+<text x="566" y="168" fill="#1d1f24">segue_oportunidade · N* 77</text>
+<polyline points="56.0,54.9 85.6,59.3 115.2,63.0 144.9,66.4 174.5,70.9 204.1,74.2 233.8,77.8 263.4,80.9 293.0,84.3 322.6,86.9 352.2,89.4 381.9,92.4 411.5,94.7" fill="none" stroke="#7a4fc9" stroke-width="2"/>
+<circle cx="233.8" cy="77.8" r="4" fill="#7a4fc9"/>
+<line x1="542" x2="560" y1="184" y2="184" stroke="#7a4fc9" stroke-width="3"/>
+<text x="566" y="188" fill="#1d1f24">segue_oportunidade_historico · N* 75</text>
+<polyline points="56.0,56.2 85.6,59.9 115.2,64.5 144.9,68.3 174.5,72.1 204.1,75.3 233.8,79.1 263.4,81.9 293.0,85.3 322.6,87.8 352.2,90.7 381.9,93.4 411.5,95.8" fill="none" stroke="#c9871f" stroke-width="2"/>
+<circle cx="233.8" cy="79.1" r="4" fill="#c9871f"/>
+<line x1="542" x2="560" y1="204" y2="204" stroke="#c9871f" stroke-width="3"/>
+<text x="566" y="208" fill="#1d1f24">segue_oportunidade_modelo · N* 75</text>
+<polyline points="115.2,59.6 144.9,63.7 174.5,67.9 204.1,72.0 233.8,75.9 263.4,79.2 293.0,83.0 322.6,86.0 352.2,89.1 381.9,91.7 411.5,94.5 441.1,97.3 470.8,99.5" fill="none" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="293.0" cy="83.0" r="4" fill="#2f9e57"/>
+<line x1="542" x2="560" y1="224" y2="224" stroke="#2f9e57" stroke-width="3"/>
+<text x="566" y="228" fill="#1d1f24">segue_oportunidade_uniforme · N* 77</text>
+<polyline points="174.5,65.8 204.1,69.9 233.8,73.5 263.4,76.9 293.0,79.7 322.6,83.1 352.2,86.4 381.9,89.3 411.5,91.8 441.1,94.3 470.8,96.9 500.4,99.3 530.0,101.4" fill="none" stroke="#c23f86" stroke-width="2"/>
+<circle cx="352.2" cy="86.4" r="4" fill="#c23f86"/>
+<line x1="542" x2="560" y1="244" y2="244" stroke="#c23f86" stroke-width="3"/>
+<text x="566" y="248" fill="#1d1f24">segue_oportunidade_embaralhado · N* 79</text>
+</svg>

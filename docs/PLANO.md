@@ -1,0 +1,1027 @@
+# Plano de execução até os primeiros resultados
+
+> Ordem do código a escrever, a meta visível de cada etapa e os testes que a comprovam.
+> Entregáveis: [ENTREGAVEIS.md](ENTREGAVEIS.md) · Requisitos: [REQUISITOS.md](REQUISITOS.md) · Visualização: [VISUALIZACAO.md](VISUALIZACAO.md)
+
+**Primeiro resultado do projeto:** para o perfil `ride_hailing` na grade sintética, o comando
+`urbansim size` devolve **N\* com IC de 95%**, a curva atendimento × frota e o replay N\*−1 contra N\*
+no navegador, com a suíte de verificação passando.
+
+## 1. Sequência
+
+```mermaid
+flowchart TD
+    E0["E0 Configuração e pacote-alvo"] --> E1["E1 Cenário em YAML"]
+    E1 --> E2["E2 EventLog e correção do tempo ocupado"]
+    E2 --> E3["E3 DecisionScheduler"]
+    E3 --> E4["E4 Aquecimento e janela de pico"]
+    E4 --> E5["E5 Réplicas com IC"]
+    E5 --> E6["E6 Verificação V1, V3, V5"]
+    E2 --> E7["E7 Replay na grade"]
+    E6 --> G0{{"Portão M0"}}
+    E7 --> G0
+    G0 --> E8["E8 Perfis de serviço e varredura de N"]
+    E8 --> E9["E9 N* por bisseção, piso offline,<br/>faixa analítica, V2 e V4"]
+    E9 --> E10["E10 Primeiro resultado"]
+    E10 --> G1{{"Portão M1"}}
+```
+
+E7 (replay) depende só do log (E2) e pode ser feito em paralelo com E3–E6.
+
+## 2. Etapas
+
+Cada etapa tem uma **meta visível** (algo que você roda e vê) e **testes unitários** que viram parte da
+suíte. Nenhuma etapa termina com teste falhando.
+
+| Etapa | Entregável | O que eu escrevo | Meta visível | Testes unitários |
+| --- | --- | --- | --- | --- |
+| **E0** | P3–P6 | Configuração do ruff e do pytest (marcador `verification`); extras no `pyproject`; `pyyaml` e `pydantic`; mover os módulos atuais para o pacote-alvo (ARQUITETURA §6) sem mudar comportamento | `uv run ruff check` limpo; `uv run pytest` com os 5 testes atuais passando | Os 5 testes existentes, intocados |
+| **E1** | M0.4 | `experiments/scenario.py` (modelo pydantic), `scenarios/base.yaml`, `urbansim run <cenario.yaml>` | `uv run urbansim run scenarios/base.yaml` imprime os KPIs | Arquivo válido carrega; campo desconhecido é rejeitado; `7:30` é rejeitado; mesmo arquivo e semente dão resultado idêntico |
+| **E2** | M0.3, parte do M0.1 | `core/eventlog.py` com trechos (estado, início, fim, rota) e pedidos; KPIs calculados a partir do log; tempo ocupado contado por trecho até o horizonte (corrige o bug de `busy_min`) | `urbansim run` salva o log em `outputs/` | KPIs pelo log iguais aos KPIs diretos; trechos de cada veículo contíguos e sem sobreposição; todo pedido termina num estado final; utilização inclui viagens em andamento no horizonte |
+| **E3** | M0.6 | `core/scheduler.py` com decisão por evento, periódica e autoagendada; `nearest` e `batch` migram para ele | Mesmos KPIs de antes | Teste de referência: o log de E2 (hash) não muda depois da migração, para as duas políticas |
+| **E4** | M0.1 | `analysis/warmup.py` (MSER-5); janela de medição separada do pico (D4) | `urbansim run` informa o aquecimento detectado | MSER-5 acha o corte numa série sintética com transiente conhecido; KPIs estáveis ao alongar o aquecimento |
+| **E5** | M0.5 | `experiments/replications.py`: réplicas adaptativas até a meia-largura do IC ficar abaixo da tolerância | `urbansim run --ci` imprime KPI ± meia-largura e quantas réplicas foram usadas | Para ao atingir a tolerância; respeita o mínimo de 10 e o máximo de 200; cobertura do IC próxima de 95% numa distribuição conhecida |
+| **E6** | M0.2 (parte) | `verification/` com V1 (Erlang C: tempo de viagem zero, serviço exponencial, sem desistência), V3 (Lei de Little), V5 (sementes comuns) | `uv run pytest -m verification` passa | V1 em ρ = 0,5, 0,8 e 0,9; V3 com erro ≤ 2%; V5: mesmos pedidos para qualquer N |
+| **E7** | M0.7 | Exportador do log para JSON e `viewer/replay.html` (Canvas) | Abrir o HTML e ver os carros andando na grade, com o par N\*−1 contra N\* lado a lado | O JSON segue o esquema; a interpolação de posição em Python (referência do visualizador) bate nos instantes de início e fim do trecho |
+| **E8** | M1.3, M1.1 | `sizing/profiles.py` com os três perfis (DECISOES.md); `urbansim sweep` varre N | Tabela e gráfico atendimento × N para três níveis de demanda | Cada perfil valida a própria meta; curva monótona dentro do IC nos três cenários |
+| **E9** | M1.2, M1.5, M1.6, V2, V4 | `sizing/fleet_sizer.py` (bisseção com sementes comuns), `sizing/offline_bound.py` (Vazifeh), `sizing/analytic.py` (faixa inicial) | `urbansim size --profile ride_hailing` imprime N\* com IC, o piso offline e a faixa analítica | Bisseção acha o N exato num oráculo sintético monótono; piso offline igual à força bruta em instâncias pequenas; N_offline ≤ N\*; faixa contém N\* ou registra o alargamento; V2: inclinação perto de 2/3 |
+| **E10** | Primeiro resultado | Relatório simples em `outputs/` (Markdown e gráfico) e o replay N\*−1 contra N\* | O primeiro resultado descrito no topo | Teste de ponta a ponta com cenário pequeno e rápido |
+
+## 3. Como cada etapa anda
+
+```mermaid
+flowchart LR
+    A["Meta visível<br/>da etapa"] --> B["Escrevo o código"]
+    B --> C["Escrevo os testes"]
+    C --> D{"pytest e ruff<br/>passam?"}
+    D -->|"não"| B
+    D -->|"sim"| E["Rodo a meta visível<br/>e registro a saída"]
+    E --> F["Um commit por etapa"]
+    F --> G["Resumo curto para você"]
+```
+
+- **Um commit por etapa**, com a saída da meta visível no resumo.
+- **Paradas para sua revisão:** no portão M0 (depois de E6 e E7) e no portão M1 (depois de E10). Entre os
+  portões eu sigo de etapa em etapa, a menos que você peça para parar antes.
+- Se um teste revelar um erro de modelagem (não de código), eu paro e explico antes de mudar o modelo.
+
+## 4. Premissas e ajustes ao plano anterior
+
+- **Tolerâncias (P2):** uso os valores propostos em REQUISITOS §6 como **provisórios**. Eles ficam num só
+  lugar do código, para que a sua decisão final mude um único arquivo.
+- **Portão M0:** o ENTREGAVEIS.md pede V1–V5 antes do M1, mas V2 (escala com a demanda) precisa de N\* e
+  V4 precisa do piso offline. Proposta: V1, V3 e V5 no portão M0; V2 e V4 entram em E9.
+- **V1 exige um modo de teste** do motor: tempo de viagem zero e duração de serviço exponencial. É uma
+  opção do cenário, não um motor separado.
+- **Fora deste plano:** camada de custo (M1.4) e tudo do M2 em diante. Entram depois do primeiro resultado.
+
+## 5. Execução (24/11/2026)
+
+Feita de forma autônoma durante a noite, uma etapa por commit. Todas as metas visíveis foram rodadas.
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| E0 | `6a90d94` | Pacote-alvo, ruff, marcador `verification`, extras declarados |
+| E1 | `701b6b4` | `urbansim run scenarios/base.yaml`; cenário inválido é rejeitado com mensagem |
+| E2 | `a1911f9` | EventLog com rota por trecho; KPIs só pelo log; bug de `busy_min` corrigido |
+| E3 | `b85c4c7` | DecisionScheduler; hash do log idêntico ao da E2 nas duas políticas |
+| E4 | `d42dbb5` | MSER-5 corta 15–35 min no cenário estacionário |
+| E5 | `db3a49f` | `urbansim run --ci`: IC de 95% com réplicas adaptativas |
+| E6 | `b6bda9f` | `urbansim verify`: V1 passa em ρ = 0,5, 0,8 e 0,9; V3 e V5 passam |
+| E7 | `28a3961` | `urbansim replay`; o JS do visualizador é testado no Node contra o log |
+| E8 | `ee0a55a` | `urbansim sweep`: curva monótona; meta cumprida a partir de ~115–120 veículos |
+| E9 | `4e9be58` | `urbansim size`: N\* com IC, piso de Vazifeh, faixa analítica, V2 e V4 |
+| E10 | este commit | Relatório completo em [resultados/base_ride_hailing/](resultados/base_ride_hailing/relatorio.md) |
+
+### Primeiro resultado
+
+Perfil `ride_hailing` no cenário base (cidade sintética de 10 × 10 km, pico de 168 pedidos/h, despacho
+guloso sem rebalanceamento):
+
+```mermaid
+flowchart LR
+    C["Carga oferecida<br/>44 veículos"] --> P["Piso com futuro conhecido<br/>55 veículos"]
+    P --> N["N* = 113<br/>IC 95% [111, 116]"]
+    P -. "lacuna de 58 veículos:<br/>o que o M2 pode disputar" .-> N
+```
+
+### O que a execução revelou (para discutir)
+
+1. **A precisão de ±1 veículo (P2) não é atingível neste cenário com 200 réplicas.** A curva de espera p90 é
+   plana perto da meta (cai cerca de 0,06 min por veículo), então o IC de N\* ficou em ±2,5. Opções: aceitar
+   ±3 veículos (≈ 2,5% de N\*), subir o máximo de réplicas ou mudar o critério. Decisão sua na P2.
+2. **A faixa analítica errou feio: (41, 84) contra N\* = 113.** O guloso sem rebalanceamento deixa muitos
+   carros livres na periferia (origens no centro, destinos uniformes); a utilização em N\* é de só 44%. O
+   alargamento funcionou e foi registrado. Isso também diz que o rebalanceamento (M2.2) deve ser o primeiro
+   eixo do M2.
+3. **V2 foi reformulada.** A escala λ^(2/3) de Besbes vale para frota escolhida por custo; com meta fixa de
+   espera ela não precisa aparecer. A V2 agora testa a lei de busca que gera o 2/3 (inclinação medida −0,43;
+   teoria −0,5). Ver ARQUITETURA §5.
+4. **O piso de Vazifeh é reportado, não exigido.** Com atraso igual à meta p90, ele não é um limite garantido
+   (a meta tolera desistências e 10% de atrasos). A V4 usa uma versão garantida: reencadear as viagens
+   realizadas (79 ≤ 113).
+5. **A grade de 1 km quantizava a espera** em degraus de 2,4 min, e a meta de 7 min caía no meio de um degrau.
+   O cenário base passou a quadras de 500 m.
+6. **N\*−1 contra N\* quase não se distingue numa réplica.** Por isso o relatório traz também o replay de
+   contraste (frota claramente pequena contra N\*), que mostra filas e desistências.
+7. **Custo computacional:** 11.000 simulações em cerca de 6 minutos com 12 processos. Dentro da proposta de
+   ≤ 10 min por N\* (RNF).
+
+### Pendências deixadas para você
+
+- **P2:** aprovar as tolerâncias, em especial a precisão de N\* (item 1).
+- Olhar os dois replays e dizer se o visual ajuda a ler o resultado.
+- Escolher o próximo eixo do M2. A recomendação é o rebalanceamento (M2.2), pelo item 2.
+
+## 6. Próxima fase: o motorista como agente (E11–E15)
+
+> Aprovada em 24/11/2026, com a zona mediadora desde o início ([MULTIAGENTE.md](MULTIAGENTE.md)) e a
+> precisão de N\* de ±3 veículos (P2).
+
+Hoje o veículo é uma **entidade passiva**: quando fica livre, para onde deixou o passageiro e espera ser
+chamado. O único que decide é o despachante. Esta fase dá ao motorista **uma** decisão própria, a mais
+importante para o N\*: **para onde ir quando está livre.** É a causa provável da utilização de 44% (item 2 da
+§5): os carros livres se acumulam na periferia e ninguém volta para o centro, onde nascem os pedidos.
+
+**Fora desta fase, de propósito:** aceitar ou recusar corrida, turnos (M3.1), passageiros que escolhem,
+várias plataformas. Esses são os degraus D2 a D4 do [MULTIAGENTE.md](MULTIAGENTE.md).
+
+### 6.1 O ciclo de decisão do motorista
+
+```mermaid
+flowchart TD
+    D["Deixa o passageiro"] --> L["Fica livre"]
+    L --> Z["Zona mediadora<br/>(rodada a cada 30 s)"]
+    Z --> O["Observação do motorista:<br/>pedidos recentes por zona<br/>e, conforme o comportamento,<br/>carros livres por zona"]
+    O --> B{"Comportamento decide"}
+    B -->|"ficar"| W["Espera parado"]
+    B -->|"ir para a zona Z"| R["Reposicionando<br/>(novo estado no log)"]
+    W -->|"5 min sem corrida"| Z
+    R -->|"chegou sem corrida"| Z
+    W -->|"despachante chama"| P["Indo buscar"]
+    R -->|"despachante chama:<br/>termina a quadra e vai"| P
+    P --> C["Ocupado"] --> D
+    B -.-> LOG[("EventLog: decisão,<br/>motivo, o que observou")]
+```
+
+Regras de projeto que valem agora e permitem escalar depois:
+
+1. **O comportamento recebe uma observação, não o estado inteiro.** O motorista não sabe o futuro nem onde
+   está cada carro; no máximo vê totais por zona.
+2. **A zona resolve conflitos.** Na mesma rodada, as decisões são tomadas em ordem sorteada, e cada uma já
+   enxerga as intenções anteriores: quem vê a oferta não corre para uma zona que acabou de encher.
+3. **Toda decisão vai para o log**, com o motivo e o que foi observado. O replay mostra o porquê.
+4. **Aleatoriedade própria:** cada motorista e a zona mediadora têm correntes de números aleatórios
+   separadas da demanda e da frota. Com o comportamento `parado`, nada muda no motor (mesmo hash da E2).
+
+### 6.2 Etapas
+
+| Etapa | O que eu escrevo | Meta visível | Testes unitários |
+| --- | --- | --- | --- |
+| **E11** Interface de agente e zona | `agents/`: `DriverBehavior.on_idle(obs, rng)` devolvendo ficar ou ir para uma zona; `ZoneGrid` (zonas de 1,5 km, 7 × 7 no cenário base); `ZoneMediator` com rodadas; estado de trecho `repositioning` (o carro termina a quadra antes de atender); registro `Decision` no EventLog; seção `drivers:` no YAML | Com `parado`, tudo igual a hoje | **Hash do log idêntico ao da E2** com `parado`; carro chamado no meio do reposicionamento parte do nó onde está; trechos contíguos; km de reposicionamento contam como km vazio; V1–V5 passam |
+| **E12** Replay das decisões | Replay v2: estado `reposicionando`, linhas de intenção, mapa de calor do que o motorista vê, ficha do agente ao clicar, livres no centro × periferia (VISUALIZACAO §6) | Abrir o HTML e clicar num carro | O JSON v2 segue o esquema; os contadores do JS batem com o log; um log sem decisões ainda abre |
+| **E13** V6: equilíbrio em duas zonas | Mercado estático de zonas (sem SimPy) e um cenário de brinquedo com duas zonas de demanda | `urbansim verify` mostra a V6 | Com oferta visível, os livres se dividem na razão λ₁/λ₂ (equilíbrio de Wardrop); sem oferta visível, todos vão para a zona mais quente (manada) |
+| **E14** Dois motoristas | `segue_demanda` (vê só pedidos) e `segue_oportunidade` (vê pedidos e carros livres), escolha logit com temperatura | Replay lado a lado: manada × equilíbrio, mesmo N, mesma semente | Num brinquedo com toda a demanda num canto, os livres convergem para lá; mesma semente dá o mesmo log |
+| **E15** N\* e preço da anarquia | `plataforma`: rebalanceamento central por problema de transporte (M2.2); `urbansim compare` roda o N\* de cada comportamento | Tabela com o N\* de `parado`, dos dois motoristas e da plataforma; preço da anarquia | O rebalanceamento conserva veículos; V4 continua valendo; teste de ponta a ponta pequeno |
+
+### 6.3 O que espero ver (hipóteses, não promessas)
+
+- **N\* cai** em relação a 113, e a utilização sobe acima de 44%. Quanto cai é justamente a pergunta.
+- **Manada** com `segue_demanda`: todos correm para o centro e deixam buracos na periferia.
+- **Mais km vazio:** reposicionar custa quilômetros. O relatório mostra a troca entre frota menor e km rodado.
+- A plataforma deve ganhar do motorista autônomo, porque coordena. A razão entre os dois N\* é o **preço da
+  anarquia**.
+
+### 6.4 Riscos
+
+- **Desempenho:** as decisões só acontecem nas rodadas da zona, para carros livres. Precisa ser medido contra
+  os 6 min por N\* de hoje.
+- **Calibração:** memória de 15 min, zonas de 1,5 km, rodada de 30 s, reconsideração a cada 5 min e temperatura
+  do logit são escolhas minhas. Ficam no YAML, não fixas no código.
+- **Interrupção no meio da rota:** é o ponto delicado do motor (E11). Por isso o hash da E2 é o primeiro teste.
+
+### 6.5 Depois: vários agentes atuando entre si (não agora)
+
+A escada D1–D4 (zona mediadora, mais tipos de agente, várias plataformas, aprendizado) está em
+[MULTIAGENTE.md](MULTIAGENTE.md). As etapas E11 a E15 são o degrau D1.
+
+## 7. Execução da fase de agentes (24/11/2026)
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| Docs | `ca2b600` | Plano revisado, [MULTIAGENTE.md](MULTIAGENTE.md), precisão de N\* de ±3 (P2) |
+| E11 | `b5f2ebe` | Zona mediadora, estado `repositioning`, decisões no log; com `parado`, hash idêntico ao da E2 |
+| E12 | `ed842b7` | Replay v2: intenções, mapa de calor, ficha do motorista, livres centro × periferia |
+| E13 | `367b823` | V6 passa: mercado estático 30:10 (esperado 30:10); simulação 2,71 e 2,65 (meta 3 ± 35%) |
+| E14 | `02f1085` | `segue_demanda` e `segue_oportunidade`; replay lado a lado por comportamento |
+| E15 | este commit | `plataforma` (problema de transporte) e `urbansim compare` |
+
+### Resultado: N\* por comportamento
+
+O `parado` deu 111 aqui e 113 na §5: a diferença está dentro dos ICs (agora a parada é em ±3, não ±1).
+Cenário base, perfil `ride_hailing`, mesmas sementes. Relatório em
+[resultados/base_ride_hailing_agentes/](resultados/base_ride_hailing_agentes/relatorio.md).
+
+| Comportamento | N\* | IC 95% | Utilização em N\* | Km reposicionando | Réplicas por N |
+| --- | --- | --- | --- | --- | --- |
+| `parado` | **111** | [108, 114] | 45% | 0% | 160 |
+| `segue_demanda` | **102** | [99, 106] | 49% | 36% | 200 |
+| `segue_oportunidade` | **79** | [76, 81] | 65% | 27% | 10 |
+| `plataforma` | **80** | [78, 83] | 63% | 34% | 10 |
+
+```mermaid
+flowchart LR
+    P["parado<br/>N* = 111"] -->|"−9: o motorista<br/>vê só os pedidos"| D["segue_demanda<br/>N* = 102"]
+    D -->|"−23: ele vê também<br/>os carros livres"| O["segue_oportunidade<br/>N* = 79"]
+    O -.->|"empate (ICs se sobrepõem)"| PL["plataforma<br/>N* = 80"]
+```
+
+### O que a execução revelou (para discutir)
+
+1. **Reposicionar corta cerca de 29% da frota** (111 → 79), e quase todo o ganho vem de o motorista enxergar
+   os outros carros livres. Ver só a demanda dá −9; ver a oferta dá −32. Confirma a leitura do item 2 da §5.
+2. **Preço da anarquia ≈ 1 (79 / 80 = 0,99), contra a minha hipótese.** A plataforma desta fase é uma regra
+   simples: divide os livres na proporção da demanda. Os motoristas que veem a oferta chegam sozinhos a esse
+   mesmo equilíbrio (é o que a V6 mede), então empatam. Uma plataforma que antecipe a demanda ou pese o tempo
+   de busca pode ganhar; isso ainda não foi testado. Conclusão honesta: com esta régua, coordenar não custou
+   nem rendeu carros.
+3. **A manada é real, mas depende da escala.** Em `segue_demanda` a curva centro × periferia oscila no
+   replay, e o N\* só cai 9. Na V6b, a manada apareceu com demanda baixa (razão 4,99) e sumiu com demanda alta
+   (1,82): ela só acontece quando a fila que o motorista não vê pesa mais que o deslocamento. A hipótese
+   inicial da E13 ("todos vão para a zona quente") virou informação reportada, não critério.
+4. **Mais km vazio:** a fatia de km sem passageiro sobe de 20% para 40–48%. A frota menor roda mais vazia;
+   entra na camada de custo (M1.4) quando ela existir.
+5. **Custo:** 29.850 simulações em 108 min. `segue_demanda` levou ~70 min sozinho (200 réplicas, 20 mil
+   simulações), acima da proposta de ≤ 10 min por N\*. `segue_oportunidade` e `plataforma` atingiram ±3 com
+   10 réplicas, em cerca de 1 min cada. Uma réplica com agentes custa ~0,3 s, contra 0,05 s parada.
+6. **Ressalva de precisão:** os N\* de `segue_oportunidade` e `plataforma` vêm de 10 réplicas (a curva é
+   íngreme perto da meta e o IC fecha cedo). Estão dentro da tolerância aprovada, mas são os resultados com
+   menos réplicas da tabela.
+
+### Pendências deixadas para você
+
+- Olhar os replays de `docs/resultados/agentes/` e `docs/resultados/base_ride_hailing_agentes/` (clique nos
+  carros para abrir a ficha).
+- Decidir se a plataforma deve ficar mais esperta (antecipar demanda, pesar tempo de busca) antes de concluir
+  sobre o preço da anarquia, ou se seguimos para o degrau D2 (aceitar e recusar corridas).
+- As demais tolerâncias da P2 seguem provisórias.
+
+## 8. Próxima fase: uma plataforma mais esperta (E16–E19)
+
+> Aprovada em 25/11/2026 (opção 1 da §7). Pergunta: o preço da anarquia de 0,99 é real ou é a régua fraca?
+
+A plataforma da E15 tem quatro limitações. Cada uma vira um **componente que se liga no YAML**, para medir
+quanto cada um rende de carros (escada de ablação), em vez de trocar tudo de uma vez e não saber o que
+funcionou.
+
+| # | Limitação da E15 | Componente | Parâmetro (`drivers.platform`) |
+| --- | --- | --- | --- |
+| A | Olha para trás: demanda dos últimos 15 min, ruidosa (≈ 30 pedidos em 49 zonas) e atrasada na subida do pico | **Previsão da demanda** nos próximos `horizon_min` | `forecast: memoria \| historico \| modelo` |
+| B | Só conta os carros livres; ignora os ocupados que vão desembarcar logo | **Oferta que vai chegar**: carros que ficam livres em até `horizon_min`, na zona do destino | `count_incoming: true` |
+| C | Alvo proporcional à demanda (s ∝ λ) | **Alvo pela espera**: minimiza Σ λ·√(área/s), o que dá s ∝ λ^(2/3) | `target_exponent: 0.667` |
+| D | Manda o carro preencher qualquer déficit, mesmo a 20 min de distância | **Corte de deslocamento**: vaga mais longe que o corte não é oferecida | `max_travel_min: 10` |
+
+A **previsão** tem três níveis, do realista ao otimista:
+
+- `memoria`: o de hoje (contagem dos últimos 15 min);
+- `historico`: a divisão espacial vem de **todos** os pedidos vistos desde o início (aprende o padrão da
+  cidade); o total vem da memória recente. Nada que uma plataforma real não tenha;
+- `modelo`: a plataforma conhece a **intensidade** da demanda (perfil horário e pesos do centro), mas não os
+  pedidos. É uma previsão perfeita da média, não do futuro: o limite do que previsão pode render.
+
+### 8.1 Informação ou coordenação?
+
+Se a plataforma ganhar só porque prevê melhor, o ganho é de **informação**, não de coordenação. Por isso a
+previsão é uma opção do mediador (`drivers.demand_view`), que vale também para os motoristas: o
+`segue_oportunidade` pode enxergar o mesmo mapa previsto. A comparação justa é com a **mesma informação**.
+
+```mermaid
+flowchart LR
+    subgraph INFO["Informação (vale para todos)"]
+        A["A · previsão<br/>memoria → historico → modelo"]
+    end
+    subgraph COORD["Coordenação (só a plataforma)"]
+        B["B · conta quem vai chegar"]
+        C["C · alvo pela espera"]
+        D["D · corte de deslocamento"]
+    end
+    A --> M["segue_oportunidade<br/>com a mesma previsão"]
+    A --> P["plataforma v2"]
+    B --> P
+    C --> P
+    D --> P
+    M --> R["Preço da anarquia justo =<br/>N* motorista / N* plataforma,<br/>mesma informação"]
+    P --> R
+```
+
+### 8.2 Etapas
+
+| Etapa | O que eu escrevo | Testes unitários |
+| --- | --- | --- |
+| **E16** Previsão no mediador | `demand_view` (`memoria`, `historico`, `modelo`) e `horizon_min` em `drivers:`; `demand_per_min()` passa a vir da previsão escolhida | Com `memoria`, hash idêntico ao da E15; `modelo` soma a taxa do perfil e reparte pelos pesos do centro; `historico` converge para os pesos do modelo com muitos pedidos |
+| **E17** Plataforma v2 | Componentes B, C e D em `drivers.platform`; os padrões reproduzem a E15 | Com os padrões, log idêntico ao da E15; quem chega conta na zona do destino; expoente 1 = v1; nenhuma vaga além do corte; conserva veículos; V4 |
+| **E18** Escada de ablação | `urbansim compare --variants scenarios/variantes_plataforma.yaml`: cada variante é um nome e o que ela muda em `drivers:` | Variante sem mudanças = comportamento base; relatório lista as variantes |
+| **E19** Resultado | N\* de cada degrau (mín. 40 réplicas, para separar diferenças de poucos carros), preço da anarquia com a mesma informação, replay v1 × v2, docs | — |
+
+A escada da E18, todas no cenário base, perfil `ride_hailing`, mesmas sementes:
+
+1. `plataforma` (E15, régua);
+2. \+ A previsão `historico`; 3. \+ A previsão `modelo`;
+4. \+ B quem vai chegar; 5. \+ C alvo pela espera; 6. \+ D corte de deslocamento (= plataforma v2);
+7. controles: `segue_oportunidade` com `historico` e com `modelo`.
+
+### 8.3 O que espero ver (hipóteses, não promessas)
+
+- **A previsão é o componente que mais rende**: a memória de 15 min é ruidosa demais para 49 zonas.
+- **B evita mandar carros para onde outros já vão desembarcar**, menos km vazio.
+- **C e D rendem pouco em N\***, mas cortam km reposicionando.
+- Se o motorista com a mesma previsão empatar de novo com a plataforma v2, a conclusão fica mais forte:
+  neste cenário, **coordenar não rende carros; informação rende**.
+
+### 8.4 Riscos
+
+- **Diferenças menores que o IC** (±3): por isso o mínimo de 40 réplicas por degrau. Se ainda empatar, eu
+  reporto empate, não ganho.
+- **`modelo` é otimista** (conhece a intensidade verdadeira). Fica marcado como limite, não como resultado
+  operacional; o número operacional é o `historico`.
+
+## 9. Execução da plataforma mais esperta (25/11/2026)
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| Plano | `f22c158` | §8 |
+| E16–E17 | `57aeb71` | `demand_view` e componentes B, C e D; com os padrões, os logs da E15 se repetem idênticos |
+| E18 | `110af56` | `urbansim compare --variants` e [variantes_plataforma.yaml](../scenarios/variantes_plataforma.yaml) |
+| E19 | este commit | 10 variantes, 40 réplicas cada, 6.400 simulações em 9 min |
+
+Relatório: [resultados/base_ride_hailing_variantes_plataforma/](resultados/base_ride_hailing_variantes_plataforma/relatorio.md).
+Os parâmetros da v2 foram escolhidos num piloto com as sementes 100–129; o N\* usa as sementes 0–39.
+
+### Resultado: a escada
+
+| Variante | N\* | IC 95% | Km vazio | Km reposicionando |
+| --- | --- | --- | --- | --- |
+| `plataforma` (E15) | **77** | [76, 80] | 45% | 33% |
+| \+ A previsão `historico` | 76 | [75, 78] | 43% | 30% |
+| \+ A previsão `modelo` | 76 | [75, 78] | 43% | 30% |
+| \+ B quem vai chegar | 76 | [74, 77] | 41% | 28% |
+| \+ C alvo pela espera | 75 | [74, 76] | 41% | 28% |
+| \+ D corte de 15 min = **v2** | **75** | [73, 76] | **38%** | **24%** |
+| v2 com `historico` | 75 | [73, 76] | 38% | 24% |
+| `segue_oportunidade` | 77 | [75, 78] | 41% | 27% |
+| `segue_oportunidade` + `historico` | **75** | [74, 77] | **36%** | **22%** |
+| `segue_oportunidade` + `modelo` | 75 | [73, 77] | 36% | 21% |
+
+```mermaid
+flowchart LR
+    P1["plataforma E15<br/>N* = 77"] -->|"−2: previsão + B + C + D"| P2["plataforma v2<br/>N* = 75"]
+    M1["segue_oportunidade<br/>N* = 77"] -->|"−2: só a previsão historico"| M2["segue_oportunidade<br/>+ historico · N* = 75"]
+    P2 -.->|"preço da anarquia 75/75 = 1,00<br/>(pontual; IC pareado na §11)"| M2
+```
+
+### O que a execução revelou (para discutir)
+
+1. **O preço da anarquia continua em 1,00, agora com a régua forte.** A plataforma v2 ganha 2 carros da v1,
+   mas o motorista sozinho ganha os mesmos 2 carros só por receber a mesma previsão. Neste cenário,
+   **coordenar não rende carros; informação rende** (a última hipótese da §8.3, confirmada).
+
+   > **Corrigido na §11 (teste A/B pareado):** 1,00 é só a estimativa pontual. O IC pareado da coordenação vai
+   > de 0 a +2,7% (até 2 carros): o resultado é **inconclusivo**, não "coordenar não rende". E "informação rende"
+   > só passa no critério para a plataforma; para o motorista o IC toca o zero.
+2. **A informação que vale é o padrão espacial, não o oráculo.** `historico` (aprender com todos os pedidos
+   vistos) dá o mesmo N\* que `modelo` (a intensidade verdadeira). A memória de 15 min é que era ruidosa demais
+   para 49 zonas. Não é preciso supor uma previsão perfeita.
+3. **Os componentes de coordenação rendem km, não carros.** B, C e D juntos tiram 1 carro (dentro do IC), mas
+   cortam o km reposicionando de 33% para 24% e o km vazio de 45% para 38%. Isso entra na camada de custo (M1.4).
+   Ainda assim, o motorista com `historico` roda menos vazio que a plataforma v2 (36% contra 38%).
+4. **Com 40 réplicas, a régua da E15 deu 77, não 80.** Os 80 da §7 vinham de 10 réplicas; a diferença está
+   dentro dos ICs. Os degraus da escada são de 1 carro, abaixo da precisão de ±3: só as pontas (77 → 75) são
+   lidas como ganho, e mesmo elas com ICs que se tocam.
+5. **Por que a coordenação não rende aqui (hipótese, não testada):** com despacho pelo mais próximo e a
+   demanda concentrada no centro, o gargalo é a distância até o carro livre, e o equilíbrio de Wardrop dos
+   motoristas que veem a oferta já reparte os livres quase como a plataforma faria (V6). A coordenação deve
+   pesar mais com demanda que muda rápido no espaço (eventos, chuva) ou com motoristas que recusam corridas (D2).
+
+### Pendências deixadas para você
+
+- Testar a visualização: os replays `replay_plataforma_x_plataforma_v2.html` e
+  `replay_segue_oportunidade_modelo_x_plataforma_v2.html`.
+- Decidir o próximo degrau: um cenário em que a coordenação deveria render (demanda que se desloca), D2
+  (aceitar e recusar), ou a camada de custo (M1.4), onde B, C e D aparecem.
+
+## 10. Teste A/B com controle embaralhado, em quatro desenhos (E20–E23)
+
+> **Aprovado em 25/11/2026:** efeito mínimo de 1%; quatro desenhos (o principal, `centro_movel`, `demanda_baixa`
+> e `despacho_lote`). Pedido em 25/11/2026: IC pareado (1), controle embaralhado (3) e mais de um desenho.
+> Inspiração: `logistic-data-assesment` (bootstrap pareado da diferença relativa, efeito mínimo, controle
+> embaralhado, desenho principal e de sensibilidade, critério escrito antes de rodar).
+
+### 10.1 O que os projetos de referência fazem
+
+| Projeto | Réplicas e IC | Controle negativo | Mais de um desenho | Como expõe |
+| --- | --- | --- | --- | --- |
+| FleetPy | uma semente por cenário, sem IC | não | cenários são linhas de parâmetros; liga e desliga `op_repo_method` | `standard_eval.csv` por cenário; replay em pyplot |
+| AMoDeus | não documentado no repositório | não | cenários do MATSim | não documentado no repositório (o README aponta para o `amod`) |
+| amod-abm | uma rodada, médias | não | um cenário (Boston) | `print_results`, animação mp4 |
+| gnn-rl-for-amod | uma semente, sem IC | não | um cenário (NYC 4 × 4) | logs |
+| ridepy | não documenta sementes | não | `SimulationSet` com produto de parâmetros | parquet por rodada |
+| **logistic-data-assesment** | **bootstrap pareado nos cenários, diferença relativa** | **grafo embaralhado, como diagnóstico ou veto** | **desenho principal + dois de sensibilidade** | **linha de gate "passa / não passa" e tabela-resumo por desenho** |
+
+Leitura: os simuladores de frota mostram a política, mas não testam se a diferença é real. O padrão a copiar é o
+do `logistic-data-assesment`. A lição dele que mais pesa aqui: **com números aleatórios comuns, o IC pareado
+fica tão estreito que um efeito irrelevante passa**. Por isso o critério tem um efeito mínimo.
+
+### 10.2 IC pareado de ΔN\* (item 1)
+
+Hoje comparo dois N\* vendo se os ICs se sobrepõem. Com as mesmas sementes, o certo é sortear **as mesmas
+sementes para os dois braços** em cada linha do bootstrap e calcular N\*ₐ e N\*_b com elas:
+
+```mermaid
+flowchart LR
+    S["Sementes 0…R−1<br/>(as mesmas nos dois braços)"] --> B["Bootstrap: sorteia R sementes<br/>com reposição, 2.000 vezes"]
+    B --> A["N*ₐ com essas sementes<br/>(vizinhança de N*ₐ)"]
+    B --> C["N*_b com as mesmas sementes<br/>(vizinhança de N*_b)"]
+    A --> D["Δ relativa = (N*_b − N*ₐ) / N*ₐ"]
+    C --> D
+    D --> I["IC 95% da Δ"]
+```
+
+### 10.3 Controles embaralhados (item 3)
+
+O achado da §9 é "informação rende": o ganho vem do padrão espacial que o `historico` aprende. Dois controles
+testam isso, como o par "sem grafo / grafo embaralhado" do outro projeto:
+
+| Controle | O que a previsão vê | Se der o mesmo N\* que o `historico`, o ganho vinha de… |
+| --- | --- | --- |
+| `uniforme` | o total recente, dividido igualmente entre as zonas (nenhum padrão) | suavizar a memória ruidosa, não do padrão |
+| `embaralhado` | o padrão do `historico`, com as zonas permutadas (uma permutação fixa por réplica) | qualquer padrão estável, mesmo no lugar errado |
+
+### 10.4 Quatro desenhos (item 4)
+
+| Desenho | O que muda | Por que |
+| --- | --- | --- |
+| **principal** | cenário base | é o da §9; decide |
+| `centro_movel` | o centro da demanda anda de um canto para o outro ao longo do dia | padrão espacial que muda: o `historico` aprende o lugar errado; é onde coordenar e prever devem render |
+| `demanda_baixa` | 60 pedidos por hora em vez de 120 | onde a manada apareceu na V6b; poucos carros livres, a oferta pesa mais |
+| `despacho_lote` | despacho em lote (húngaro a cada 1 min) em vez do mais próximo | testa se o despachante esconde o efeito da coordenação |
+
+Variantes em cada desenho: `plataforma` (E15), `plataforma_v2` com `historico` e com `modelo`,
+`segue_oportunidade` com `memoria`, `historico` e `modelo`, e os dois controles nos dois comportamentos.
+Estimativa: 12 variantes × 4 desenhos, cerca de 1 h.
+
+### 10.5 Critério (registrado antes de rodar)
+
+Efeito mínimo de **1%** do N\* (cerca de 1 carro em 75), como no outro projeto. Todos com IC 95% pareado:
+
+| Pergunta | Passa se | Leitura se não passar |
+| --- | --- | --- |
+| **Q1.** A v2 ganha da plataforma E15? | (N\*_v2 − N\*_v1) / N\*_v1 com IC inteiro abaixo de −1% | o ganho de 2 carros da §9 era ruído |
+| **Q2.** A informação rende? | `historico` contra `memoria` com IC abaixo de −1%, nos dois comportamentos | — |
+| **Q2-veto.** O ganho é do padrão espacial? | `historico` também vence `uniforme` **e** `embaralhado` com IC abaixo de −1% | se não vencer, o ganho é de suavizar, não do padrão; a frase "informação rende" da §9 muda |
+| **Q3.** A coordenação rende? | (N\*_motorista − N\*_plataforma) / N\*_plataforma com IC inteiro acima de +1%, com a mesma informação | IC inteiro dentro de [−1%, +1%] = **empate demonstrado**; IC que cruza ±1% = inconclusivo |
+
+Decide o desenho principal. Os outros três são relatados ao lado e dizem se a conclusão generaliza; uma
+conclusão que muda de sinal entre desenhos vira achado, não é escondida.
+
+### 10.6 Etapas
+
+| Etapa | O que eu escrevo | Testes unitários (com controle negativo) |
+| --- | --- | --- |
+| **E20** IC pareado | `paired_delta(a, b)`: bootstrap com as mesmas linhas de sementes nos dois braços; o `compare` guarda os KPIs por semente na vizinhança de cada N\* | Δ de uma variante contra ela mesma é exatamente 0; com braços **despareados** (sementes trocadas) o IC fica mais largo que o pareado |
+| **E21** Controles | `demand_view: uniforme` e `embaralhado` | `uniforme` dá a mesma demanda em todas as zonas; `embaralhado` preserva o conjunto de frações e muda o lugar; a mesma semente dá a mesma permutação |
+| **E22** Desenhos | `demand.center_path` (centro interpolado entre as horas) e os cenários `centro_movel.yaml`, `demanda_baixa.yaml` e `despacho_lote.yaml`; `compare` com vários desenhos e um resumo | sem `center_path`, a demanda é idêntica à de hoje (hash); o centro da hora h é a média das origens daquela hora |
+| **E23** Resultado | linha de gate por pergunta e por desenho; gráfico de floresta das Δ com IC; tabela-resumo; PLANO §11; README com o resultado negativo e o caminho até ele | — |
+
+## 11. Resultado do teste A/B (25/11/2026, quatro desenhos)
+
+A rodada foi interrompida pelo Claude Code por falta de memória da máquina durante o quarto desenho
+(`despacho_lote`). Os três primeiros terminaram e estão completos; o resumo com o gráfico de floresta só sai com
+os quatro. Relatórios: [base](resultados/base_ride_hailing_ab_plataforma/relatorio.md),
+[centro_movel](resultados/centro_movel_ride_hailing_ab_plataforma/relatorio.md),
+[demanda_baixa](resultados/demanda_baixa_ride_hailing_ab_plataforma/relatorio.md).
+
+Δ relativa de N\* com IC 95% pareado; critério da §10.5 (efeito mínimo de 1%).
+
+| Gate | Pergunta | **base (decide)** | centro_movel | demanda_baixa |
+| --- | --- | --- | --- | --- |
+| Q1 | A v2 ganha da E15? | **passa** −2,6% [−5,1; −2,6] | não passa +4,7% [+4,7; +8,2] | **passa** −8,0% [−11,8; −6,1] |
+| Q2m | A previsão rende para o motorista? | não passa −2,6% [−2,6; 0,0] | não passa +17,1% (piora) | não passa −4,1% [−7,8; 0,0] |
+| Q2m-u | … vence o controle sem padrão? | passa | não passa | não passa (empata com o uniforme) |
+| Q2m-e | … vence o embaralhado? | passa | não passa | não passa |
+| Q2p | A previsão rende para a plataforma? | **passa** −1,3% [−3,8; −1,3], **confirmado** pelos dois controles | não passa +6,0% (piora) | não passa −2,1% [−6,4; 0,0] |
+| Q3 | A coordenação rende (`historico`)? | não passa +0,0% [0,0; +2,7] | **passa** +7,9% [+4,5; +9,1] | não passa +2,2% [0,0; +6,8] |
+| Q3o | A coordenação rende (`modelo`)? | não passa +0,0% [0,0; +2,7] | não passa −3,7% [−5,0; −2,4] (o motorista ganha) | não passa +2,2% [0,0; +4,4] |
+
+### O que muda em relação à §9
+
+1. **"Coordenar não rende" estava forte demais.** No desenho principal, Q3 não passa, mas também não é empate:
+   o IC vai de 0 a +2,7%, ou seja, a coordenação pode valer até 2 carros. O preço da anarquia de 1,00 da §9 é
+   a estimativa pontual; o IC pareado não exclui um ganho pequeno da plataforma. Fica **inconclusivo**, não
+   "empate demonstrado".
+2. **"Informação rende" vale para a plataforma, não para o motorista, e só com o padrão estável.** No principal,
+   Q2p passa e os dois controles confirmam que o ganho vem do padrão espacial. Para o motorista, Q2m fica na
+   borda (IC até 0,0%) e não passa.
+3. **Com a demanda que se move, aprender o padrão atrapalha.** Em `centro_movel`, o `historico` aprende onde a
+   demanda *estava*: o motorista com `historico` precisa de 96 carros, contra 82 com a memória de 15 min e 78
+   com a previsão `modelo`. O controle embaralhado empata com o `historico` (o padrão aprendido vale tanto
+   quanto um padrão no lugar errado). Ali, a plataforma passa no Q3 (+7,9%) porque **limita o estrago** da
+   previsão errada; com a previsão certa (`modelo`), o motorista sozinho ganha da plataforma v2 (Q3o, −3,7%).
+4. **Com demanda baixa, a v2 rende de verdade** (Q1, −8%, 4 carros em 50), mas não pela previsão: para o
+   motorista, o `uniforme` empata com o `historico`, ou seja, o ganho é de suavizar a memória, não do padrão.
+5. **Leitura de conjunto:** a plataforma v2 é a melhor escolha onde a demanda tem padrão estável; nenhum
+   resultado mostra a coordenação rendendo com a previsão certa. A previsão é o fator que mais muda o N\* entre
+   desenhos, para o bem (padrão estável) e para o mal (padrão que anda).
+
+### 11.1 Quarto desenho: despacho em lote
+
+Rodado depois, sozinho, com 8 processos (7.000 simulações em 10 min); o resumo dos quatro foi montado com
+`urbansim ab-summary` a partir dos relatórios gravados: [resumo](resultados/ab_plataforma_ride_hailing_resumo/resumo.md),
+com o gráfico de floresta.
+
+| Gate | despacho_lote |
+| --- | --- |
+| Q1 A v2 ganha da E15? | **passa** −3,8% [−6,2; −3,8] |
+| Q2m A previsão rende para o motorista? | não passa −2,6% [−2,6; 0,0] (os dois controles passam) |
+| Q2p A previsão rende para a plataforma? | não passa −2,6% [−3,8; 0,0] |
+| Q3 A coordenação rende (`historico`)? | não passa +0,0% [0,0; +2,6] |
+| Q3o A coordenação rende (`modelo`)? | não passa +1,3% [0,0; +2,7] |
+
+**O despachante não esconde a coordenação:** com o húngaro em lote, o quadro é o do desenho principal. Q1 passa,
+a previsão fica na borda e a coordenação segue inconclusiva, com IC de 0 a cerca de +2,7%.
+
+### 11.2 Conclusão da fase (quatro desenhos)
+
+```mermaid
+flowchart TD
+    Q1["Q1 · v2 ganha da E15?"] -->|"passa em 3 de 4<br/>(base, demanda_baixa, despacho_lote)"| A["a v2 é a plataforma a usar<br/>quando a demanda tem padrão estável"]
+    Q1 -->|"falha no centro_movel"| B["com a demanda andando,<br/>o historico aprende o lugar errado"]
+    Q2["Q2 · a previsão rende?"] -->|"passa só para a plataforma no base,<br/>com os dois controles"| C["informação rende pouco<br/>e depende do padrão ser estável"]
+    Q3["Q3 · a coordenação rende?"] -->|"inconclusivo em 3 de 4,<br/>IC de 0 a +2,7%"| D["coordenar vale no máximo<br/>uns 2 carros, se valer"]
+    Q3 -->|"centro_movel: passa com historico,<br/>perde com modelo"| E["a plataforma limita o estrago<br/>da previsão errada"]
+```
+
+1. **A plataforma v2 economiza de 2 a 4 carros sobre a E15 em três desenhos** (−2,6% a −8%). Isso passa no
+   critério. A exceção é a demanda que anda, onde ela precisa de 4 carros a mais.
+2. **Coordenar continua sem ganho demonstrado.** Em nenhum desenho com padrão estável o IC fica acima de +1%;
+   em todos ele começa no zero. O ganho máximo compatível com os dados é de cerca de 2 carros em 75.
+3. **A previsão é a alavanca, e pode ser para o mal.** É ela que mais muda o N\*. Com padrão estável, ajuda pouco
+   (1 a 2 carros, na borda do critério); com padrão que anda, aprender o histórico custa até 18 carros.
+   Com a previsão certa (`modelo`), o motorista sozinho chega a 78, o melhor resultado do `centro_movel`.
+4. **Nota de leitura:** o N\* que aparece na linha do gate é o recalculado com as sementes comuns (o menor R
+   dos dois braços); por isso pode diferir em 1 ou 2 carros do N\* da tabela de variantes, que usa todas as
+   réplicas da variante.
+
+### Pendências deixadas para você
+
+- Decidir o próximo passo. Candidatos: uma previsão que esquece o passado (média móvel exponencial no lugar do
+  `historico`), que deveria ganhar no `centro_movel` sem perder no base; o degrau D2 (aceitar e recusar
+  corridas); ou a camada de custo (M1.4), onde os km a menos da v2 aparecem.
+
+## 12. Próxima fase: previsão que esquece e motorista que recusa (E24–E27)
+
+> Pedido em 25/11/2026: "teste os dois próximos passos" (os dois primeiros candidatos da §11.2). Mesmo
+> protocolo aprovado na §10: IC 95% pareado da diferença relativa, efeito mínimo de 1%, quatro desenhos, o
+> `base` decide. Critério registrado aqui antes de rodar.
+
+### 12.1 Previsão que esquece: `demand_view: recente`
+
+O `historico` pesa igual um pedido de 3 horas atrás e um de agora; no `centro_movel` isso custou até 18 carros.
+O `recente` mantém a divisão espacial como **média móvel exponencial**: cada pedido entra com peso 1, que
+decai como exp(−Δt / τ). O total continua vindo da memória de 15 min, como no `historico`.
+
+| τ | Comportamento |
+| --- | --- |
+| τ → 0 | vira a memória (só o que acabou de acontecer, ruidoso) |
+| τ → ∞ | vira o `historico` (tudo igual, atrasado quando a demanda anda) |
+
+**Escolha de τ** (antes de rodar o N\*): piloto com as sementes 100–129, τ ∈ {15, 30, 60, 120} min, no `base` (N = 75)
+e no `centro_movel` (N = 85); fica o τ com a menor soma das esperas p90 dos dois. As sementes do N\* (0–39)
+não entram.
+
+### 12.2 Motorista que recusa (degrau D2)
+
+Hoje todo motorista aceita a corrida que o despachante manda. No D2, **cada motorista tem um limite próprio de
+busca**: recusa a corrida se o tempo até o passageiro passar do limite dele. Os limites são sorteados uma vez por
+motorista, uniformes entre `reject_pickup_min` = [4, 12] min, com uma corrente aleatória própria (os mesmos
+limites em todas as variantes, como pede o pareamento).
+
+```mermaid
+flowchart LR
+    D["Despachante escolhe<br/>(mais próximo ou lote)"] --> A{"busca ≤ limite<br/>do motorista?"}
+    A -->|"sim"| P["Vai buscar"]
+    A -->|"não"| R["Recusa (evento no log)<br/>o par fica proibido"]
+    R --> D
+```
+
+O despachante tenta de novo na mesma decisão, sem os pares já recusados; um motorista não é chamado de novo
+para um pedido que recusou. Assim um carro mais longe, mas com mais paciência, pode aceitar.
+
+**Por que importa (§9, item 5):** a hipótese era que a coordenação pesa mais quando o motorista recusa, porque
+a plataforma pode manter os carros perto da demanda e as buscas curtas.
+
+### 12.3 Critério (registrado antes de rodar)
+
+| Gate | Pergunta | a → b | Passa se |
+| --- | --- | --- | --- |
+| E1 | O `recente` corrige o `centro_movel`? (motorista) | `historico` → `recente` | Δ < −1% no `centro_movel` |
+| E1p | … e para a plataforma? | idem, plataforma v2 | Δ < −1% no `centro_movel` |
+| E2 | O `recente` não piora o `base`? (motorista) | `historico` → `recente` | **não inferioridade**: IC inteiro abaixo de +1% |
+| E2p | … e para a plataforma? | idem, plataforma v2 | não inferioridade |
+| E3 | O `recente` ganha da memória crua? | `memoria` → `recente`, motorista | Δ < −1% |
+| Q3r | A coordenação rende com o `recente`? | plataforma v2 → motorista | Δ > +1% |
+| D2a | A recusa custa carros? | motorista aceita → motorista recusa | Δ > +1% |
+| D2p | … e com a plataforma? | plataforma aceita → plataforma recusa | Δ > +1% |
+| Q3d | A coordenação rende quando o motorista recusa? | plataforma v2 recusa → motorista recusa | Δ > +1% |
+
+Todos os gates rodam nos quatro desenhos; E1 decide no `centro_movel` (é a pergunta dele) e os demais no `base`.
+O gate de não inferioridade é novo: `sentido: nao_pior`, passa se o IC ficar inteiro abaixo de +1%.
+
+### 12.4 Etapas
+
+| Etapa | O que eu escrevo | Testes unitários (com controle negativo) |
+| --- | --- | --- |
+| **E24** `recente` | `demand_view: recente`, `recency_tau_min`; piloto de τ | τ enorme reproduz o `historico`; τ minúsculo segue a última zona; o decaimento não depende da frequência das rodadas |
+| **E25** D2 | `drivers.reject_pickup_min: [lo, hi]`; `SystemState.forbidden`; os dois despachantes respeitam os pares proibidos; evento `rejected` no log | sem o campo, logs idênticos; limite infinito = ninguém recusa (hash igual); um pedido recusado por todos espera e desiste; nunca o mesmo par duas vezes; o mais próximo recusa e o seguinte aceita |
+| **E26** Gate `nao_pior` e variantes | `sentido: nao_pior`; `scenarios/ab_recente_recusa.yaml` | não inferioridade com IC [−3%, +0,5%] passa; com [−3%, +2%] não passa |
+| **E27** Rodada e resultado | quatro desenhos com 8 processos (para não faltar memória); resumo; PLANO §13 | — |
+
+**Piloto de τ (E24, sementes 100–129):** soma das esperas p90 (motorista e plataforma v2, `base` N = 75 e
+`centro_movel` N = 85): τ = 15 → 27,12; 30 → 27,29; 60 → 28,73; 120 → 30,06. **Fica τ = 15 min.** Com τ
+grande o `centro_movel` piora (8,65 min para o motorista com τ = 120), o mesmo defeito do `historico`.
+
+## 13. Resultado: previsão que esquece e motorista que recusa (25/11/2026)
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| Plano | `5dec5ff` | §12, critério registrado antes de rodar |
+| E24 | `532b243` | `demand_view: recente`; piloto escolheu τ = 15 min |
+| E25–E26 | `c4fb6db` | D2 (`reject_pickup_min`), pares proibidos nos despachantes, gate `nao_pior` |
+| E27 | este commit | 7 variantes × 4 desenhos, 19.320 simulações em 29 min (8 processos, sem faltar memória) |
+
+Resumo: [resultados/ab_recente_recusa_ride_hailing_resumo/](resultados/ab_recente_recusa_ride_hailing_resumo/resumo.md),
+com o gráfico de floresta e os relatórios de cada desenho.
+
+| Gate | Pergunta | base | **centro_movel** | demanda_baixa | despacho_lote |
+| --- | --- | --- | --- | --- | --- |
+| E1 | O `recente` corrige o `centro_movel`? (motorista) | — | **passa** −14,6% [−15,8; −11,8] | — | — |
+| E1p | … para a plataforma? | — | **passa** −6,7% [−8,0; −5,6] | — | — |
+| E2 | O `recente` não piora? (motorista) | **não passa** +1,3% [0,0; +2,7] | passa | não passa | não passa |
+| E2p | … para a plataforma? | **não passa** +1,3% [0,0; +2,7] | passa | não passa | não passa |
+| E3 | O `recente` ganha da memória crua? | não passa −1,3% [−1,3; +1,3] | não passa 0,0% | não passa −4,1% [−6,0; 0,0] | não passa |
+| Q3r | A coordenação rende com o `recente`? | não passa 0,0% [0,0; +2,7] | não passa −1,2% | não passa | não passa |
+| D2a | A recusa custa carros? (motorista) | **não passa** −1,3% [−2,7; 0,0] | não passa −2,1% | não passa | não passa |
+| D2p | … com a plataforma? | **não passa** −2,7% [−2,7; 0,0] | não passa **−2,2% [−3,4; −1,1]** | não passa | não passa |
+| Q3d | A coordenação rende com a recusa? | não passa +1,4% [−1,3; +2,7] | **passa** +8,0% [+5,6; +10,3] | não passa | não passa |
+
+(E1 só decide no `centro_movel`, a pergunta dele; nos outros desenhos a mesma comparação é a do E2.)
+
+### O que a execução revelou (para discutir)
+
+1. **O `recente` corrige o `centro_movel`, mas não sai de graça.** Ele devolve 14 carros ao motorista
+   (96 → 82) e 6 à plataforma (89 → 83). No desenho principal, porém, a não inferioridade **não passa**: o IC vai
+   de 0 a +2,7%, então esquecer pode custar até 2 carros onde o padrão é estável.
+2. **Com τ = 15 min, o `recente` virou a memória.** Ele não ganha da memória crua em nenhum desenho (E3), e no
+   `centro_movel` os dois dão o mesmo N\* (82). O piloto escolheu τ curto porque misturou um desenho que pede
+   memória longa com um que pede memória curta. **Nenhuma previsão vence nos dois:** o `historico` é a melhor com
+   padrão estável, a memória (ou o `recente`) com padrão que anda. O próximo passo natural é uma previsão que
+   detecte a mudança e escolha, em vez de uma média fixa.
+3. **A recusa não custa carros; o sinal é o contrário da hipótese.** Nenhum D2 passa no sentido registrado (custo
+   acima de +1%). As estimativas são todas ≤ 0, e no `centro_movel` a plataforma com recusa precisa de **menos**
+   carros, com IC inteiro abaixo de −1% (−2,2% [−3,4; −1,1]). Leitura: recusar buscas longas evita que um carro
+   passe 10 min indo buscar alguém que outro carro, logo ali, pegaria antes. É o mesmo efeito do limite de busca
+   do despacho em lote. Como o sentido não foi o registrado, isso fica como **achado a confirmar**, não como gate.
+4. **A coordenação continua sem ganho demonstrado com padrão estável**, agora também com recusa (Q3d, IC de
+   −1,3% a +2,7% no principal). O único lugar onde ela passa é o `centro_movel` com `historico` (+8%), o mesmo da
+   §11: a plataforma limita o estrago da previsão errada. A hipótese da §9 (coordenar rende mais quando o
+   motorista recusa) **não se confirma** no desenho principal.
+
+### Pendências deixadas para você
+
+- Decidir se vale uma **previsão que detecta mudança** (por exemplo, compara `historico` e memória e usa a que
+  errou menos na última meia hora). É a única ideia que poderia passar no E2 e no E1 ao mesmo tempo.
+- Decidir se o achado 3 (recusar buscas longas reduz a frota) vira um teste registrado: gate com sentido `menor`
+  e uma grade de limites (por exemplo [2, 6], [4, 12], [8, 20] min).
+- A camada de custo (M1.4) continua pendente.
+
+## 14. Próxima fase: rede real versionada por município (E28–E32, M4.1)
+
+> Pedido em 25/11/2026: "versionamento de estruturas de ruas conforme delimitarmos a região". Escolhas do
+> usuário: **só a rede real versionada** (sem redes sintéticas), região **pelo nome do município**, primeira
+> cidade **Cachoeirinha, RS** (candidata do A2, por ter o Teu Bus).
+
+### 14.1 Etapa 0 (feita antes do plano)
+
+| Item | Cachoeirinha, RS | Grade de hoje |
+| --- | --- | --- |
+| Área | 43,8 km² | 100 km² |
+| Rede de carro do OSM (maior componente forte) | 2.916 cruzamentos, 7.673 trechos | 441 nós, 1.680 trechos |
+| Juntando cruzamentos a menos de 15 m | 2.065 cruzamentos, 6.136 trechos | — |
+| Extensão | 747 km | 420 km |
+| Quarteirão mediano | 74 m | 500 m |
+| Velocidade mediana (osmnx, a partir do `maxspeed` ou do tipo de via) | 38 km/h | 25 km/h |
+| Tipos de via | 70% residencial, 12% terciária, 12% secundária, 3% primária | — |
+| Download | 113 s (uma vez) | — |
+| Um Dijkstra (networkx) | 11 ms | — |
+
+Leitura: a rede cabe numa tabela de tempos pré-calculada (2.065² ≈ 4,3 milhões de pares, cerca de 17 MB em
+float32), o que mantém o despacho tão rápido quanto na grade. A velocidade do OSM é de fluxo livre e mais alta que
+a da grade; a questão A4 (tempo de viagem na rede real) começa aqui.
+
+### 14.2 O que é uma versão
+
+```mermaid
+flowchart LR
+    Q["Nome do município<br/>Cachoeirinha, RS"] --> F["urbansim network fetch<br/>(osmnx, OSM)"]
+    F --> C["Limpeza registrada<br/>maior componente forte,<br/>cruzamentos a menos de 15 m juntos,<br/>velocidades e tempos por trecho"]
+    C --> H["Conteúdo → sha256<br/>id da versão = 12 primeiros dígitos"]
+    H --> S[("networks/cachoeirinha-rs/&lt;id&gt;/<br/>rede.npz + manifesto.json")]
+    S --> Y["cenário YAML<br/>network: {kind: osm,<br/>place: cachoeirinha-rs,<br/>version: &lt;id&gt;}"]
+    Y --> L["Carregar confere o hash:<br/>se a rede mudou, recusa"]
+```
+
+- **Conteúdo** (`rede.npz`): coordenadas projetadas dos nós (km), trechos (origem, destino, comprimento,
+  velocidade, tempo) e o tipo de via. Sem dependência do osmnx para carregar.
+- **Manifesto** (`manifesto.json`): nome pesquisado, nome devolvido pelo OSM, data dos dados do OSM, versões do
+  osmnx e do networkx, parâmetros da limpeza, contagens, hash e a atribuição ODbL
+  ("© colaboradores do OpenStreetMap").
+- **Versão nova** quando o OSM muda ou quando a limpeza muda; o hash do conteúdo decide, não a data. Baixar de
+  novo sem mudança dá o mesmo id.
+- **Índice** `networks/index.json`: versões por município, com data e contagens. `urbansim network list` e
+  `urbansim network show <id>`.
+- Os arquivos vão para o git (algumas centenas de KB por versão); o cache bruto do osmnx não vai.
+
+### 14.3 O que muda no motor
+
+Hoje o motor supõe a grade em vários lugares: cada passo de rota leva o mesmo tempo, as zonas são blocos de nós,
+a demanda sorteia por coordenadas inteiras. A E28 isola isso numa **interface de rede**, que a grade e a rede
+real implementam:
+
+| Parte | Grade (hoje) | Rede real |
+| --- | --- | --- |
+| Tempo e distância entre nós | Manhattan | tabela pré-calculada (Dijkstra de todos os nós, scipy) |
+| Rota | anda em x e depois em y | caminho mínimo reconstruído pelos predecessores |
+| Tempo de cada passo da rota | constante | o do trecho (o reposicionamento anda trecho a trecho) |
+| Zonas da mediadora | blocos de k × k nós | quadrados de `zone_km` sobre as coordenadas projetadas |
+| Demanda | gaussiano em volta do centro da grade | gaussiano em volta do centro da cidade (o nó mais próximo do centroide, ou um ponto dado no YAML), σ em km |
+| Replay | coordenadas da grade | coordenadas em km (o mapa de fundo fica para o M4.6) |
+
+### 14.4 Etapas
+
+| Etapa | O que eu escrevo | Testes unitários (com controle negativo) |
+| --- | --- | --- |
+| **E28** Interface de rede | `Network` (protocolo); a grade passa a implementá-lo; motor, mediadora, zonas, demanda e replay usam só a interface; tempo por trecho no reposicionamento | **Todos os hashes de referência iguais** (grade, E15, agentes); V1–V6 passam |
+| **E29** Versões | `world/network/store.py`: salvar, carregar, conferir o hash; `urbansim network fetch/list/show`; manifesto e índice | Salvar e carregar dá o mesmo hash; mudar um byte faz o carregamento recusar; mesma rede baixada duas vezes = mesmo id; testes sem internet (grafo pequeno de mentira) |
+| **E30** Rede real | `RoadNetwork`: tabela de tempos e predecessores, rotas, sorteio de nós, pesos da demanda em km | Rota contígua e com o tempo da tabela; desigualdade triangular nos tempos; numa rede de mentira em forma de grade, os tempos batem com a `GridNetwork` |
+| **E31** Cachoeirinha | primeira versão baixada e commitada; `scenarios/cachoeirinha.yaml` (demanda escalada pela área); `urbansim run`, `sweep` e um N\* com `ride_hailing` | V3 (Little) e V4 passam na rede real; tempo por réplica medido (A4) |
+| **E32** Docs | ARQUITETURA, ENTREGAVEIS (M4.1), DECISOES (A4), PLANO §15 com o primeiro N\* numa cidade real | — |
+
+### 14.5 Escolhas que ficam no YAML (padrões propostos)
+
+- **Velocidade:** a do OSM (fluxo livre), com um fator `speed_factor` (padrão 1,0) para calibrar depois; a
+  alternativa é uma velocidade fixa igual à da grade.
+- **Demanda:** o mesmo gerador de hoje (taxa por hora e gaussiano), centrado no centroide da cidade, σ = um terço
+  do raio equivalente da área. Calibrar com dados do Teu Bus fica para o M4 (demanda calibrada).
+- **Limpeza:** maior componente forte, cruzamentos a menos de 15 m juntos.
+
+## 15. Resultado: a primeira cidade real (25/11/2026)
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| Plano | `641ddc2` | §14 e etapa 0 |
+| E28 | `ab116c3` | Interface de rede; todos os hashes de referência iguais |
+| E29–E30 | `873b1ea` | Versões com hash do conteúdo, `RoadNetwork`, `urbansim network` |
+| E31 | `c769a27` | Cachoeirinha `f0612278a808`, cenário, replay na rede real |
+| E32 | este commit | N\* em Cachoeirinha, docs |
+
+### O versionamento pegou um defeito na primeira tentativa
+
+Baixar Cachoeirinha duas vezes deu dois ids diferentes. As coordenadas e os trechos eram idênticos; só a
+velocidade e o tipo de via mudavam. O osmnx guarda os atributos de trechos juntados como lista montada de um
+conjunto, e a ordem de um conjunto de textos muda a cada execução do Python. A velocidade era imputada pelo
+primeiro tipo da lista. Corrigido ordenando as listas antes de imputar; com três sementes de hash diferentes, o
+id agora é sempre `f0612278a808`. É exatamente o que o hash do conteúdo existe para pegar.
+
+### N\* em Cachoeirinha (`ride_hailing`, 53 pedidos/h, velocidade do OSM)
+
+Relatórios: [comportamentos](resultados/cachoeirinha_ride_hailing_agentes/relatorio.md) (com replays na rede real),
+[teste A/B](resultados/cachoeirinha_ride_hailing_ab_plataforma/relatorio.md).
+
+| Variante | N\* | IC 95% | Réplicas |
+| --- | --- | --- | --- |
+| `parado` | **17** | [16, 18] | 10 |
+| `segue_demanda` | 15 | [14, 16] | 10 |
+| `segue_oportunidade` | 14 a 15 | [14, 15] | 10 e 40 |
+| `plataforma` (E15) | 14 a 15 | [14, 15] | 10 e 40 |
+| `plataforma_v2_historico` | 15 | [14, 15] | 40 |
+| `plataforma_v2_modelo`, `segue_oportunidade_modelo` | 14 | [14, 15] | 40 |
+| controles `uniforme` e `embaralhado` | 16 | [15, 17] | 40 |
+
+Piso de referência (futuro conhecido): 8,4 carros.
+
+### O que a execução revelou (para discutir)
+
+1. **Reposicionar rende aqui também, na mesma proporção:** de 17 para 14 ou 15 carros (−12% a −18%), contra −29%
+   na grade do base. A ordem dos comportamentos se mantém (parado > segue_demanda > segue_oportunidade ≈ plataforma).
+2. **Com frota de 15 carros, o efeito mínimo de 1% não discrimina nada.** Um carro já é 6,7%. Os ICs pareados
+   saem todos com largura de um carro, e nenhum gate de pergunta passa, nem o Q1 (v2 × E15). Os controles
+   `uniforme` passam (−6,2%), porque perder o padrão espacial custa um carro inteiro. **Para cidades pequenas, o
+   critério precisa ser em carros, não em porcentagem**, ou a demanda precisa ser maior. Fica para você decidir.
+3. **A cidade real é mais barata de simular que a grade:** 0,03 a 0,15 s por réplica, e a tabela de tempos de
+   todos os pares em 0,45 s. As 7.200 simulações das duas rodadas levaram 6 min com 8 processos.
+4. **A velocidade do OSM é otimista** (fluxo livre, mediana de 38 km/h). Com congestionamento, o N\* sobe. O
+   `speed_factor` está pronto para a calibração (A4).
+
+### Pendências deixadas para você
+
+- Decidir o critério para frotas pequenas (efeito mínimo em carros, por exemplo 1 carro, ou demanda maior).
+- Calibrar a demanda (Teu Bus) e a velocidade (`speed_factor`) de Cachoeirinha.
+- Baixar outras cidades: `urbansim network fetch --query "<município>, <estado>, Brasil" --place <nome>`.
+
+## 16. Próxima fase: validação com dados reais em Manhattan (F1, E33–E38)
+
+> Pedido em 25/11/2026 ("vamos seguir" com a F1 de [ALINHAMENTO.md](ALINHAMENTO.md)). Fontes:
+> [PESQUISA_LACUNAS.md](PESQUISA_LACUNAS.md). Tema 4: comparar o simulado com o real e devolver o que aprender.
+
+### 16.1 Etapa 0 (feita antes do plano): viagens de Uber e Lyft da TLC, setembro de 2026
+
+| Item | Valor |
+| --- | --- |
+| Arquivo | `fhvhv_tripdata_2026-09.parquet`, 510 MB, 20,99 milhões de viagens (o último mês publicado) |
+| Embarques em Manhattan (69 zonas da TLC) | 7,58 milhões (36%); 67% deles terminam em Manhattan |
+| Operadoras | Uber 77%, Lyft 23%; compartilhadas 1,1% |
+| **Espera pedido → carro no local** | **mediana 3,3 min, p90 8,7 min**, média 4,3 (`on_scene` preenchido em 100%) |
+| Espera pedido → embarque | mediana 4,3 min, p90 9,7 min |
+| Pedidos por hora, dia útil médio | mínimo 2.051 (3h), pico **14.186 (21h)**; 18h: 13.624 |
+| p90 da espera por hora | de 6,0 min (10h) a 10,1 min (17h) |
+| **Velocidade real das viagens** (dentro de Manhattan, mediana) | **11,5 km/h às 15h**, 21,1 km/h às 5h. O OSM supõe cerca de 32 km/h |
+| Concentração | as 5 zonas maiores fazem 16% dos embarques; as 20 maiores, 50% |
+| O que o dado não tem | desistências (só viagens feitas) e o número de motoristas ativos por hora |
+
+Três consequências para o plano:
+
+1. **Escala:** cerca de 9 mil pedidos por hora dentro de Manhattan pedem milhares de carros. O despacho de hoje
+   compara carro por carro em Python e não aguenta; uma etapa de desempenho (vetorizar com a tabela de tempos)
+   vem antes de qualquer validação.
+2. **A frota real não é observada.** Não dá para validar o N\* diretamente. A frota ativa vira **o único parâmetro
+   calibrado** (numa hora, por um número só, a espera média), e a validação olha o que **não** foi calibrado.
+3. **A velocidade do OSM está 2,5 vezes acima da real.** O `speed_factor` por hora sai do dado (cerca de 0,4 de
+   tarde).
+
+### 16.2 Desenho da validação
+
+```mermaid
+flowchart TD
+    D[("TLC set/2026<br/>viagens com pedido,<br/>carro no local, embarque")] --> S["Separar dias<br/>ímpares = calibrar<br/>pares = validar"]
+    S --> V["Velocidade por hora:<br/>speed_factor que faz o tempo<br/>da rede bater com trip_time"]
+    S --> T["Pedidos reais de um dia útil<br/>(traço: hora, zona de origem<br/>e de destino de cada pedido)"]
+    V --> SIM["Simulação em Manhattan<br/>rede OSM versionada"]
+    T --> SIM
+    SIM --> C["Calibrar UM número:<br/>a frota ativa às 18h que iguala<br/>a espera média observada"]
+    C --> VAL{"Validar o que não foi calibrado"}
+    VAL --> A["A · padrão espacial:<br/>espera média por zona,<br/>simulada × real"]
+    VAL --> B["B · forma da distribuição:<br/>p90 / mediana"]
+    VAL --> E["C · tempo de viagem nos dias<br/>de validação"]
+    VAL --> L["D · frota ocupada pela<br/>Lei de Little no dado × simulada"]
+```
+
+- **Recorte:** viagens com embarque e desembarque em Manhattan (67%); quem sai da ilha fica fora, e isso é
+  limitação declarada. Janela de 16h a 20h de um dia útil de validação, medição das 18h às 19h.
+- **Demanda por traço:** os pedidos reais do dia (hora do pedido, zona de origem, zona de destino), cada um
+  colocado num cruzamento sorteado dentro do polígono da zona. Sem desistência (o dado não tem).
+- **Rede:** Manhattan do OSM versionada (`urbansim network fetch`), com as zonas da TLC mapeadas para os cruzamentos.
+
+### 16.3 Critério (APROVADO em 25/11/2026, versão mais rigorosa, registrado antes de rodar)
+
+| Teste | O que compara | Passa se |
+| --- | --- | --- |
+| **A** Padrão espacial | espera média por zona (zonas com ≥ 200 pedidos na janela), simulada × real | correlação de Spearman ≥ 0,7 |
+| **B** Forma | p90 / mediana da espera, simulada × real (real: 8,7 / 3,3 = 2,6 no mês) | dentro de ±10% |
+| **C** Tempo de viagem | tempo de viagem simulado (rede + `speed_factor` da hora) contra `trip_time` dos dias de validação | erro relativo mediano ≤ 10% |
+| **D** Coerência | frota ocupada pela Lei de Little no dado (pedidos por minuto × duração média) contra a simulada | dentro de ±10% |
+| Controle negativo | os mesmos testes com as zonas de origem embaralhadas entre os pedidos | A precisa cair abaixo de 0,3 (senão o teste A não mede nada) |
+
+Se A ou B falharem, isso vira achado: o que o motor não captura (por exemplo, motoristas que se posicionam por
+conta própria, ou carros vindos de fora da ilha), e orienta a próxima rodada.
+
+### 16.4 Etapas
+
+| Etapa | O que eu escrevo | Testes unitários |
+| --- | --- | --- |
+| **E33** Manhattan | versão da rede; zonas da TLC (polígonos) → cruzamentos | toda zona com embarques tem ao menos um cruzamento; o mapeamento é determinístico |
+| **E34** Dados | `world/tlc.py`: leitura do Parquet (só as colunas usadas), recorte, espera, velocidade por hora, traço de um dia; demanda `kind: trace` no YAML | contagens batem com o pandas direto; traço preserva a hora de cada pedido; um arquivo pequeno de mentira nos testes |
+| **E35** Desempenho | despacho mais próximo e mediadora vetorizados sobre a tabela de tempos | **mesmos logs** que hoje nos cenários atuais (hashes); uma réplica de Manhattan na janela em menos de 1 min |
+| **E36** Velocidade | `speed_factor` por hora ajustado nos dias ímpares | aplicar o fator recupera o tempo mediano dos dias ímpares |
+| **E37** Validação | calibração da frota às 18h; testes A–D e o controle | — |
+| **E38** Docs | PLANO §17, DECISOES (A2, A4), ALINHAMENTO (tema 4) | — |
+
+### 16.5 Escolhas operacionais (registradas antes de rodar, 25/11/2026)
+
+O critério da §16.3 deixava detalhes em aberto. Ficam fixados aqui, antes de qualquer simulação de Manhattan:
+
+| Item | Escolha | Por quê |
+| --- | --- | --- |
+| Dia de calibração | **quarta, 09/09/2026** (dia ímpar) | dia útil típico, sem feriado (o Labor Day foi 07/09) |
+| Dia de validação | **quarta, 16/09/2026** (dia par) | mesmo dia da semana, fora da amostra |
+| Janela | pedidos de 16h a 20h; medição de 18h a 19h (2 h de aquecimento) | o pico da tarde |
+| Recorte | embarque e desembarque em Manhattan | os outros 33% saem da ilha; a frota calibrada é a "frota efetiva das viagens internas" |
+| Pedido no simulador | o traço do dia: hora real do pedido, cruzamento sorteado dentro da zona de origem e da de destino (semente fixa por réplica) | o dado só traz a zona |
+| Espera simulada | pedido → chegada do carro na origem | é o `on_scene − request` do dado |
+| Motoristas | `segue_oportunidade` com o mapa de calor de 15 min (`memoria`), zonas de 1 km; despacho pelo mais próximo; sem desistência | o app mostra o mapa de calor; o dado não tem desistência |
+| Velocidade | **um** `speed_factor` para a janela, ajustado nos dias ímpares (16h–20h): a mediana de (tempo de fluxo livre da rede / `trip_time`) | as medianas por hora variam só de 11,6 a 12,9 km/h entre 16h e 20h |
+| **Calibração (o único número)** | frota N tal que a espera média simulada às 18h–19h (média de 10 réplicas) iguala a do dia 09/09; busca por bisseção | — |
+| **Teste A** | zonas com ≥ 200 pedidos às 18h–19h no dia 16/09; Spearman entre a espera média por zona simulada (10 réplicas juntas) e a real | — |
+| **Teste B** | p90 / mediana da espera às 18h–19h: simulado (10 réplicas juntas) × real do dia 16/09 | — |
+| **Teste C** | nos dias pares, para cada par de zonas com ≥ 30 viagens das 16h às 20h: erro relativo entre a mediana do tempo da rede (com o fator) e a mediana do `trip_time`; passa se a **mediana desses erros** ≤ 10% | erro por viagem mistura o sorteio do cruzamento; o teste é da calibração da velocidade |
+| **Teste D** | Lei de Little às 18h–19h no dia 16/09: pedidos por minuto × média de (`on_scene − request` + `trip_time`), contra a média de carros indo buscar ou ocupados na simulação | — |
+| Controle | o traço do dia 16/09 com as zonas de origem permutadas entre os pedidos (destinos e horários iguais); o teste A precisa cair abaixo de 0,3 | — |
+| Também relatado (não decide) | espera média simulada × real no dia 16/09 com a frota calibrada no dia 09/09 | é a previsão fora da amostra do número calibrado |
+
+## 17. Resultado da validação em Manhattan (25/11/2026): não passou
+
+| Etapa | Commit | Resultado |
+| --- | --- | --- |
+| Plano, critério e escolhas | `d46270a`, `eaaf1c9`, `077b938` | §16, registrados antes de rodar |
+| E33–E35 | `0d39541` e este commit | Manhattan `f7eb4337a746`; despacho vetorizado; `world/tlc.py`; `validation/nyc.py` |
+| E36–E37 | este commit | 40,8 min com 4 processos; [resultados/nyc_validacao/](resultados/nyc_validacao/resultado.json) |
+
+| Teste | Simulado | Real | Critério | Resultado |
+| --- | --- | --- | --- | --- |
+| Velocidade (ajuste) | fator 0,283 | — | — | — |
+| **C** tempo de viagem | erro mediano 16,2% (2.508 pares) | — | ≤ 10% | **não passa** |
+| Calibração | N = 4.531 → espera média 4,14 min | 4,14 min (09/09) | — | — |
+| **A** padrão espacial | Spearman −0,36 (25 zonas) | — | ≥ 0,7 | **não passa** |
+| Controle do A | Spearman −0,40 | — | < 0,3 | passa, mas sem valor: A também falhou |
+| **B** forma (p90 / mediana) | 1,42 | 2,33 | ±10% | **não passa** (−39%) |
+| **D** Lei de Little | 4.531 ocupados | 4.457 | ±10% | passa, mas trivial (abaixo) |
+| Fora da amostra (16/09), espera média | **47,7 min** | 4,0 min | relatado | — |
+
+### O que a execução revelou (para discutir)
+
+1. **A calibração caiu na beira da saturação.** Entre N = 4.500 (espera de 7,5 min) e N = 4.531 (4,1 min) o
+   sistema passa de fila a folga. Na frota calibrada, **todos os carros estão ocupados** (4.531 de 4.531): a espera
+   simulada de 4 min é fila, não busca. Por isso o D passa trivialmente (ocupados = frota) e, no dia seguinte, com
+   237 pedidos a mais na janela, a fila explode para 48 min.
+2. **Sem fila, o simulador espera pouco demais.** Com N = 5.000 a espera média simulada é 1,4 min, contra 4,1 min
+   no real. A espera real tem partes que o motor não tem: o tempo de casar pedido e motorista, o motorista
+   aceitar e o carro se aproximar devagar. O único jeito de o modelo chegar a 4 min é formar fila, e a fila
+   distorce a forma (B) e apaga o padrão espacial (A, que sai negativo, igual ao controle).
+3. **Diagnóstico exploratório (depois do resultado, não decide nada):**
+   - o fator único de velocidade acerta a mediana (razão 0,99), mas deixa as viagens curtas 42% rápidas demais
+     e as longas 13% lentas demais: o tempo real tem um **custo fixo** (semáforos, meio-fio, embarque) que um
+     fator multiplicativo não captura;
+   - **Manhattan não é fechada:** entre 18h e 19h do dia 09/09, 3.082 carros chegam de fora e ficam livres na
+     ilha, e 4.601 saem. O recorte das viagens internas tira os dois fluxos.
+
+### Proposta para a próxima rodada (precisa de aprovação, com critério novo antes de rodar)
+
+| Mudança | Por quê |
+| --- | --- |
+| Tempo de viagem afim: t = a + b × fluxo livre, ajustado nos dias ímpares | corrige as viagens curtas e longas (achado 3) |
+| Atraso de atendimento: um tempo de casamento e aceite antes da busca, medido no dado (a parte da espera que não é deslocamento) | sem ele o modelo só chega à espera real formando fila (achado 2) |
+| Fronteira aberta: carros que chegam de fora entram livres na zona de desembarque; os que saem da ilha deixam a frota | a ilha não é fechada (achado 3) |
+| Calibrar no regime com folga: a fração de carros livres, não só a espera média | evita a beira da saturação (achado 1) |
+
+Leitura honesta: **o motor ainda não reproduz Manhattan.** O protocolo funcionou: o critério registrado antes
+de rodar impediu que a calibração por um número escondesse a falha, e os testes não calibrados (A, B, C)
+apontaram onde ela está.
+
+## 18. Processo de Cox no gerador de demanda (E39)
+
+> Pedido em 25/11/2026, depois do teste de dispersão ([resultados/tlc_dispersao.md](resultados/tlc_dispersao.md)):
+> por zona a demanda real é quase Poisson (VMR 1,07), mas na cidade sobra variância (VMR 2,01 por minuto e 3,32 por
+> 5 minutos, dentro da hora).
+
+**Modelo.** A taxa do Poisson não homogêneo ganha um multiplicador aleatório M(t), de média 1, que muda a cada
+`step_min` minutos:
+
+```
+λ_efetiva(t) = λ(t) · M(t)
+M = exp(σ·X − σ²/2),  X um processo AR(1) gaussiano estacionário,  corr(X_k, X_{k+j}) = exp(−j·step/τ)
+CV de M = √(e^{σ²} − 1)
+```
+
+É um processo de Cox log-gaussiano. O multiplicador é o mesmo para a cidade inteira (um choque comum: chuva,
+fim de evento). A média dos pedidos não muda; só a variância cresce.
+
+**Por que correlacionado.** Com blocos independentes, o VMR seria o mesmo em janelas de 1 e de 5 min. No dado ele
+cresce de 2,01 para 3,32: as oscilações duram alguns minutos. Dois parâmetros (CV e τ) encaixam os dois números.
+
+**Calibração.** Para janelas de m passos com média μ₁ por passo:
+VMR_m = 1 + μ₁ · (1/m) · Σᵢⱼ [exp(σ²·ρ^|i−j|) − 1], com ρ = exp(−step/τ). Resolvemos σ e τ com os dois VMR do dado.
+
+**Desligado por padrão** (`cv: 0`): a demanda e todos os logs de referência ficam idênticos.
+
+| Teste | Critério |
+| --- | --- |
+| `cv = 0` | pedidos idênticos aos de hoje (hash) |
+| média preservada | contagem média de pedidos igual à do Poisson, dentro do erro de amostragem |
+| VMR gerado | o VMR das contagens geradas bate com a fórmula (1 e 5 min) |
+| calibração | a função de calibração recupera σ e τ de VMRs gerados pela própria fórmula |
+| determinismo | mesma semente, mesmo multiplicador; corrente aleatória própria |
+
+**Feito (E39).** `demand.cox: {cv, tau_min, step_min}` no YAML; desligado por padrão, com os logs de referência
+idênticos. Calibrado no dado da TLC (Manhattan, dentro da hora): **CV = 7,42%, τ = 1,53 min**, que reproduzem
+exatamente os VMR de 2,01 (1 min) e 3,32 (5 min). Os testes conferem a média preservada, o VMR gerado contra a
+fórmula, a memória (correlação entre passos = e^(−passo/τ)) e o controle negativo: sem memória (τ = 0) o VMR não
+cresce com a janela. O teste da calibração pegou um erro na primeira versão da função (uma exponencial a mais).
+Ainda não medido: quanto o N* muda com rajadas.

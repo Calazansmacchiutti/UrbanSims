@@ -1,0 +1,146 @@
+cenário base · perfil ride_hailing · variantes: segue_oportunidade, segue_oportunidade_historico, segue_oportunidade_recente, plataforma_v2_historico, plataforma_v2_recente, segue_oportunidade_historico_recusa, plataforma_v2_historico_recusa
+segue_oportunidade:
+  R = 40: N* = 77, IC [75, 78], 440 simulações
+segue_oportunidade_historico:
+  R = 40: N* = 75, IC [74, 77], 400 simulações
+segue_oportunidade_recente:
+  R = 40: N* = 76, IC [75, 78], 400 simulações
+plataforma_v2_historico:
+  R = 40: N* = 75, IC [73, 76], 400 simulações
+plataforma_v2_recente:
+  R = 40: N* = 76, IC [74, 77], 400 simulações
+segue_oportunidade_historico_recusa:
+  R = 40: N* = 74, IC [73, 76], 440 simulações
+plataforma_v2_historico_recusa:
+  R = 40: N* = 73, IC [72, 75], 440 simulações
+
+variante                               N*  IC        p90   util   preço da anarquia
+segue_oportunidade                     77  [75, 78]  6.71  64.5%  1.03
+segue_oportunidade_historico           75  [74, 77]  6.98  66.1%  1.00
+segue_oportunidade_recente             76  [75, 78]  6.99  65.4%  1.01
+plataforma_v2_historico                75  [73, 76]  6.65  65.8%  
+plataforma_v2_recente                  76  [74, 77]  6.67  65.0%  1.01
+segue_oportunidade_historico_recusa    74  [73, 76]  6.84  66.5%  0.99
+plataforma_v2_historico_recusa         73  [72, 75]  6.93  67.4%  0.97
+  E1     +1.3% [+0.0%; +2.7%]  não passa
+  E1p    +1.3% [+0.0%; +2.7%]  não passa
+  E2     +1.3% [+0.0%; +2.7%]  não passa
+  E2p    +1.3% [+0.0%; +2.7%]  não passa
+  E3     -1.3% [-1.3%; +1.3%]  não passa
+  Q3r    +0.0% [+0.0%; +2.7%]  não passa
+  D2a    -1.3% [-2.7%; +0.0%]  não passa
+  D2p    -2.7% [-2.7%; +0.0%]  não passa
+  Q3d    +1.4% [-1.3%; +2.7%]  não passa
+4480 simulações em 6.6 min
+
+relatório em docs\resultados\base_ride_hailing_ab_recente_recusa\relatorio.md
+cenário centro_movel · perfil ride_hailing · variantes: segue_oportunidade, segue_oportunidade_historico, segue_oportunidade_recente, plataforma_v2_historico, plataforma_v2_recente, segue_oportunidade_historico_recusa, plataforma_v2_historico_recusa
+segue_oportunidade:
+  R = 40: N* = 82, IC [79, 84], 640 simulações
+segue_oportunidade_historico:
+  R = 40: N* = 96, IC [92, 98], 720 simulações
+segue_oportunidade_recente:
+  R = 40: N* = 82, IC [80, 84], 400 simulações
+plataforma_v2_historico:
+  R = 40: N* = 89, IC [87, 91], 520 simulações
+plataforma_v2_recente:
+  R = 40: N* = 83, IC [81, 85], 440 simulações
+segue_oportunidade_historico_recusa:
+  R = 40: N* = 94, IC [91, 98], 720 simulações
+  R = 80: N* = 93, IC [92, 97], 1280 simulações
+plataforma_v2_historico_recusa:
+  R = 40: N* = 87, IC [85, 90], 480 simulações
+
+variante                               N*  IC        p90   util   preço da anarquia
+segue_oportunidade                     82  [79, 84]  6.88  60.7%  0.92
+segue_oportunidade_historico           96  [92, 98]  6.79  51.3%  1.08
+segue_oportunidade_recente             82  [80, 84]  6.86  60.4%  0.92
+plataforma_v2_historico                89  [87, 91]  6.95  55.2%  
+plataforma_v2_recente                  83  [81, 85]  6.91  59.3%  0.93
+segue_oportunidade_historico_recusa    93  [92, 97]  7.00  51.8%  1.04
+plataforma_v2_historico_recusa         87  [85, 90]  6.89  55.9%  0.98
+  E1     -14.6% [-15.8%; -11.8%]  passa
+  E1p    -6.7% [-8.0%; -5.6%]  passa
+  E2     -14.6% [-15.8%; -11.8%]  passa
+  E2p    -6.7% [-8.0%; -5.6%]  passa
+  E3     +0.0% [-1.2%; +1.3%]  não passa
+  Q3r    -1.2% [-2.4%; +0.0%]  não passa
+  D2a    -2.1% [-3.1%; +0.0%]  não passa
+  D2p    -2.2% [-3.4%; -1.1%]  não passa
+  Q3d    +8.0% [+5.6%; +10.3%]  passa
+5960 simulações em 12.0 min
+
+relatório em docs\resultados\centro_movel_ride_hailing_ab_recente_recusa\relatorio.md
+cenário demanda_baixa · perfil ride_hailing · variantes: segue_oportunidade, segue_oportunidade_historico, segue_oportunidade_recente, plataforma_v2_historico, plataforma_v2_recente, segue_oportunidade_historico_recusa, plataforma_v2_historico_recusa
+segue_oportunidade:
+  R = 40: N* = 49, IC [47, 51], 480 simulações
+segue_oportunidade_historico:
+  R = 40: N* = 47, IC [45, 48], 400 simulações
+segue_oportunidade_recente:
+  R = 40: N* = 47, IC [47, 50], 400 simulações
+plataforma_v2_historico:
+  R = 40: N* = 46, IC [44, 47], 400 simulações
+plataforma_v2_recente:
+  R = 40: N* = 46, IC [45, 47], 400 simulações
+segue_oportunidade_historico_recusa:
+  R = 40: N* = 47, IC [46, 48], 400 simulações
+plataforma_v2_historico_recusa:
+  R = 40: N* = 46, IC [44, 47], 400 simulações
+
+variante                               N*  IC        p90   util   preço da anarquia
+segue_oportunidade                     49  [47, 51]  6.90  50.0%  1.07
+segue_oportunidade_historico           47  [45, 48]  6.80  51.9%  1.02
+segue_oportunidade_recente             47  [47, 50]  6.98  52.0%  1.02
+plataforma_v2_historico                46  [44, 47]  6.73  52.9%  
+plataforma_v2_recente                  46  [45, 47]  6.89  53.0%  1.00
+segue_oportunidade_historico_recusa    47  [46, 48]  6.92  50.9%  1.02
+plataforma_v2_historico_recusa         46  [44, 47]  6.74  52.2%  1.00
+  E1     +0.0% [-2.0%; +4.4%]  não passa
+  E1p    +0.0% [-2.2%; +4.3%]  não passa
+  E2     +0.0% [-2.0%; +4.4%]  não passa
+  E2p    +0.0% [-2.2%; +4.3%]  não passa
+  E3     -4.1% [-6.0%; +0.0%]  não passa
+  Q3r    +2.2% [+0.0%; +6.7%]  não passa
+  D2a    +0.0% [-2.1%; +2.2%]  não passa
+  D2p    +0.0% [-4.3%; +2.2%]  não passa
+  Q3d    +2.2% [+0.0%; +9.1%]  não passa
+4280 simulações em 4.1 min
+
+relatório em docs\resultados\demanda_baixa_ride_hailing_ab_recente_recusa\relatorio.md
+cenário despacho_lote · perfil ride_hailing · variantes: segue_oportunidade, segue_oportunidade_historico, segue_oportunidade_recente, plataforma_v2_historico, plataforma_v2_recente, segue_oportunidade_historico_recusa, plataforma_v2_historico_recusa
+segue_oportunidade:
+  R = 40: N* = 78, IC [75, 80], 600 simulações
+segue_oportunidade_historico:
+  R = 40: N* = 76, IC [75, 78], 400 simulações
+segue_oportunidade_recente:
+  R = 40: N* = 77, IC [75, 78], 440 simulações
+plataforma_v2_historico:
+  R = 40: N* = 76, IC [74, 77], 400 simulações
+plataforma_v2_recente:
+  R = 40: N* = 76, IC [75, 77], 400 simulações
+segue_oportunidade_historico_recusa:
+  R = 40: N* = 76, IC [74, 77], 400 simulações
+plataforma_v2_historico_recusa:
+  R = 40: N* = 75, IC [73, 76], 400 simulações
+
+variante                               N*  IC        p90   util   preço da anarquia
+segue_oportunidade                     78  [75, 80]  6.81  63.0%  1.03
+segue_oportunidade_historico           76  [75, 78]  6.92  64.5%  1.00
+segue_oportunidade_recente             77  [75, 78]  6.99  63.8%  1.01
+plataforma_v2_historico                76  [74, 77]  6.74  64.3%  
+plataforma_v2_recente                  76  [75, 77]  6.94  64.5%  1.00
+segue_oportunidade_historico_recusa    76  [74, 77]  6.80  64.1%  1.00
+plataforma_v2_historico_recusa         75  [73, 76]  6.90  64.9%  0.99
+  E1     +1.3% [+0.0%; +2.7%]  não passa
+  E1p    +0.0% [+0.0%; +2.7%]  não passa
+  E2     +1.3% [+0.0%; +2.7%]  não passa
+  E2p    +0.0% [+0.0%; +2.7%]  não passa
+  E3     -1.3% [-1.4%; +1.3%]  não passa
+  Q3r    +1.3% [+0.0%; +2.6%]  não passa
+  D2a    +0.0% [-2.6%; +0.0%]  não passa
+  D2p    -1.3% [-2.6%; +0.0%]  não passa
+  Q3d    +1.3% [-1.3%; +2.7%]  não passa
+4600 simulações em 6.4 min
+
+relatório em docs\resultados\despacho_lote_ride_hailing_ab_recente_recusa\relatorio.md
+resumo dos desenhos em docs\resultados\ab_recente_recusa_ride_hailing_resumo\resumo.md (29.3 min no total)

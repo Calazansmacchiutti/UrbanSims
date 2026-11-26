@@ -1,0 +1,46 @@
+# Escada de ablação da plataforma (PLANO §8, E18). Cada variante diz só o que muda em drivers:.
+# Uso: uv run urbansim compare scenarios/base.yaml --variants scenarios/variantes_plataforma.yaml --workers 12
+#
+# Os valores de v2 (horizonte de 10 min, expoente 2/3, corte de 15 min) foram escolhidos num piloto com
+# as sementes 100–129, que o N* não usa (o N* usa as sementes 0, 1, 2, ...).
+
+reference: plataforma_v2   # denominador do preço da anarquia
+replicas_min: 40           # diferenças de poucos carros: 10 réplicas não separam os degraus
+
+variants:
+  plataforma:                       # 1. a régua da E15
+    behavior: plataforma
+  plataforma_historico:             # 2. + A, previsão realista
+    behavior: plataforma
+    demand_view: historico
+  plataforma_modelo:                # 3. + A, previsão perfeita da intensidade
+    behavior: plataforma
+    demand_view: modelo
+  plataforma_modelo_B:              # 4. + B, conta quem vai desembarcar
+    behavior: plataforma
+    demand_view: modelo
+    platform: {count_incoming: true}
+  plataforma_modelo_BC:             # 5. + C, alvo pela espera
+    behavior: plataforma
+    demand_view: modelo
+    platform: {count_incoming: true, target_exponent: 0.667}
+  plataforma_v2:                    # 6. + D, corte de deslocamento
+    behavior: plataforma
+    demand_view: modelo
+    platform: {count_incoming: true, target_exponent: 0.667, max_travel_min: 15}
+  plataforma_v2_historico:          # v2 com a previsão realista: o número operacional
+    behavior: plataforma
+    demand_view: historico
+    platform: {count_incoming: true, target_exponent: 0.667, max_travel_min: 15}
+  segue_oportunidade:               # 7. controles: o motorista sozinho, com a mesma informação
+    behavior: segue_oportunidade
+  segue_oportunidade_historico:
+    behavior: segue_oportunidade
+    demand_view: historico
+  segue_oportunidade_modelo:
+    behavior: segue_oportunidade
+    demand_view: modelo
+
+replays:
+  - [plataforma, plataforma_v2]
+  - [segue_oportunidade_modelo, plataforma_v2]

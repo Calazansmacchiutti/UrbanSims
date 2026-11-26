@@ -1,0 +1,38 @@
+# Cachoeirinha, RS, na rede real do OSM (PLANO §14). Versão f0612278a808: 2.065 cruzamentos, 688 km de ruas,
+# 43,8 km². Mapa: © colaboradores do OpenStreetMap (ODbL). Unidades: minutos, km, km/h, pedidos por hora.
+#
+# Demanda: a mesma densidade do cenário base (120 pedidos/h em 100 km² = 1,2 por km² por hora), escalada pela
+# área: 1,2 × 43,8 ≈ 53 pedidos/h. Perfil, paciência e janela de pico iguais aos do base. A demanda real do
+# Teu Bus fica para a calibração do M4.
+name: cachoeirinha
+seed: 0
+horizon_min: 240
+
+network:
+  kind: osm
+  place: cachoeirinha-rs
+  version: f0612278a808
+  speed_factor: 1.0     # velocidade do OSM (fluxo livre); calibrar depois (A4)
+
+fleet:
+  n_vehicles: 30
+
+demand:
+  per_hour: 53
+  profile: [0.6, 1.0, 1.4, 1.0]
+  patience_min: 10
+
+dispatch:
+  policy: nearest
+
+drivers:
+  behavior: parado
+  zone_km: 1.5          # 23 zonas com cruzamentos
+  memory_min: 15
+  round_min: 0.5
+  reconsider_min: 5
+  temperature_min: 2
+
+measurement:
+  window: {start: "02:00", end: "03:00"}
+  warmup: {method: fixed, min: 60}

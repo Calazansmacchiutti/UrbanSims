@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" font-family="system-ui, sans-serif" font-size="11">
+<rect width="680" height="300" fill="#ffffff"/>
+<text x="56" y="20" font-size="14" fill="#1d1f24">Espera p90 × frota, por comportamento</text>
+<line x1="56" x2="530" y1="260.0" y2="260.0" stroke="#e4e2dc"/>
+<text x="50" y="264.0" text-anchor="end" fill="#6b6f78">0.0</text>
+<line x1="56" x2="530" y1="203.5" y2="203.5" stroke="#e4e2dc"/>
+<text x="50" y="207.5" text-anchor="end" fill="#6b6f78">3.1</text>
+<line x1="56" x2="530" y1="147.0" y2="147.0" stroke="#e4e2dc"/>
+<text x="50" y="151.0" text-anchor="end" fill="#6b6f78">6.2</text>
+<line x1="56" x2="530" y1="90.5" y2="90.5" stroke="#e4e2dc"/>
+<text x="50" y="94.5" text-anchor="end" fill="#6b6f78">9.4</text>
+<line x1="56" x2="530" y1="34.0" y2="34.0" stroke="#e4e2dc"/>
+<text x="50" y="38.0" text-anchor="end" fill="#6b6f78">12.5</text>
+<text x="56.0" y="276" text-anchor="middle" fill="#6b6f78">67</text>
+<text x="115.2" y="276" text-anchor="middle" fill="#6b6f78">69</text>
+<text x="174.5" y="276" text-anchor="middle" fill="#6b6f78">71</text>
+<text x="233.8" y="276" text-anchor="middle" fill="#6b6f78">73</text>
+<text x="293.0" y="276" text-anchor="middle" fill="#6b6f78">75</text>
+<text x="352.2" y="276" text-anchor="middle" fill="#6b6f78">77</text>
+<text x="411.5" y="276" text-anchor="middle" fill="#6b6f78">79</text>
+<text x="470.8" y="276" text-anchor="middle" fill="#6b6f78">81</text>
+<text x="530.0" y="276" text-anchor="middle" fill="#6b6f78">83</text>
+<text x="293" y="294" text-anchor="middle" fill="#6b6f78">frota (veículos)</text>
+<line x1="56" x2="530" y1="133.3" y2="133.3" stroke="#d23c3c" stroke-dasharray="5 4"/>
+<text x="60" y="128.3" fill="#d23c3c">meta 7.0</text>
+<polyline points="174.5,82.9 204.1,94.3 233.8,111.3 263.4,120.9 293.0,124.8 322.6,132.8 352.2,138.5 381.9,140.8 411.5,142.5 441.1,148.1 470.8,149.8 500.4,152.0 530.0,156.6" fill="none" stroke="#14a3a3" stroke-width="2"/>
+<circle cx="352.2" cy="138.5" r="4" fill="#14a3a3"/>
+<line x1="542" x2="560" y1="44" y2="44" stroke="#14a3a3" stroke-width="3"/>
+<text x="566" y="48" fill="#1d1f24">segue_oportunidade · N* 77</text>
+<polyline points="115.2,62.7 144.9,86.0 174.5,95.4 204.1,103.7 233.8,120.2 263.4,127.4 293.0,133.6 322.6,138.8 352.2,145.4 381.9,147.4 411.5,150.9 441.1,155.4 470.8,157.4" fill="none" stroke="#c9871f" stroke-width="2"/>
+<circle cx="293.0" cy="133.6" r="4" fill="#c9871f"/>
+<line x1="542" x2="560" y1="64" y2="64" stroke="#c9871f" stroke-width="3"/>
+<text x="566" y="68" fill="#1d1f24">segue_oportunidade_historico · N* 75</text>
+<polyline points="144.9,69.6 174.5,89.3 204.1,97.6 233.8,112.6 263.4,121.5 293.0,127.4 322.6,133.5 352.2,137.9 381.9,141.8 411.5,146.8 441.1,150.0 470.8,153.7 500.4,153.7" fill="none" stroke="#2f9e57" stroke-width="2"/>
+<circle cx="322.6" cy="133.5" r="4" fill="#2f9e57"/>
+<line x1="542" x2="560" y1="84" y2="84" stroke="#2f9e57" stroke-width="3"/>
+<text x="566" y="88" fill="#1d1f24">segue_oportunidade_recente · N* 76</text>
+<polyline points="115.2,54.5 144.9,77.1 174.5,98.4 204.1,107.2 233.8,117.9 263.4,131.2 293.0,139.6 322.6,143.5 352.2,148.7 381.9,152.6 411.5,155.8 441.1,159.4 470.8,162.4" fill="none" stroke="#c23f86" stroke-width="2"/>
+<circle cx="293.0" cy="139.6" r="4" fill="#c23f86"/>
+<line x1="542" x2="560" y1="104" y2="104" stroke="#c23f86" stroke-width="3"/>
+<text x="566" y="108" fill="#1d1f24">plataforma_v2_historico · N* 75</text>
+<polyline points="144.9,64.4 174.5,88.0 204.1,102.3 233.8,113.8 263.4,122.9 293.0,132.5 322.6,139.3 352.2,142.2 381.9,146.3 411.5,151.2 441.1,153.6 470.8,156.5 500.4,160.9" fill="none" stroke="#4f7a9e" stroke-width="2"/>
+<circle cx="322.6" cy="139.3" r="4" fill="#4f7a9e"/>
+<line x1="542" x2="560" y1="124" y2="124" stroke="#4f7a9e" stroke-width="3"/>
+<text x="566" y="128" fill="#1d1f24">plataforma_v2_recente · N* 76</text>
+<polyline points="85.6,104.0 115.2,110.6 144.9,113.9 174.5,120.0 204.1,124.7 233.8,129.3 263.4,136.1 293.0,139.1 322.6,142.1 352.2,146.7 381.9,148.9 411.5,152.7 441.1,155.2" fill="none" stroke="#9e4f4f" stroke-width="2"/>
+<circle cx="263.4" cy="136.1" r="4" fill="#9e4f4f"/>
+<line x1="542" x2="560" y1="144" y2="144" stroke="#9e4f4f" stroke-width="3"/>
+<text x="566" y="148" fill="#1d1f24">segue_oportunidade_historico_recusa · N* 74</text>
+<polyline points="56.0,96.3 85.6,102.9 115.2,112.1 144.9,117.6 174.5,118.4 204.1,128.0 233.8,134.5 263.4,135.4 293.0,140.6 322.6,144.3 352.2,148.1 381.9,153.8 411.5,154.8" fill="none" stroke="#1d1f24" stroke-width="2"/>
+<circle cx="233.8" cy="134.5" r="4" fill="#1d1f24"/>
+<line x1="542" x2="560" y1="164" y2="164" stroke="#1d1f24" stroke-width="3"/>
+<text x="566" y="168" fill="#1d1f24">plataforma_v2_historico_recusa · N* 73</text>
+</svg>

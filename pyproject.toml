@@ -1,0 +1,53 @@
+[project]
+name = "urbansim"
+version = "0.1.0"
+description = "Simulação de mobilidade urbana sob demanda com SimPy: demanda sintética, frota e avaliação de políticas de despacho."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "simpy>=4.1",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pyyaml>=6.0",
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+geo = ["osmnx>=2.0", "h3>=4.0"]
+traffic = ["uxsim>=1.7", "eclipse-sumo>=1.20", "traci>=1.20"]
+meta = ["scikit-learn>=1.4"]
+parallel = ["ray>=2.9"]
+rl = ["gymnasium>=1.0", "stable-baselines3>=2.3", "pettingzoo>=1.24"]
+data = [
+    "pandas>=3.1.1",
+    "pyarrow>=26.0.1",
+]
+
+[project.scripts]
+urbansim = "urbansim.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/urbansim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "verification: suíte de verificação analítica V1–V5 (mais lenta)",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+# Comprimento de linha fica a cargo do formatador; strings longas de saída em português não são quebradas.
+ignore = ["E501"]

@@ -1,0 +1,1692 @@
+{
+  "plataforma": {
+    "scenario": "base",
+    "profile": "ride_hailing",
+    "unit": "motoristas ativos na janela",
+    "n_star": 77,
+    "ci": [
+      76.0,
+      80.0
+    ],
+    "replicas": 40,
+    "converged": true,
+    "bracket_initial": [
+      41,
+      84
+    ],
+    "bracket_final": [
+      41,
+      84
+    ],
+    "widenings": [],
+    "load": 43.99135135135135,
+    "curve": [
+      {
+        "n": 71,
+        "p90_wait_min": 10.179610433714526,
+        "p90_hw": 1.4640796737776145,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7229075982869995
+      },
+      {
+        "n": 72,
+        "p90_wait_min": 9.465077569219513,
+        "p90_hw": 1.2439186232953197,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7067230611262334
+      },
+      {
+        "n": 73,
+        "p90_wait_min": 8.572206485564468,
+        "p90_hw": 0.9465163542799215,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6920544118423019
+      },
+      {
+        "n": 74,
+        "p90_wait_min": 8.217530384129853,
+        "p90_hw": 0.8321593344608192,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6779043382046193
+      },
+      {
+        "n": 75,
+        "p90_wait_min": 7.669256222741225,
+        "p90_hw": 0.6040754025117449,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6671071995788119
+      },
+      {
+        "n": 76,
+        "p90_wait_min": 7.29454338417752,
+        "p90_hw": 0.5809092997814242,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6533762917777965
+      },
+      {
+        "n": 77,
+        "p90_wait_min": 6.9666345891376436,
+        "p90_hw": 0.4031724829927124,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.643842460517394
+      },
+      {
+        "n": 78,
+        "p90_wait_min": 6.806185540456863,
+        "p90_hw": 0.38488452628853564,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6323373622755739
+      },
+      {
+        "n": 79,
+        "p90_wait_min": 6.701094660397575,
+        "p90_hw": 0.35162761478978544,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6233573075772794
+      },
+      {
+        "n": 80,
+        "p90_wait_min": 6.42757851640428,
+        "p90_hw": 0.2750963484352623,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6126272528420506
+      },
+      {
+        "n": 81,
+        "p90_wait_min": 6.394764281543122,
+        "p90_hw": 0.2663867075877234,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6039342553883892
+      },
+      {
+        "n": 82,
+        "p90_wait_min": 6.247600124720121,
+        "p90_hw": 0.2546664589744805,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5958447074969518
+      },
+      {
+        "n": 83,
+        "p90_wait_min": 5.996676284490283,
+        "p90_hw": 0.18207230039961575,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.585458348976486
+      }
+    ],
+    "window": [
+      120.0,
+      180.0
+    ],
+    "n_runs": 640,
+    "reference_floor": 55.2,
+    "realized_bound_max": 75,
+    "warnings": [],
+    "kpis_at_n_star": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.941320729106881,
+      "p90_wait_min": 6.966634589137643,
+      "empty_km_share": 0.4536366375942912,
+      "utilization": 0.643842460517394,
+      "reposition_km_share": 0.32789743982027003
+    },
+    "kpis_below": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 4.05692746554339,
+      "p90_wait_min": 7.29454338417752,
+      "empty_km_share": 0.44967227237112956,
+      "utilization": 0.6533762917777965,
+      "reposition_km_share": 0.31948785399797497
+    }
+  },
+  "plataforma_historico": {
+    "scenario": "base",
+    "profile": "ride_hailing",
+    "unit": "motoristas ativos na janela",
+    "n_star": 76,
+    "ci": [
+      75.0,
+      78.0
+    ],
+    "replicas": 40,
+    "converged": true,
+    "bracket_initial": [
+      41,
+      84
+    ],
+    "bracket_final": [
+      41,
+      84
+    ],
+    "widenings": [],
+    "load": 43.99135135135135,
+    "curve": [
+      {
+        "n": 70,
+        "p90_wait_min": 10.49224477770972,
+        "p90_hw": 1.373320325301201,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7294814572686128
+      },
+      {
+        "n": 71,
+        "p90_wait_min": 9.494907493742067,
+        "p90_hw": 1.207249818504285,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7147763223691831
+      },
+      {
+        "n": 72,
+        "p90_wait_min": 8.864886521361239,
+        "p90_hw": 1.054934472774473,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7008541282389377
+      },
+      {
+        "n": 73,
+        "p90_wait_min": 8.27418510216611,
+        "p90_hw": 0.8644294020656107,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6871811885228235
+      },
+      {
+        "n": 74,
+        "p90_wait_min": 7.6298163644548564,
+        "p90_hw": 0.5955642971563103,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6729287912484866
+      },
+      {
+        "n": 75,
+        "p90_wait_min": 7.315549377863216,
+        "p90_hw": 0.5782671861642202,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.660703706844405
+      },
+      {
+        "n": 76,
+        "p90_wait_min": 6.860610886553485,
+        "p90_hw": 0.3826513435842179,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6490511445189051
+      },
+      {
+        "n": 77,
+        "p90_wait_min": 6.785175234427589,
+        "p90_hw": 0.3666235115655912,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6384808422207138
+      },
+      {
+        "n": 78,
+        "p90_wait_min": 6.500801823533026,
+        "p90_hw": 0.3635499949165931,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6277967439741454
+      },
+      {
+        "n": 79,
+        "p90_wait_min": 6.341791581979915,
+        "p90_hw": 0.3067852081389526,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6173691803617796
+      },
+      {
+        "n": 80,
+        "p90_wait_min": 6.24583388975819,
+        "p90_hw": 0.31074124048464186,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6080990193537678
+      },
+      {
+        "n": 81,
+        "p90_wait_min": 6.071292652081988,
+        "p90_hw": 0.2871653716365262,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5991309569702988
+      },
+      {
+        "n": 82,
+        "p90_wait_min": 5.869345826157837,
+        "p90_hw": 0.25980030850152463,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5899702869676171
+      }
+    ],
+    "window": [
+      120.0,
+      180.0
+    ],
+    "n_runs": 640,
+    "reference_floor": 55.2,
+    "realized_bound_max": 74,
+    "warnings": [],
+    "kpis_at_n_star": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.8251779842213613,
+      "p90_wait_min": 6.860610886553485,
+      "empty_km_share": 0.4295004721736846,
+      "utilization": 0.649051144518905,
+      "reposition_km_share": 0.30089377712502063
+    },
+    "kpis_below": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 4.035705369701299,
+      "p90_wait_min": 7.315549377863216,
+      "empty_km_share": 0.428588049119598,
+      "utilization": 0.660703706844405,
+      "reposition_km_share": 0.2926940454342886
+    }
+  },
+  "plataforma_modelo": {
+    "scenario": "base",
+    "profile": "ride_hailing",
+    "unit": "motoristas ativos na janela",
+    "n_star": 76,
+    "ci": [
+      75.0,
+      78.0
+    ],
+    "replicas": 40,
+    "converged": true,
+    "bracket_initial": [
+      41,
+      84
+    ],
+    "bracket_final": [
+      41,
+      84
+    ],
+    "widenings": [],
+    "load": 43.99135135135135,
+    "curve": [
+      {
+        "n": 70,
+        "p90_wait_min": 10.41433123263909,
+        "p90_hw": 1.37437082953463,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7289251651677049
+      },
+      {
+        "n": 71,
+        "p90_wait_min": 9.736922098685323,
+        "p90_hw": 1.3201004689916498,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7155055222747614
+      },
+      {
+        "n": 72,
+        "p90_wait_min": 8.968202997298988,
+        "p90_hw": 1.0631107942103293,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6994996949438737
+      },
+      {
+        "n": 73,
+        "p90_wait_min": 8.366090745820458,
+        "p90_hw": 0.8154119037384194,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6851394801047107
+      },
+      {
+        "n": 74,
+        "p90_wait_min": 8.04221380443308,
+        "p90_hw": 0.7945625518229807,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6724334259057055
+      },
+      {
+        "n": 75,
+        "p90_wait_min": 7.19165549649828,
+        "p90_hw": 0.49278789022637765,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6583578911214341
+      },
+      {
+        "n": 76,
+        "p90_wait_min": 6.885112237506194,
+        "p90_hw": 0.4387095331575308,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6469278567382576
+      },
+      {
+        "n": 77,
+        "p90_wait_min": 6.805805681419656,
+        "p90_hw": 0.3948231463076504,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6365918120412268
+      },
+      {
+        "n": 78,
+        "p90_wait_min": 6.53336785884004,
+        "p90_hw": 0.3909630255224553,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6263781509881807
+      },
+      {
+        "n": 79,
+        "p90_wait_min": 6.3653060415194425,
+        "p90_hw": 0.33008995776368366,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6156163904716707
+      },
+      {
+        "n": 80,
+        "p90_wait_min": 6.264853617359998,
+        "p90_hw": 0.3072668960548537,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6077087771504166
+      },
+      {
+        "n": 81,
+        "p90_wait_min": 5.808140270085306,
+        "p90_hw": 0.2760103656801571,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5972954675205363
+      },
+      {
+        "n": 82,
+        "p90_wait_min": 5.818596611659963,
+        "p90_hw": 0.2570113083401262,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5867533792865289
+      }
+    ],
+    "window": [
+      120.0,
+      180.0
+    ],
+    "n_runs": 640,
+    "reference_floor": 55.2,
+    "realized_bound_max": 74,
+    "warnings": [],
+    "kpis_at_n_star": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.811507294712267,
+      "p90_wait_min": 6.885112237506192,
+      "empty_km_share": 0.4265775963020878,
+      "utilization": 0.6469278567382576,
+      "reposition_km_share": 0.29731213867404527
+    },
+    "kpis_below": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.9181026560667136,
+      "p90_wait_min": 7.19165549649828,
+      "empty_km_share": 0.42401001340446365,
+      "utilization": 0.6583578911214341,
+      "reposition_km_share": 0.29048249081437827
+    }
+  },
+  "plataforma_modelo_B": {
+    "scenario": "base",
+    "profile": "ride_hailing",
+    "unit": "motoristas ativos na janela",
+    "n_star": 76,
+    "ci": [
+      74.0,
+      77.0
+    ],
+    "replicas": 40,
+    "converged": true,
+    "bracket_initial": [
+      41,
+      84
+    ],
+    "bracket_final": [
+      41,
+      84
+    ],
+    "widenings": [],
+    "load": 43.99135135135135,
+    "curve": [
+      {
+        "n": 70,
+        "p90_wait_min": 9.996879388799671,
+        "p90_hw": 1.5086606281029966,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7259078550483025
+      },
+      {
+        "n": 71,
+        "p90_wait_min": 9.626908959798076,
+        "p90_hw": 1.3202337772224453,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.712737751174614
+      },
+      {
+        "n": 72,
+        "p90_wait_min": 8.60752202328882,
+        "p90_hw": 1.026089266145536,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6988137888463809
+      },
+      {
+        "n": 73,
+        "p90_wait_min": 8.082128893414822,
+        "p90_hw": 0.8252880793214799,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6838128675494368
+      },
+      {
+        "n": 74,
+        "p90_wait_min": 7.59874125383958,
+        "p90_hw": 0.6766520598844827,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6726654074310381
+      },
+      {
+        "n": 75,
+        "p90_wait_min": 7.146642727729629,
+        "p90_hw": 0.6668004047817615,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6592201461331115
+      },
+      {
+        "n": 76,
+        "p90_wait_min": 6.874778758949864,
+        "p90_hw": 0.4568208533380895,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6489088410917201
+      },
+      {
+        "n": 77,
+        "p90_wait_min": 6.558536733091486,
+        "p90_hw": 0.3806616072072748,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6369982615283314
+      },
+      {
+        "n": 78,
+        "p90_wait_min": 6.417242865169574,
+        "p90_hw": 0.30695926751018415,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6258936745440277
+      },
+      {
+        "n": 79,
+        "p90_wait_min": 6.179613867951369,
+        "p90_hw": 0.3440794792307996,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6158367067415458
+      },
+      {
+        "n": 80,
+        "p90_wait_min": 6.14668547034146,
+        "p90_hw": 0.3106616746525384,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6060060849494394
+      },
+      {
+        "n": 81,
+        "p90_wait_min": 5.912093866297156,
+        "p90_hw": 0.21964601802461334,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5972656946445051
+      },
+      {
+        "n": 82,
+        "p90_wait_min": 5.657821917669895,
+        "p90_hw": 0.2615494421456303,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5879679325848206
+      }
+    ],
+    "window": [
+      120.0,
+      180.0
+    ],
+    "n_runs": 640,
+    "reference_floor": 55.2,
+    "realized_bound_max": 73,
+    "warnings": [],
+    "kpis_at_n_star": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.785913800502347,
+      "p90_wait_min": 6.874778758949864,
+      "empty_km_share": 0.4129651346247135,
+      "utilization": 0.6489088410917201,
+      "reposition_km_share": 0.2804923410443117
+    },
+    "kpis_below": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.9106553752958617,
+      "p90_wait_min": 7.146642727729629,
+      "empty_km_share": 0.41215922641995295,
+      "utilization": 0.6592201461331115,
+      "reposition_km_share": 0.2749997259338274
+    }
+  },
+  "plataforma_modelo_BC": {
+    "scenario": "base",
+    "profile": "ride_hailing",
+    "unit": "motoristas ativos na janela",
+    "n_star": 75,
+    "ci": [
+      74.0,
+      76.02499999999986
+    ],
+    "replicas": 40,
+    "converged": true,
+    "bracket_initial": [
+      41,
+      84
+    ],
+    "bracket_final": [
+      41,
+      84
+    ],
+    "widenings": [],
+    "load": 43.99135135135135,
+    "curve": [
+      {
+        "n": 69,
+        "p90_wait_min": 11.097988948043838,
+        "p90_hw": 1.6799915110503902,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7413590638146745
+      },
+      {
+        "n": 70,
+        "p90_wait_min": 10.144086304789834,
+        "p90_hw": 1.5137465505934629,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7244146576252665
+      },
+      {
+        "n": 71,
+        "p90_wait_min": 9.082639432887367,
+        "p90_hw": 1.2463601117082312,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.709700922577773
+      },
+      {
+        "n": 72,
+        "p90_wait_min": 8.254088119044601,
+        "p90_hw": 0.9115089123093785,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.694765364576259
+      },
+      {
+        "n": 73,
+        "p90_wait_min": 7.736067433143387,
+        "p90_hw": 0.7555603262109826,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6826242615471343
+      },
+      {
+        "n": 74,
+        "p90_wait_min": 7.417562276649352,
+        "p90_hw": 0.6314438787570303,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6711366861267176
+      },
+      {
+        "n": 75,
+        "p90_wait_min": 6.858958238248595,
+        "p90_hw": 0.4519423530868572,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6571509659387994
+      },
+      {
+        "n": 76,
+        "p90_wait_min": 6.640852059270128,
+        "p90_hw": 0.38784315601362546,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6458684597150365
+      },
+      {
+        "n": 77,
+        "p90_wait_min": 6.4099589978669185,
+        "p90_hw": 0.4066034650198072,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6352196650963373
+      },
+      {
+        "n": 78,
+        "p90_wait_min": 6.083582990598425,
+        "p90_hw": 0.3312771236734461,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6241961188790294
+      },
+      {
+        "n": 79,
+        "p90_wait_min": 6.015207266371099,
+        "p90_hw": 0.24970756058095556,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6141615962467109
+      },
+      {
+        "n": 80,
+        "p90_wait_min": 5.7411426481369165,
+        "p90_hw": 0.26853804541734594,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6050213200282617
+      },
+      {
+        "n": 81,
+        "p90_wait_min": 5.63546167040562,
+        "p90_hw": 0.2662354768458681,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5954764676959845
+      }
+    ],
+    "window": [
+      120.0,
+      180.0
+    ],
+    "n_runs": 640,
+    "reference_floor": 55.2,
+    "realized_bound_max": 73,
+    "warnings": [],
+    "kpis_at_n_star": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.80724746260944,
+      "p90_wait_min": 6.8589582382485945,
+      "empty_km_share": 0.4095315728738436,
+      "utilization": 0.6571509659387994,
+      "reposition_km_share": 0.27641285405656346
+    },
+    "kpis_below": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 4.071200121233514,
+      "p90_wait_min": 7.417562276649352,
+      "empty_km_share": 0.410301696649788,
+      "utilization": 0.6711366861267176,
+      "reposition_km_share": 0.2677078442603664
+    }
+  },
+  "plataforma_v2": {
+    "scenario": "base",
+    "profile": "ride_hailing",
+    "unit": "motoristas ativos na janela",
+    "n_star": 75,
+    "ci": [
+      73.0,
+      76.0
+    ],
+    "replicas": 40,
+    "converged": true,
+    "bracket_initial": [
+      41,
+      84
+    ],
+    "bracket_final": [
+      41,
+      84
+    ],
+    "widenings": [],
+    "load": 43.99135135135135,
+    "curve": [
+      {
+        "n": 69,
+        "p90_wait_min": 10.9600172381503,
+        "p90_hw": 1.6300265660372355,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7416017843154064
+      },
+      {
+        "n": 70,
+        "p90_wait_min": 9.796273972270507,
+        "p90_hw": 1.4179445215384778,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7229563174432381
+      },
+      {
+        "n": 71,
+        "p90_wait_min": 9.046536751237216,
+        "p90_hw": 1.2630405100563133,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7101160597704276
+      },
+      {
+        "n": 72,
+        "p90_wait_min": 8.070433753896712,
+        "p90_hw": 0.956673735462493,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6927934240092735
+      },
+      {
+        "n": 73,
+        "p90_wait_min": 7.429155210451303,
+        "p90_hw": 0.7359403749192128,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.680721276439075
+      },
+      {
+        "n": 74,
+        "p90_wait_min": 7.03545359697994,
+        "p90_hw": 0.5859901723328198,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6672541733382712
+      },
+      {
+        "n": 75,
+        "p90_wait_min": 6.634706244120691,
+        "p90_hw": 0.4772121999712872,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6557973341542829
+      },
+      {
+        "n": 76,
+        "p90_wait_min": 6.356457074692834,
+        "p90_hw": 0.41483298786983125,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6445576177022858
+      },
+      {
+        "n": 77,
+        "p90_wait_min": 6.061658062454631,
+        "p90_hw": 0.3548149162451354,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6326673065860113
+      },
+      {
+        "n": 78,
+        "p90_wait_min": 5.798903879115919,
+        "p90_hw": 0.31266548777513437,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6223444688019202
+      },
+      {
+        "n": 79,
+        "p90_wait_min": 5.6260562984726805,
+        "p90_hw": 0.24553308690921857,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6130869450600144
+      },
+      {
+        "n": 80,
+        "p90_wait_min": 5.500703810708474,
+        "p90_hw": 0.2394340691574376,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6035511507233269
+      },
+      {
+        "n": 81,
+        "p90_wait_min": 5.414679229972022,
+        "p90_hw": 0.2669081462023811,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5939811318185942
+      }
+    ],
+    "window": [
+      120.0,
+      180.0
+    ],
+    "n_runs": 640,
+    "reference_floor": 55.2,
+    "realized_bound_max": 71,
+    "warnings": [],
+    "kpis_at_n_star": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.7217780336696116,
+      "p90_wait_min": 6.634706244120691,
+      "empty_km_share": 0.37839015317991387,
+      "utilization": 0.6557973341542829,
+      "reposition_km_share": 0.2398093202808514
+    },
+    "kpis_below": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.9049735964568284,
+      "p90_wait_min": 7.035453596979941,
+      "empty_km_share": 0.37668997888434436,
+      "utilization": 0.6672541733382711,
+      "reposition_km_share": 0.22967597963337974
+    }
+  },
+  "plataforma_v2_historico": {
+    "scenario": "base",
+    "profile": "ride_hailing",
+    "unit": "motoristas ativos na janela",
+    "n_star": 75,
+    "ci": [
+      73.0,
+      76.0
+    ],
+    "replicas": 40,
+    "converged": true,
+    "bracket_initial": [
+      41,
+      84
+    ],
+    "bracket_final": [
+      41,
+      84
+    ],
+    "widenings": [],
+    "load": 43.99135135135135,
+    "curve": [
+      {
+        "n": 69,
+        "p90_wait_min": 11.347127604181,
+        "p90_hw": 1.7153280250437757,
+        "abandon_rate": 0.0009259259259259259,
+        "abandon_hw": 0.001872861962997001,
+        "served_rate": 0.999074074074074,
+        "utilization": 0.7450302070648582
+      },
+      {
+        "n": 70,
+        "p90_wait_min": 10.099459971918382,
+        "p90_hw": 1.4076136313797885,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.728170686799442
+      },
+      {
+        "n": 71,
+        "p90_wait_min": 8.925190220950082,
+        "p90_hw": 1.2302276281352074,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7124218302572489
+      },
+      {
+        "n": 72,
+        "p90_wait_min": 8.440727001286238,
+        "p90_hw": 1.0662899509116501,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6994573099762142
+      },
+      {
+        "n": 73,
+        "p90_wait_min": 7.847098897085468,
+        "p90_hw": 0.9762787279896671,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6839016010272273
+      },
+      {
+        "n": 74,
+        "p90_wait_min": 7.11386314426485,
+        "p90_hw": 0.5335785742645879,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6706973106612716
+      },
+      {
+        "n": 75,
+        "p90_wait_min": 6.648368965801774,
+        "p90_hw": 0.3839334710684366,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6584740998735141
+      },
+      {
+        "n": 76,
+        "p90_wait_min": 6.436627578967119,
+        "p90_hw": 0.4257504458389825,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6470878294773159
+      },
+      {
+        "n": 77,
+        "p90_wait_min": 6.14822726276914,
+        "p90_hw": 0.42625797826948375,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6355505526245533
+      },
+      {
+        "n": 78,
+        "p90_wait_min": 5.931925455841368,
+        "p90_hw": 0.306782184711793,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6259494117583493
+      },
+      {
+        "n": 79,
+        "p90_wait_min": 5.752773259750434,
+        "p90_hw": 0.280762910052868,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6148966518079664
+      },
+      {
+        "n": 80,
+        "p90_wait_min": 5.555848258644655,
+        "p90_hw": 0.25804640550544783,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6047924825589609
+      },
+      {
+        "n": 81,
+        "p90_wait_min": 5.390692310541732,
+        "p90_hw": 0.20871444473893686,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5963276632715815
+      }
+    ],
+    "window": [
+      120.0,
+      180.0
+    ],
+    "n_runs": 640,
+    "reference_floor": 55.2,
+    "realized_bound_max": 74,
+    "warnings": [],
+    "kpis_at_n_star": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.7369143553769186,
+      "p90_wait_min": 6.648368965801772,
+      "empty_km_share": 0.3765202904643786,
+      "utilization": 0.6584740998735141,
+      "reposition_km_share": 0.23648616267161668
+    },
+    "kpis_below": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.9628491735520037,
+      "p90_wait_min": 7.11386314426485,
+      "empty_km_share": 0.3760148306795708,
+      "utilization": 0.6706973106612716,
+      "reposition_km_share": 0.22692084376389046
+    }
+  },
+  "segue_oportunidade": {
+    "scenario": "base",
+    "profile": "ride_hailing",
+    "unit": "motoristas ativos na janela",
+    "n_star": 77,
+    "ci": [
+      75.0,
+      78.0
+    ],
+    "replicas": 40,
+    "converged": true,
+    "bracket_initial": [
+      41,
+      84
+    ],
+    "bracket_final": [
+      41,
+      84
+    ],
+    "widenings": [],
+    "load": 43.99135135135135,
+    "curve": [
+      {
+        "n": 71,
+        "p90_wait_min": 9.778584415650593,
+        "p90_hw": 1.3298780765176914,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7215568330950558
+      },
+      {
+        "n": 72,
+        "p90_wait_min": 9.150893874538314,
+        "p90_hw": 1.1839907796285278,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7086606168169485
+      },
+      {
+        "n": 73,
+        "p90_wait_min": 8.213095213890877,
+        "p90_hw": 0.8504260104460011,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6934273953730112
+      },
+      {
+        "n": 74,
+        "p90_wait_min": 7.681429033973645,
+        "p90_hw": 0.6780939471918543,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6799157074476625
+      },
+      {
+        "n": 75,
+        "p90_wait_min": 7.468938895103446,
+        "p90_hw": 0.5329825481028843,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6693241333250322
+      },
+      {
+        "n": 76,
+        "p90_wait_min": 7.0225611303918525,
+        "p90_hw": 0.4702177052535444,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6558010844527968
+      },
+      {
+        "n": 77,
+        "p90_wait_min": 6.707933073782426,
+        "p90_hw": 0.3750055400591593,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6450608654100105
+      },
+      {
+        "n": 78,
+        "p90_wait_min": 6.583579703064816,
+        "p90_hw": 0.3362493559425767,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.63503447763118
+      },
+      {
+        "n": 79,
+        "p90_wait_min": 6.48731001673202,
+        "p90_hw": 0.32078396111918206,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6249939892271799
+      },
+      {
+        "n": 80,
+        "p90_wait_min": 6.181547282581144,
+        "p90_hw": 0.25969230334594406,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6137180688336994
+      },
+      {
+        "n": 81,
+        "p90_wait_min": 6.08547609767309,
+        "p90_hw": 0.25766623866040844,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6054739167079279
+      },
+      {
+        "n": 82,
+        "p90_wait_min": 5.966254822181421,
+        "p90_hw": 0.2745176875370779,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5977054829702397
+      },
+      {
+        "n": 83,
+        "p90_wait_min": 5.70846359824259,
+        "p90_hw": 0.19506319297507535,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5876793621966813
+      }
+    ],
+    "window": [
+      120.0,
+      180.0
+    ],
+    "n_runs": 640,
+    "reference_floor": 55.2,
+    "realized_bound_max": 75,
+    "warnings": [],
+    "kpis_at_n_star": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.7803632932973192,
+      "p90_wait_min": 6.707933073782426,
+      "empty_km_share": 0.40667313794780113,
+      "utilization": 0.6450608654100105,
+      "reposition_km_share": 0.2712124947186423
+    },
+    "kpis_below": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.902048684079575,
+      "p90_wait_min": 7.022561130391852,
+      "empty_km_share": 0.40255626469987116,
+      "utilization": 0.655801084452797,
+      "reposition_km_share": 0.2623587981580586
+    }
+  },
+  "segue_oportunidade_historico": {
+    "scenario": "base",
+    "profile": "ride_hailing",
+    "unit": "motoristas ativos na janela",
+    "n_star": 75,
+    "ci": [
+      74.0,
+      77.0
+    ],
+    "replicas": 40,
+    "converged": true,
+    "bracket_initial": [
+      41,
+      84
+    ],
+    "bracket_final": [
+      41,
+      84
+    ],
+    "widenings": [],
+    "load": 43.99135135135135,
+    "curve": [
+      {
+        "n": 69,
+        "p90_wait_min": 10.896114707232362,
+        "p90_hw": 1.642614315914835,
+        "abandon_rate": 0.0003968253968253968,
+        "abandon_hw": 0.0008026551269987145,
+        "served_rate": 0.9996031746031747,
+        "utilization": 0.7435922620972613
+      },
+      {
+        "n": 70,
+        "p90_wait_min": 9.612584655498782,
+        "p90_hw": 1.2669766391179924,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7278747579553355
+      },
+      {
+        "n": 71,
+        "p90_wait_min": 9.09027120119325,
+        "p90_hw": 1.26803626941145,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7142281419332992
+      },
+      {
+        "n": 72,
+        "p90_wait_min": 8.631871656673159,
+        "p90_hw": 0.9886132825251801,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7018981118847462
+      },
+      {
+        "n": 73,
+        "p90_wait_min": 7.719958122489809,
+        "p90_hw": 0.7773662536443018,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6857173376554906
+      },
+      {
+        "n": 74,
+        "p90_wait_min": 7.325878024435246,
+        "p90_hw": 0.6271613855721836,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6736453398149701
+      },
+      {
+        "n": 75,
+        "p90_wait_min": 6.981172568453455,
+        "p90_hw": 0.5176186014137357,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6606375519111917
+      },
+      {
+        "n": 76,
+        "p90_wait_min": 6.693455150855007,
+        "p90_hw": 0.39791853117923354,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6496195114474972
+      },
+      {
+        "n": 77,
+        "p90_wait_min": 6.330724244131846,
+        "p90_hw": 0.35670165183214925,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6371839075947477
+      },
+      {
+        "n": 78,
+        "p90_wait_min": 6.216995715047138,
+        "p90_hw": 0.3261047513303037,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.627573162052637
+      },
+      {
+        "n": 79,
+        "p90_wait_min": 6.025648097837623,
+        "p90_hw": 0.33036205093176674,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6187890600842902
+      },
+      {
+        "n": 80,
+        "p90_wait_min": 5.775063674117256,
+        "p90_hw": 0.234792082680847,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6076518948636693
+      },
+      {
+        "n": 81,
+        "p90_wait_min": 5.665627470136515,
+        "p90_hw": 0.25231866931001934,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5992616377107562
+      }
+    ],
+    "window": [
+      120.0,
+      180.0
+    ],
+    "n_runs": 640,
+    "reference_floor": 55.2,
+    "realized_bound_max": 72,
+    "warnings": [],
+    "kpis_at_n_star": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.7628696205541616,
+      "p90_wait_min": 6.981172568453455,
+      "empty_km_share": 0.36441192631499375,
+      "utilization": 0.6606375519111917,
+      "reposition_km_share": 0.21874101989849576
+    },
+    "kpis_below": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.9637533254531987,
+      "p90_wait_min": 7.325878024435246,
+      "empty_km_share": 0.36455830679323087,
+      "utilization": 0.6736453398149701,
+      "reposition_km_share": 0.21077019329636593
+    }
+  },
+  "segue_oportunidade_modelo": {
+    "scenario": "base",
+    "profile": "ride_hailing",
+    "unit": "motoristas ativos na janela",
+    "n_star": 75,
+    "ci": [
+      73.0,
+      77.0
+    ],
+    "replicas": 40,
+    "converged": true,
+    "bracket_initial": [
+      41,
+      84
+    ],
+    "bracket_final": [
+      41,
+      84
+    ],
+    "widenings": [],
+    "load": 43.99135135135135,
+    "curve": [
+      {
+        "n": 69,
+        "p90_wait_min": 11.019351094206783,
+        "p90_hw": 1.7882362613635625,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7391807093452181
+      },
+      {
+        "n": 70,
+        "p90_wait_min": 9.860721626304926,
+        "p90_hw": 1.3113489274613892,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7256835865487734
+      },
+      {
+        "n": 71,
+        "p90_wait_min": 8.823875794459871,
+        "p90_hw": 1.1582660133749565,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.7089125376622322
+      },
+      {
+        "n": 72,
+        "p90_wait_min": 8.383236004179713,
+        "p90_hw": 1.0176887935401449,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.694994521645725
+      },
+      {
+        "n": 73,
+        "p90_wait_min": 7.653042045770178,
+        "p90_hw": 0.7218814457329326,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6812895160565066
+      },
+      {
+        "n": 74,
+        "p90_wait_min": 7.344760301601842,
+        "p90_hw": 0.599476755886171,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6699250208696332
+      },
+      {
+        "n": 75,
+        "p90_wait_min": 6.928870815522825,
+        "p90_hw": 0.46271443283718056,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6560736904997458
+      },
+      {
+        "n": 76,
+        "p90_wait_min": 6.693511114492698,
+        "p90_hw": 0.4200719207986976,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6457123068424526
+      },
+      {
+        "n": 77,
+        "p90_wait_min": 6.359248625666522,
+        "p90_hw": 0.3742901530822963,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6333866588747727
+      },
+      {
+        "n": 78,
+        "p90_wait_min": 6.063627346242187,
+        "p90_hw": 0.37027617253414763,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6242933412029738
+      },
+      {
+        "n": 79,
+        "p90_wait_min": 5.95541063123254,
+        "p90_hw": 0.306673800642245,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6140378947238432
+      },
+      {
+        "n": 80,
+        "p90_wait_min": 5.661313770792344,
+        "p90_hw": 0.2996058545641963,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.6040377207887004
+      },
+      {
+        "n": 81,
+        "p90_wait_min": 5.580080965471399,
+        "p90_hw": 0.2940661923743557,
+        "abandon_rate": 0.0,
+        "abandon_hw": 0.0,
+        "served_rate": 1.0,
+        "utilization": 0.5955855951202302
+      }
+    ],
+    "window": [
+      120.0,
+      180.0
+    ],
+    "n_runs": 640,
+    "reference_floor": 55.2,
+    "realized_bound_max": 74,
+    "warnings": [],
+    "kpis_at_n_star": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.6573363548136903,
+      "p90_wait_min": 6.928870815522825,
+      "empty_km_share": 0.3569271653534973,
+      "utilization": 0.6560736904997458,
+      "reposition_km_share": 0.21312172807677415
+    },
+    "kpis_below": {
+      "n_requests": 169.5,
+      "served_rate": 1.0,
+      "abandon_rate": 0.0,
+      "mean_wait_min": 3.886960035423145,
+      "p90_wait_min": 7.344760301601842,
+      "empty_km_share": 0.35927921655702943,
+      "utilization": 0.6699250208696333,
+      "reposition_km_share": 0.20669677861938823
+    }
+  }
+}

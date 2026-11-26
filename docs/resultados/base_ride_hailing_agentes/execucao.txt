@@ -1,0 +1,26 @@
+cenário base · perfil ride_hailing · comportamentos: parado, segue_demanda, segue_oportunidade, plataforma
+parado:
+  R = 10: N* = 117, IC [103, 124], 520 simulações
+  R = 20: N* = 114, IC [104, 123], 1040 simulações
+  R = 40: N* = 113, IC [108, 121], 2040 simulações
+  R = 80: N* = 112, IC [108, 117], 4040 simulações
+  R = 160: N* = 111, IC [108, 114], 8040 simulações
+segue_demanda:
+  R = 10: N* = 111, IC [91, 149], 990 simulações
+  R = 20: N* = 107, IC [96, 113], 2000 simulações
+  R = 40: N* = 100, IC [94, 108], 4080 simulações
+  R = 80: N* = 98, IC [94, 107], 8040 simulações
+  R = 160: N* = 103, IC [98, 107], 16060 simulações
+  R = 200: N* = 102, IC [99, 106], 20020 simulações
+segue_oportunidade:
+  R = 10: N* = 79, IC [76, 81], 150 simulações
+plataforma:
+  R = 10: N* = 80, IC [78, 83], 110 simulações
+
+comportamento          N*  IC        p90   util   preço da anarquia
+parado                111  [108, 114]  7.00  45.1%  1.39
+segue_demanda         102  [99, 106]  6.99  49.3%  1.27
+segue_oportunidade     79  [76, 81]  6.83  64.6%  0.99
+plataforma             80  [78, 83]  6.69  63.3%  
+29850 simulações em 108.1 min
+relatório em docs\resultados\base_ride_hailing_agentes\relatorio.md
