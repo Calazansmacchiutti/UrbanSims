@@ -9,6 +9,16 @@
       "query": "Cachoeirinha, Rio Grande do Sul, Brasil"
     }
   ],
+  "chicago-il": [
+    {
+      "created_at": "2026-11-26T18:47:29Z",
+      "id": "df261bffb50b",
+      "km_total": 9854.722,
+      "n_edges": 67559,
+      "n_nodes": 24516,
+      "query": "Chicago, Illinois, United States"
+    }
+  ],
   "london-westminster": [
     {
       "created_at": "2026-11-25T20:34:29Z",

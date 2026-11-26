@@ -1,0 +1,141 @@
+{
+  "query": "Manhattan, New York County, New York, United States",
+  "created_at": "2026-11-26T19:40:28Z",
+  "area_km2": 86.748,
+  "software": {
+    "osmnx": "2.2.0",
+    "numpy": "2.5.5"
+  },
+  "osm_rows": 45751,
+  "place": "nyc-manhattan",
+  "network": "f7eb4337a746",
+  "id": "37165342182f",
+  "sha256": "37165342182fdc4a0b4f899806de54216c74f1ec706dfcf24f03f75fb39f950f",
+  "groups": {
+    "controle": {
+      "semaforo": {
+        "highway": [
+          "traffic_signals"
+        ]
+      },
+      "pare": {
+        "highway": [
+          "stop"
+        ]
+      },
+      "preferencial": {
+        "highway": [
+          "give_way"
+        ]
+      },
+      "faixa_pedestre": {
+        "highway": [
+          "crossing"
+        ]
+      }
+    },
+    "estacionamento": {
+      "estacionamento": {
+        "amenity": [
+          "parking"
+        ]
+      },
+      "entrada_estacionamento": {
+        "amenity": [
+          "parking_entrance"
+        ]
+      },
+      "meio_fio": {
+        "parking:both": true,
+        "parking:left": true,
+        "parking:right": true,
+        "parking:lane:both": true,
+        "parking:lane:left": true,
+        "parking:lane:right": true
+      }
+    },
+    "trilhos": {
+      "estacao_trilhos": {
+        "railway": [
+          "station",
+          "halt",
+          "subway_entrance",
+          "tram_stop"
+        ],
+        "public_transport": [
+          "station"
+        ]
+      }
+    },
+    "onibus": {
+      "ponto_onibus": {
+        "highway": [
+          "bus_stop"
+        ]
+      }
+    },
+    "comercio": {
+      "comercio": {
+        "shop": true
+      },
+      "alimentacao": {
+        "amenity": [
+          "restaurant",
+          "cafe",
+          "bar",
+          "fast_food",
+          "pub"
+        ]
+      }
+    },
+    "servicos": {
+      "escritorio": {
+        "office": true
+      },
+      "ensino": {
+        "amenity": [
+          "school",
+          "university",
+          "college"
+        ]
+      },
+      "saude": {
+        "amenity": [
+          "hospital",
+          "clinic"
+        ]
+      },
+      "hotel": {
+        "tourism": [
+          "hotel",
+          "hostel",
+          "motel"
+        ]
+      }
+    }
+  },
+  "radius_control_km": 0.03,
+  "radii_km": [
+    0.25,
+    0.5
+  ],
+  "buffer_km": 0.5,
+  "counts_inside": {
+    "semaforo": 3936,
+    "pare": 788,
+    "preferencial": 164,
+    "faixa_pedestre": 14329,
+    "estacionamento": 734,
+    "entrada_estacionamento": 401,
+    "meio_fio": 1186,
+    "estacao_trilhos": 1035,
+    "ponto_onibus": 1679,
+    "comercio": 7446,
+    "alimentacao": 7324,
+    "escritorio": 901,
+    "ensino": 606,
+    "saude": 244,
+    "hotel": 469
+  },
+  "attribution": "© colaboradores do OpenStreetMap, dados sob a licença ODbL (openstreetmap.org/copyright)"
+}

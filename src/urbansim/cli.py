@@ -378,6 +378,38 @@ def cmd_network(a: argparse.Namespace) -> None:
                 print(
                     f"{place:24s} {e['id']}  {e['n_nodes']:6d} cruzamentos  {e['km_total']:7.0f} km  {e.get('created_at') or ''}"
                 )
+    elif a.action == "features":
+        from urbansim.world.network import features as ft
+
+        if not a.place or not a.version:
+            sys.exit("use: urbansim network features --place nyc-manhattan --version <id da rede>")
+        net = store.load_version(a.place, a.version)
+        print(
+            f"baixando as feições da camada 1 de {net.manifest['query']} (OSM, mesmas tags em toda cidade)..."
+        )
+        fv = ft.fetch_features(net)
+        print(f"feições {fv.id} de {fv.place}/{fv.network}: {fv.manifest['osm_rows']} objetos do OSM")
+        for f, n in fv.manifest["counts_inside"].items():
+            print(f"  {f:24s} {n:7d}")
+    elif a.action == "coverage":
+        from urbansim.world.network import features as ft
+
+        rows = []
+        for place, entries in sorted(store.list_versions().items()):
+            for e in entries:
+                for fid in ft.list_features(place, e["id"]):
+                    net = store.load_version(place, e["id"])
+                    rows.append(ft.coverage(net, ft.load_features(place, e["id"], fid)))
+        if not rows:
+            sys.exit(
+                "nenhuma rede com feições; rode antes: urbansim network features --place ... --version ..."
+            )
+        out = Path(a.out)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "cobertura.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
+        (out / "cobertura.md").write_text(ft.coverage_markdown(rows), encoding="utf-8")
+        print(ft.coverage_markdown(rows))
+        print(f"relatório em {out}")
     else:
         if not a.place or not a.version:
             sys.exit("use: urbansim network show --place cachoeirinha-rs --version <id>")
@@ -466,7 +498,7 @@ def build_parser() -> argparse.ArgumentParser:
     cp.set_defaults(func=cmd_compare)
 
     nw = sub.add_parser("network", help="versões da rede viária real (OSM): fetch, list, show (PLANO §14)")
-    nw.add_argument("action", choices=["fetch", "list", "show"])
+    nw.add_argument("action", choices=["fetch", "list", "show", "features", "coverage"])
     nw.add_argument(
         "--query", help='fetch: nome do município para o OSM, ex. "Cachoeirinha, Rio Grande do Sul, Brasil"'
     )
@@ -475,6 +507,7 @@ def build_parser() -> argparse.ArgumentParser:
     nw.add_argument(
         "--consolidate-m", type=float, default=15.0, help="fetch: junta cruzamentos a menos de X m"
     )
+    nw.add_argument("--out", default="docs/resultados/feicoes", help="coverage: pasta do relatório")
     nw.set_defaults(func=cmd_network)
 
     ab = sub.add_parser(
