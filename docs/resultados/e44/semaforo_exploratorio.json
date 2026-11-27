@@ -1,0 +1,60 @@
+{
+ "note": "exploratório: treino Manhattan + Brooklyn, teste Queens; não substitui o T5",
+ "estrutura": {
+  "threshold": 0.33,
+  "queens": {
+   "precision": 0.3101,
+   "recall": 0.911,
+   "f1": 0.4627,
+   "n": 15916,
+   "positives": 3371,
+   "predicted": 9903
+  },
+  "queens_rule": {
+   "precision": 0.7225,
+   "recall": 0.4209,
+   "f1": 0.532,
+   "n": 15916,
+   "positives": 3371,
+   "predicted": 1964
+  }
+ },
+ "com_poi": {
+  "threshold": 0.4,
+  "queens": {
+   "precision": 0.4181,
+   "recall": 0.8253,
+   "f1": 0.555,
+   "n": 15916,
+   "positives": 3371,
+   "predicted": 6654
+  },
+  "queens_rule": {
+   "precision": 0.7225,
+   "recall": 0.4209,
+   "f1": 0.532,
+   "n": 15916,
+   "positives": 3371,
+   "predicted": 1964
+  }
+ },
+ "com_onibus": {
+  "threshold": 0.39,
+  "queens": {
+   "precision": 0.4175,
+   "recall": 0.8297,
+   "f1": 0.5555,
+   "n": 15916,
+   "positives": 3371,
+   "predicted": 6700
+  },
+  "queens_rule": {
+   "precision": 0.7225,
+   "recall": 0.4209,
+   "f1": 0.532,
+   "n": 15916,
+   "positives": 3371,
+   "predicted": 1964
+  }
+ }
+}

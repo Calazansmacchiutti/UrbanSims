@@ -1,0 +1,116 @@
+{
+ "clean": {
+  "dropped_share": 0.0021,
+  "n": 5133400
+ },
+ "companies": {
+  "HV0003": 0.7741,
+  "HV0005": 0.2259
+ },
+ "coef": {
+  "0.5": [
+   -0.0488,
+   0.0091,
+   0.015,
+   0.0028,
+   0.0058,
+   0.0029,
+   0.0064,
+   0.04,
+   -0.1313,
+   -0.0333,
+   -0.1978,
+   -0.1644,
+   0.0502,
+   0.8038
+  ],
+  "0.9": [
+   -0.0034,
+   -0.003,
+   0.008,
+   -0.0004,
+   -0.0016,
+   0.0036,
+   -0.0005,
+   0.0042,
+   -0.0118,
+   -0.0091,
+   -0.0159,
+   -0.0238,
+   1.1753,
+   2.0403
+  ]
+ },
+ "coef_names": [
+  "n_comercio_r250",
+  "n_alimentacao_r250",
+  "n_hotel_r250",
+  "n_escritorio_r250",
+  "n_estacionamento_r250",
+  "n_meio_fio_r250",
+  "n_estacao_trilhos_r250",
+  "frac_arterial",
+  "periodo_manha",
+  "periodo_meio_dia",
+  "periodo_tarde",
+  "periodo_noite",
+  "HV0005",
+  "intercepto"
+ ],
+ "manhattan_test_days": {
+  "p50": {
+   "model": {
+    "median_abs_rel_err": 0.081,
+    "median_bias": 0.0048,
+    "n": 316
+   },
+   "control_global": {
+    "median_abs_rel_err": 0.1176,
+    "median_bias": 0.0,
+    "n": 316
+   }
+  },
+  "p90": {
+   "model": {
+    "median_abs_rel_err": 0.1251,
+    "median_bias": 0.1244,
+    "n": 316
+   },
+   "control_global": {
+    "median_abs_rel_err": 0.0083,
+    "median_bias": 0.0,
+    "n": 316
+   }
+  }
+ },
+ "brooklyn_clean": {
+  "dropped_share": 0.0009,
+  "n": 3665932
+ },
+ "T4_brooklyn": {
+  "p50": {
+   "model": {
+    "median_abs_rel_err": 0.1186,
+    "median_bias": -0.0012,
+    "n": 298
+   },
+   "control_global": {
+    "median_abs_rel_err": 0.1515,
+    "median_bias": 0.0,
+    "n": 298
+   }
+  },
+  "p90": {
+   "model": {
+    "median_abs_rel_err": 0.1282,
+    "median_bias": 0.1279,
+    "n": 298
+   },
+   "control_global": {
+    "median_abs_rel_err": 0.0083,
+    "median_bias": 0.0083,
+    "n": 298
+   }
+  }
+ }
+}

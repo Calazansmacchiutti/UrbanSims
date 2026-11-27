@@ -1,0 +1,481 @@
+{
+ "variants": {
+  "estrutura": {
+   "features": [
+    "grau",
+    "rank_max",
+    "rank_min",
+    "n_arteriais",
+    "frac_mao_unica",
+    "angulo_min",
+    "vel_max"
+   ],
+   "threshold": 0.39,
+   "manhattan_cv": {
+    "precision": 0.8901,
+    "recall": 0.9601,
+    "f1": 0.9238,
+    "n": 3490,
+    "positives": 2682,
+    "predicted": 2893
+   },
+   "manhattan_rule": {
+    "precision": 0.9774,
+    "recall": 0.66,
+    "f1": 0.7879,
+    "n": 3490,
+    "positives": 2682,
+    "predicted": 1811
+   },
+   "cities": {
+    "nyc-brooklyn": {
+     "vs_osm_tag": {
+      "precision": 0.5814,
+      "recall": 0.9718,
+      "f1": 0.7276,
+      "n": 9606,
+      "positives": 4860,
+      "predicted": 8123
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.8843,
+      "recall": 0.3774,
+      "f1": 0.529,
+      "n": 9606,
+      "positives": 4860,
+      "predicted": 2074
+     },
+     "predicted_signalized": 8123,
+     "expected_signalized": 6966.8,
+     "tagged_signalized": 4860,
+     "intersections": 9606
+    },
+    "nyc-queens": {
+     "vs_osm_tag": {
+      "precision": 0.276,
+      "recall": 0.9347,
+      "f1": 0.4262,
+      "n": 15916,
+      "positives": 3371,
+      "predicted": 11417
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.7225,
+      "recall": 0.4209,
+      "f1": 0.532,
+      "n": 15916,
+      "positives": 3371,
+      "predicted": 1964
+     },
+     "predicted_signalized": 11417,
+     "expected_signalized": 9736.2,
+     "tagged_signalized": 3371,
+     "intersections": 15916
+    },
+    "chicago-il": {
+     "vs_osm_tag": {
+      "precision": 0.1662,
+      "recall": 0.9774,
+      "f1": 0.284,
+      "n": 22226,
+      "positives": 2922,
+      "predicted": 17188
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.5184,
+      "recall": 0.6465,
+      "f1": 0.5754,
+      "n": 22226,
+      "positives": 2922,
+      "predicted": 3644
+     },
+     "predicted_signalized": 17188,
+     "expected_signalized": 15055.1,
+     "tagged_signalized": 2922,
+     "intersections": 22226
+    },
+    "london-westminster": {
+     "vs_osm_tag": {
+      "precision": 0.3388,
+      "recall": 0.9429,
+      "f1": 0.4985,
+      "n": 1616,
+      "positives": 350,
+      "predicted": 974
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.6566,
+      "recall": 0.4971,
+      "f1": 0.5659,
+      "n": 1616,
+      "positives": 350,
+      "predicted": 265
+     },
+     "predicted_signalized": 974,
+     "expected_signalized": 895.5,
+     "tagged_signalized": 350,
+     "intersections": 1616
+    },
+    "cachoeirinha-rs": {
+     "vs_osm_tag": {
+      "precision": 0.0071,
+      "recall": 0.8889,
+      "f1": 0.014,
+      "n": 1761,
+      "positives": 9,
+      "predicted": 1130
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.0339,
+      "recall": 0.6667,
+      "f1": 0.0645,
+      "n": 1761,
+      "positives": 9,
+      "predicted": 177
+     },
+     "predicted_signalized": 1130,
+     "expected_signalized": 949.0,
+     "tagged_signalized": 9,
+     "intersections": 1761
+    }
+   },
+   "chicago_official_check": {
+    "official_range": [
+     2834,
+     3035
+    ],
+    "predicted": 17188
+   }
+  },
+  "com_poi": {
+   "features": [
+    "grau",
+    "rank_max",
+    "rank_min",
+    "n_arteriais",
+    "frac_mao_unica",
+    "angulo_min",
+    "vel_max",
+    "n_comercio_r250",
+    "n_comercio_r500",
+    "n_alimentacao_r250",
+    "n_alimentacao_r500",
+    "n_escritorio_r250",
+    "n_escritorio_r500",
+    "n_ensino_r250",
+    "n_ensino_r500",
+    "n_saude_r250",
+    "n_saude_r500",
+    "n_hotel_r250",
+    "n_hotel_r500",
+    "n_estacionamento_r250",
+    "n_estacionamento_r500",
+    "n_estacao_trilhos_r250",
+    "n_estacao_trilhos_r500",
+    "dist_fronteira_km"
+   ],
+   "threshold": 0.4,
+   "manhattan_cv": {
+    "precision": 0.8937,
+    "recall": 0.9564,
+    "f1": 0.924,
+    "n": 3490,
+    "positives": 2682,
+    "predicted": 2870
+   },
+   "manhattan_rule": {
+    "precision": 0.9774,
+    "recall": 0.66,
+    "f1": 0.7879,
+    "n": 3490,
+    "positives": 2682,
+    "predicted": 1811
+   },
+   "cities": {
+    "nyc-brooklyn": {
+     "vs_osm_tag": {
+      "precision": 0.6186,
+      "recall": 0.9516,
+      "f1": 0.7498,
+      "n": 9606,
+      "positives": 4860,
+      "predicted": 7476
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.8843,
+      "recall": 0.3774,
+      "f1": 0.529,
+      "n": 9606,
+      "positives": 4860,
+      "predicted": 2074
+     },
+     "predicted_signalized": 7476,
+     "expected_signalized": 6905.2,
+     "tagged_signalized": 4860,
+     "intersections": 9606
+    },
+    "nyc-queens": {
+     "vs_osm_tag": {
+      "precision": 0.315,
+      "recall": 0.9181,
+      "f1": 0.4691,
+      "n": 15916,
+      "positives": 3371,
+      "predicted": 9825
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.7225,
+      "recall": 0.4209,
+      "f1": 0.532,
+      "n": 15916,
+      "positives": 3371,
+      "predicted": 1964
+     },
+     "predicted_signalized": 9825,
+     "expected_signalized": 9040.6,
+     "tagged_signalized": 3371,
+     "intersections": 15916
+    },
+    "chicago-il": {
+     "vs_osm_tag": {
+      "precision": 0.1813,
+      "recall": 0.9582,
+      "f1": 0.3049,
+      "n": 22226,
+      "positives": 2922,
+      "predicted": 15445
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.5184,
+      "recall": 0.6465,
+      "f1": 0.5754,
+      "n": 22226,
+      "positives": 2922,
+      "predicted": 3644
+     },
+     "predicted_signalized": 15445,
+     "expected_signalized": 13667.8,
+     "tagged_signalized": 2922,
+     "intersections": 22226
+    },
+    "london-westminster": {
+     "vs_osm_tag": {
+      "precision": 0.2783,
+      "recall": 0.94,
+      "f1": 0.4295,
+      "n": 1616,
+      "positives": 350,
+      "predicted": 1182
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.6566,
+      "recall": 0.4971,
+      "f1": 0.5659,
+      "n": 1616,
+      "positives": 350,
+      "predicted": 265
+     },
+     "predicted_signalized": 1182,
+     "expected_signalized": 1049.2,
+     "tagged_signalized": 350,
+     "intersections": 1616
+    },
+    "cachoeirinha-rs": {
+     "vs_osm_tag": {
+      "precision": 0.0109,
+      "recall": 0.8889,
+      "f1": 0.0214,
+      "n": 1761,
+      "positives": 9,
+      "predicted": 737
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.0339,
+      "recall": 0.6667,
+      "f1": 0.0645,
+      "n": 1761,
+      "positives": 9,
+      "predicted": 177
+     },
+     "predicted_signalized": 737,
+     "expected_signalized": 636.3,
+     "tagged_signalized": 9,
+     "intersections": 1761
+    }
+   },
+   "chicago_official_check": {
+    "official_range": [
+     2834,
+     3035
+    ],
+    "predicted": 15445
+   }
+  },
+  "com_onibus": {
+   "features": [
+    "grau",
+    "rank_max",
+    "rank_min",
+    "n_arteriais",
+    "frac_mao_unica",
+    "angulo_min",
+    "vel_max",
+    "n_comercio_r250",
+    "n_comercio_r500",
+    "n_alimentacao_r250",
+    "n_alimentacao_r500",
+    "n_escritorio_r250",
+    "n_escritorio_r500",
+    "n_ensino_r250",
+    "n_ensino_r500",
+    "n_saude_r250",
+    "n_saude_r500",
+    "n_hotel_r250",
+    "n_hotel_r500",
+    "n_estacionamento_r250",
+    "n_estacionamento_r500",
+    "n_estacao_trilhos_r250",
+    "n_estacao_trilhos_r500",
+    "dist_fronteira_km",
+    "n_ponto_onibus_r250",
+    "n_ponto_onibus_r500"
+   ],
+   "threshold": 0.52,
+   "manhattan_cv": {
+    "precision": 0.9139,
+    "recall": 0.9344,
+    "f1": 0.924,
+    "n": 3490,
+    "positives": 2682,
+    "predicted": 2742
+   },
+   "manhattan_rule": {
+    "precision": 0.9774,
+    "recall": 0.66,
+    "f1": 0.7879,
+    "n": 3490,
+    "positives": 2682,
+    "predicted": 1811
+   },
+   "cities": {
+    "nyc-brooklyn": {
+     "vs_osm_tag": {
+      "precision": 0.6356,
+      "recall": 0.9284,
+      "f1": 0.7546,
+      "n": 9606,
+      "positives": 4860,
+      "predicted": 7099
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.8843,
+      "recall": 0.3774,
+      "f1": 0.529,
+      "n": 9606,
+      "positives": 4860,
+      "predicted": 2074
+     },
+     "predicted_signalized": 7099,
+     "expected_signalized": 6900.5,
+     "tagged_signalized": 4860,
+     "intersections": 9606
+    },
+    "nyc-queens": {
+     "vs_osm_tag": {
+      "precision": 0.3328,
+      "recall": 0.9024,
+      "f1": 0.4863,
+      "n": 15916,
+      "positives": 3371,
+      "predicted": 9140
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.7225,
+      "recall": 0.4209,
+      "f1": 0.532,
+      "n": 15916,
+      "positives": 3371,
+      "predicted": 1964
+     },
+     "predicted_signalized": 9140,
+     "expected_signalized": 9066.9,
+     "tagged_signalized": 3371,
+     "intersections": 15916
+    },
+    "chicago-il": {
+     "vs_osm_tag": {
+      "precision": 0.1897,
+      "recall": 0.9497,
+      "f1": 0.3162,
+      "n": 22226,
+      "positives": 2922,
+      "predicted": 14629
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.5184,
+      "recall": 0.6465,
+      "f1": 0.5754,
+      "n": 22226,
+      "positives": 2922,
+      "predicted": 3644
+     },
+     "predicted_signalized": 14629,
+     "expected_signalized": 13931.0,
+     "tagged_signalized": 2922,
+     "intersections": 22226
+    },
+    "london-westminster": {
+     "vs_osm_tag": {
+      "precision": 0.3149,
+      "recall": 0.8943,
+      "f1": 0.4658,
+      "n": 1616,
+      "positives": 350,
+      "predicted": 994
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.6566,
+      "recall": 0.4971,
+      "f1": 0.5659,
+      "n": 1616,
+      "positives": 350,
+      "predicted": 265
+     },
+     "predicted_signalized": 994,
+     "expected_signalized": 1028.8,
+     "tagged_signalized": 350,
+     "intersections": 1616
+    },
+    "cachoeirinha-rs": {
+     "vs_osm_tag": {
+      "precision": 0.0142,
+      "recall": 0.7778,
+      "f1": 0.0279,
+      "n": 1761,
+      "positives": 9,
+      "predicted": 493
+     },
+     "rule_vs_osm_tag": {
+      "precision": 0.0339,
+      "recall": 0.6667,
+      "f1": 0.0645,
+      "n": 1761,
+      "positives": 9,
+      "predicted": 177
+     },
+     "predicted_signalized": 493,
+     "expected_signalized": 563.2,
+     "tagged_signalized": 9,
+     "intersections": 1761
+    }
+   },
+   "chicago_official_check": {
+    "official_range": [
+     2834,
+     3035
+    ],
+    "predicted": 14629
+   }
+  }
+ }
+}

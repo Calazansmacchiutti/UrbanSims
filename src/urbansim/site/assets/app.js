@@ -137,6 +137,7 @@
       ["experiments", "A/B experiments", `${gates.length} registered gates in ${D.ab.length} experiment designs, as forest plots with the 1% minimum effect.`],
       ["theory", "Theory checks", "The simulator reproduces Erlang C, Little's law, the square-root search law and a market equilibrium."],
       ["realdata", "Real-data validation", "Manhattan against 5.3 million TLC requests: what passed, what failed and why; is real demand Poisson?"],
+      ["friction", "Friction", "What a street costs: per-km, per-signal and per-turn times learned from New York trips, and why they did not transfer."],
       ["cities", "Cities", `${cities} versioned OpenStreetMap networks, from a Brazilian town to Manhattan.`],
       ["methods", "Methods & roadmap", "The statistics behind each number, the limits, and what comes next."],
     ];
@@ -381,6 +382,84 @@
     }
   };
 
+  // ================================================================ FRICTION (E44)
+  builders.friction = (root) => {
+    const F = D.friction;
+    root.append(h(`${head("Friction", "What a street costs: three models learned from New York trips", "Travel time is modeled as a sum along the route: seconds per km on each road class, plus seconds per traffic signal, per uncontrolled crossing and per turn across traffic. The route depends on the costs, so the fit is a fixed point (route → bounded least squares → route again). Everything the model sees comes from OpenStreetMap, so it can run in any city; the trip records only grade it. Criteria were registered before running.")}
+      <div class="grid cols-4" id="fr-kpis"></div>
+      <div class="card" style="margin-top:16px"><div class="table-wrap"><table class="data"><thead><tr><th>Test</th><th>Measured</th><th>Criterion</th><th>Result</th></tr></thead><tbody id="fr-tests"></tbody></table></div></div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card"><div class="card-head"><div><h3>Ablation in Manhattan</h3><p class="sub">Median error per (zone, zone, period) cell on held-out days, as each ingredient is added · dashed = 10% criterion</p></div></div><div id="fr-abl"></div><div id="fr-abl-leg"></div></div>
+        <div class="card"><div class="card-head"><div><h3>Why the transfer failed</h3><p class="sub">Bias on short trips (&lt; 2 km) of the Manhattan model with signals, applied unchanged, mean over the five periods · dashed = ±10%</p></div>${badge("fail", "T2")}</div><div id="fr-short"></div>
+          <p class="callout bad"><b>Manhattan is slower than the rest of the city.</b> Arterials at 12–16 km/h by day, a signal every 80 m, almost 3 min fixed per trip. Applied to Brooklyn and Queens, the model overpredicts short trips by 16–35%, in every period. The <b>shape</b> transfers (the signal model is the best learned level at the destination); the <b>scale</b> does not.</p></div>
+      </div>
+      <div class="section-title">Learned costs in Manhattan</div>
+      <div class="card"><div class="table-wrap"><table class="data" id="fr-params"></table></div>
+        <p class="foot">Uncontrolled crossings come out at 0 s in every period: 77% of Manhattan intersections have a signal, so the data cannot identify them. Their cost is cultural and is left as a per-city scenario parameter. The midday collector speed hits its 120 km/h bound (collectors are rare in Manhattan), which the plausibility check flags.</p></div>
+      <div class="section-title">Transfer to Brooklyn and Queens (T2)</div>
+      <div class="card"><div class="table-wrap"><table class="data" id="fr-transfer"></table></div><p class="foot">Median error, short-trip bias in parentheses. The single-factor control is refitted on the destination's own odd days, as registered; a city without trip data could not do that.</p></div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card"><div class="card-head"><div><h3>"Is there a signal here?" classifier</h3><p class="sub">Gradient boosting on street layout and land use, trained in Manhattan · signalized intersections per city</p></div>${badge("fail", "T5")}</div><div id="fr-sig"></div>
+          <p class="foot">Negative transfer through the base rate: Manhattan is 77% signalized, Chicago 13%. Chicago's OSM tag (2,922) matches the city's official count; the classifier predicts five times that. Signals from satellite or street imagery are the planned route for cities with weak tags.</p></div>
+        <div class="card"><div class="card-head"><div><h3>Stop and board</h3><p class="sub">Quantile regression of <code>pickup − on_scene</code> on the pickup zone's features</p></div>${badge("fail", "T4")}</div><div id="fr-board"></div></div>
+      </div>`));
+    if (!F) { $("#fr-kpis", root).innerHTML = `<p class="empty">No E44 results.</p>`; return; }
+    const L = Object.fromEntries(F.levels), man = F.manhattan, ov = F.overall, best = ov["6"], l5 = F.level5.test;
+    const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const T = F.transfer || {};
+    const trSig = Object.values(T).flat().map((r) => r.levels["6"].err), trCtl = Object.values(T).flat().map((r) => r.single.err);
+    const S = F.signals, bk = S && S.cities["nyc-brooklyn"], B = F.boarding;
+    $("#fr-kpis", root).innerHTML = `
+      <div class="card kpi"><span class="label">Manhattan error, linear</span><span class="value">${pct(best.median_abs_rel_err)}</span><span class="detail">road class + signals · short-trip bias ${spct(best.short_bias)}</span></div>
+      <div class="card kpi"><span class="label">With the residual</span><span class="value">${pct(l5.median_abs_rel_err)}</span><span class="detail">gradient boosting on the log residual · bias ${spct(l5.short_bias)}</span></div>
+      <div class="card kpi"><span class="label">Today's single factor</span><span class="value">${pct(avg(man.map((m) => m.single.err)), 0)}</span><span class="detail">mean over periods · short trips ${spct(avg(man.map((m) => m.single.short)), 0)}</span></div>
+      <div class="card kpi"><span class="label">Tests passed</span><span class="value">1<small>of 4</small></span><span class="detail">${badge("warn", "learned, not transferable yet")}</span></div>`;
+    const rng = (xs) => `${pct(Math.min(...xs))}–${pct(Math.max(...xs))}`;
+    const tests = [
+      ["T1", "Travel time, Manhattan held-out days", `${pct(best.median_abs_rel_err)} linear · ${pct(l5.median_abs_rel_err)} with residual; short bias ${spct(l5.short_bias)}`, "≤ 10% and short bias within ±10%; beat single factor and affine", true],
+      ["T2", "Transfer to Brooklyn and Queens", trSig.length ? `${rng(trSig)} vs control ${rng(trCtl)}` : "–", "≤ 15% and beat the controls refitted at the destination", false],
+      ["T4", "Boarding p90, Brooklyn", B ? `bias ${spct(B.brooklyn.p90.model.median_bias)} vs global p90 ${pct(B.brooklyn.p90.control_global.median_abs_rel_err)}` : "–", "within ±15% and beat the unconditional p90", false],
+      ["T5", "Signal classifier, Brooklyn", bk ? `precision ${bk.vs_osm_tag.precision.toFixed(2)} · recall ${bk.vs_osm_tag.recall.toFixed(2)}` : "–", "precision and recall ≥ 0.8", false],
+    ];
+    $("#fr-tests", root).innerHTML = tests.map(([id, n, m, c, ok]) => `<tr><td><b>${id}</b> · ${esc(n)}</td><td>${esc(m)}</td><td>${esc(c)}</td><td>${passBadge(ok)}</td></tr>`).join("");
+
+    const steps = [["single", "Single factor"], ...F.levels];
+    const xName = (v) => (Number.isInteger(v) && steps[v] ? steps[v][1] : "");
+    const short = (v) => (Number.isInteger(v) && steps[v] ? ["single", "affine", "class", "+cross", "+signal", "+clf"][v] : "");
+    const series = man.map((m, i) => ({ name: m.period, color: SERIES[i], points: steps.map(([k], x) => ({ x, y: k === "single" ? m.single.err : m.levels[k] ? m.levels[k].err : NaN })) }));
+    UC.line($("#fr-abl", root), { height: 300, series, x: { name: "model", fmt: short }, y: { fmt: (v) => pct(v, 0), min: 0 }, hlines: [{ y: 0.1, label: "10%", color: "--accent" }], aria: "Ablation: median error by model level and period" });
+    $("#fr-abl-leg", root).innerHTML = legend(series.map((s) => ({ label: s.name, color: s.color }))) + `<p class="foot">${steps.map(([, n], i) => `<b>${short(i)}</b> ${esc(n)}`).join(" · ")}. Splitting km by road class is the big gain; signals mostly fix the short-trip bias.</p>`;
+
+    const shortRows = [{ label: "Manhattan (held-out days)", value: avg(man.map((m) => m.levels["6"].short)), color: "--s3" },
+      ...Object.entries(T).map(([c, rs]) => ({ label: `${c} (no refit)`, value: avg(rs.map((r) => r.levels["6"].short)), color: "--s2" }))];
+    UC.bars($("#fr-short", root), { rows: shortRows, fmt: (v) => spct(v, 0), refs: [{ x: 0.1, label: "+10%", color: "--neutral" }], xLabel: "predicted ÷ observed − 1, short trips", aria: "Short-trip bias by city" });
+
+    const pk = Object.keys(man[0].params);
+    $("#fr-params", root).innerHTML = `<thead><tr><th>Period</th>${pk.map((k) => `<th class="num">${esc(k)}</th>`).join("")}<th>Plausible</th></tr></thead><tbody>${man.map((m) => `<tr><td>${esc(m.period)}</td>${pk.map((k) => `<td class="num">${num(m.params[k], 1)}</td>`).join("")}<td>${passBadge(m.plausible)}</td></tr>`).join("")}</tbody>`;
+
+    const cell = (e, bestErr) => `<td class="num">${e.err === bestErr ? "<b>" : ""}${pct(e.err)}${e.err === bestErr ? "</b>" : ""} <span class="sub">(${spct(e.short, 0)})</span></td>`;
+    const tl = F.levels.filter(([k]) => Object.values(T)[0] && Object.values(T)[0][0].levels[k]);
+    $("#fr-transfer", root).innerHTML = `<thead><tr><th>Destination · period</th><th class="num">Single factor (refit)</th>${tl.map(([k, n]) => `<th class="num">${esc(k === "0" ? n + " (refit)" : n)}</th>`).join("")}</tr></thead><tbody>${Object.entries(T).flatMap(([c, rs]) => rs.map((r) => { const all = [r.single, ...tl.map(([k]) => r.levels[k])], b = Math.min(...all.map((e) => e.err)); return `<tr><td>${esc(c)} · ${esc(r.period)}</td>${cell(r.single, b)}${tl.map(([k]) => cell(r.levels[k], b)).join("")}</tr>`; })).join("")}</tbody>`;
+
+    if (S) {
+      const names = { "nyc-brooklyn": "Brooklyn", "nyc-queens": "Queens", "chicago-il": "Chicago", "london-westminster": "Westminster", "cachoeirinha-rs": "Cachoeirinha" };
+      const rows = Object.entries(S.cities).flatMap(([c, r]) => [
+        { label: `${names[c] || c} · OSM tag`, value: r.tagged_signalized, color: "--s3", tip: `<div class="t-head">${esc(names[c] || c)}</div><div class="t-row"><span>intersections</span><b>${num(r.intersections)}</b></div><div class="t-row"><span>tagged</span><b>${num(r.tagged_signalized)}</b></div>${c === "chicago-il" && S.chicago_official ? `<div class="t-row"><span>official (CDOT)</span><b>${num(S.chicago_official[0])}–${num(S.chicago_official[1])}</b></div>` : ""}` },
+        { label: `${names[c] || c} · predicted`, value: r.predicted_signalized, color: "--s1", tip: `<div class="t-head">${esc(names[c] || c)}</div><div class="t-row"><span>predicted</span><b>${num(r.predicted_signalized)}</b></div><div class="t-row"><span>precision vs tag</span><b>${r.vs_osm_tag.precision.toFixed(2)}</b></div><div class="t-row"><span>recall vs tag</span><b>${r.vs_osm_tag.recall.toFixed(2)}</b></div>` }]);
+      UC.bars($("#fr-sig", root), { rows, rowH: 28, fmt: (v) => num(v), xLabel: "signalized intersections", aria: "Signals tagged vs predicted per city" });
+      $("#fr-sig", root).insertAdjacentHTML("beforeend", legend([{ label: "OSM tag", color: "--s3", box: true }, { label: "classifier", color: "--s1", box: true }]));
+    }
+    if (B) {
+      const q = (t, k) => `${pct(t[k].model.median_abs_rel_err)} <span class="sub">vs ${pct(t[k].control_global.median_abs_rel_err)}</span>`;
+      $("#fr-board", root).innerHTML = `<div class="table-wrap"><table class="data"><thead><tr><th></th><th class="num">Median: model vs global</th><th class="num">p90: model vs global</th></tr></thead><tbody>
+        <tr><td>Manhattan, held-out days</td><td class="num">${q(B.manhattan, "p50")}</td><td class="num">${q(B.manhattan, "p90")}</td></tr>
+        <tr><td>Brooklyn, no refit</td><td class="num">${q(B.brooklyn, "p50")}</td><td class="num">${q(B.brooklyn, "p90")}</td></tr></tbody></table></div>
+        <p class="callout good"><b>The median depends on the place, and transfers.</b> The zone model beats the unconditional median in both boroughs.</p>
+        <p class="callout bad"><b>The tail is a pricing rule, not a place.</b> 14% of Uber pickups take exactly 120–122 s: riders board before the 2-minute wait fee starts. Lyft has no spike. The p90 belongs in the scenario as a platform parameter.</p>
+        <p class="foot">${num(B.n)} pickups · ${Object.entries(B.companies).map(([c, s]) => `${c === "HV0003" ? "Uber" : c === "HV0005" ? "Lyft" : c} ${pct(s, 0)}`).join(" · ")}</p>`;
+    }
+  };
+
   // ================================================================ CITIES
   builders.cities = (root) => {
     root.append(h(`${head("Cities", "Versioned real street networks", "A city is fetched once from OpenStreetMap by municipality name, reduced to its largest strongly connected component, consolidated at 15 m and saved under a content hash. A scenario names the exact version, so a result can always be re-run on the same streets.")}
@@ -422,7 +501,7 @@
       <div class="grid cols-3">${m.map(([e, t, d, l]) => `<div class="card"><span class="eyebrow">${esc(e)}</span><h3>${esc(t)}</h3><p style="margin:0.4rem 0 0.6rem">${esc(d)}</p><p class="foot" style="margin:0"><b>Limit.</b> ${esc(l)}</p></div>`).join("")}</div>
       <div class="section-title">Roadmap</div>
       <div class="grid cols-3">
-        <div class="card"><span class="eyebrow">In progress</span><h3>Manhattan, round two: learn the city&#39;s friction</h3><p class="sub">Learn what traffic signals, stops, curb space and the city boundary cost, from OpenStreetMap features and NYC trips; then simulate Chicago from its map alone and compare with its official trip data, sealed until the end.</p></div>
+        <div class="card"><span class="eyebrow">In progress</span><h3>Manhattan, round two: learn the city&#39;s friction</h3><p class="sub">Done: costs per road class and per signal learned from NYC trips (<a href="#friction" data-goto="friction">Friction tab</a>). They fit Manhattan but did not transfer to Brooklyn and Queens, so the next step keeps New York&#39;s shape and takes each city&#39;s scale from official speeds. Chicago stays sealed until the end.</p></div>
         <div class="card"><span class="eyebrow">Next</span><h3>Westminster speeds</h3><p class="sub">Calibrate London speeds with DfT CGN05 data by local authority; transfer service parameters from Manhattan.</p></div>
         <div class="card"><span class="eyebrow">Next</span><h3>N* under bursty demand</h3><p class="sub">Paired A/B of the base city with and without the calibrated Cox process.</p></div>
         <div class="card"><span class="eyebrow">Planned</span><h3>Learning and multi-agent research</h3><p class="sub">Trained demand forecasts, reinforcement-learning repositioning, drivers who interact.</p></div>

@@ -222,6 +222,56 @@ def collect_replays(results: Path, out: Path, profiles) -> list[dict]:
     return rows
 
 
+LEVELS = (("0", "Affine"), ("1", "km by road class"), ("2", "+ crossings & turns"), ("6", "+ signals (OSM tag)"),
+          ("7", "+ signals (classifier)"))
+PERIODS = {"madrugada": "Night 0–6", "manha": "Morning 6–10", "meio_dia": "Midday 10–16", "tarde": "Evening 16–20",
+           "noite": "Late 20–24"}
+PARAMS = {"v_expressa_kmh": "expressway km/h", "v_arterial_kmh": "arterial km/h", "v_coletora_kmh": "collector km/h",
+          "v_local_kmh": "local km/h", "semaforo_s": "signal s", "cruz_igual_s": "uncontrolled crossing s",
+          "conv_cruzando_s": "crossing turn s", "fixo_min": "fixed min"}
+
+
+def _err(e: dict) -> dict:
+    t = e["tmean"]
+    return {"err": t["median_abs_rel_err"], "short": t["short_bias"]}
+
+
+def collect_friction(e44: Path) -> dict | None:
+    """E44: compact summary of the three models learned in New York (PLANO §21)."""
+    a, tr = _load(e44 / "atrito.json"), _load(e44 / "atrito_transferencia.json")
+    sig, emb = _load(e44 / "semaforo.json"), _load(e44 / "embarque.json")
+    if a is None:
+        return None
+    man = []
+    for k, label in PERIODS.items():
+        r = a["periods"][k]
+        lv = {code: _err(r["levels"][code]["test"]) for code, _ in LEVELS if code in r["levels"]}
+        rd = r["levels"]["6"]["readable"]
+        man.append({"period": label, "single": _err(r["control_single_factor"]["test"]), "levels": lv,
+                    "params": {PARAMS[p]: rd[p] for p in PARAMS if p in rd},
+                    "plausible": r["levels"]["6"]["plausibility"]["all_ok"]})
+    out = {"levels": [list(x) for x in LEVELS], "manhattan": man,
+           "overall": {k: v["tmean"] for k, v in a["overall_test"].items() if isinstance(v, dict)},
+           "level5": {"test": a["level5"]["test"]["tmean"], "base": a["level5"]["base_level"]}}
+    if tr:
+        out["transfer"] = {
+            city: [{"period": PERIODS[k], "single": _err(r["control_single_factor"]["test"]),
+                    "levels": {c: _err(r["levels"][c]["test"]) for c, _ in LEVELS if c in r["levels"]}}
+                   for k, r in d.items()]
+            for city, d in tr["destinations"].items() if isinstance(d, dict)}
+    if sig:
+        v = sig["variants"]["com_poi"]
+        out["signals"] = {"manhattan_cv": v["manhattan_cv"], "manhattan_rule": v["manhattan_rule"],
+                          "cities": {c: {k: r[k] for k in ("vs_osm_tag", "rule_vs_osm_tag", "predicted_signalized",
+                                                            "tagged_signalized", "intersections")}
+                                     for c, r in v["cities"].items() if isinstance(r, dict)},
+                          "chicago_official": v.get("chicago_official_check", {}).get("official_range")}
+    if emb:
+        out["boarding"] = {"companies": emb["companies"], "n": emb["clean"]["n"],
+                           "manhattan": emb["manhattan_test_days"], "brooklyn": emb["T4_brooklyn"]}
+    return out
+
+
 def _git_commit(root: Path) -> str | None:
     try:
         return subprocess.run(
@@ -265,6 +315,7 @@ def build_site(root: Path | str = ".", out: Path | str = "site", with_replays: b
         "verification": _load(results / "verificacao" / "resultado.json"),
         "nyc": _load(results / "nyc_validacao" / "resultado.json"),
         "tlc": _load(results / "tlc_dispersao.json"),
+        "friction": collect_friction(results / "e44"),
         "cities": collect_cities(root / "networks", root / "scenarios"),
         "replays": collect_replays(results, out, profiles) if with_replays else [],
     }

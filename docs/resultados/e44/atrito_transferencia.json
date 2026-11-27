@@ -1,0 +1,5589 @@
+{
+ "source": "docs\\resultados\\e44\\atrito.json",
+ "destinations": {
+  "Brooklyn": {
+   "madrugada": {
+    "n_train_cells": 1021,
+    "n_test_cells": 1133,
+    "levels": {
+     "0": {
+      "level": 0,
+      "period": 0,
+      "intercept_min": 2.8685,
+      "iterations": 1,
+      "theta": {
+       "km_expressa": 2.14993,
+       "km_arterial": 2.14993,
+       "km_coletora": 2.14993,
+       "km_local": 2.14993,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.149925162407522,
+       2.149925162407522,
+       2.149925162407522,
+       2.149925162407522,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.8684956782011293,
+      "route_full": [
+       1.0502074422250256,
+       1.4702555574572027,
+       1.519069172856504,
+       1.5489985999631126,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 27.9,
+       "v_arterial_kmh": 27.9,
+       "v_coletora_kmh": 27.9,
+       "v_local_kmh": 27.9,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.87
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1126,
+        "short_bias": 0.1197,
+        "n_cells": 1021,
+        "n_short_cells": 80
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1103,
+        "short_bias": 0.163,
+        "n_cells": 1021,
+        "n_short_cells": 80
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1089,
+        "short_bias": 0.0595,
+        "n_cells": 1133,
+        "n_short_cells": 80
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1145,
+        "short_bias": 0.1191,
+        "n_cells": 1133,
+        "n_short_cells": 80
+       }
+      },
+      "plausibility": {
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       3599.4,
+       6777.8,
+       1199.5,
+       3020.5
+      ],
+      "seconds": 56.7
+     },
+     "1": {
+      "level": 1,
+      "period": 0,
+      "intercept_min": 2.573,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.277,
+       "km_arterial": 2.57841,
+       "km_coletora": 1.71611,
+       "km_local": 4.76705,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.2770022527035112,
+       2.5784086993116357,
+       1.7161068089730167,
+       4.767046235724261,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.5730361007967035,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 47.0,
+       "v_arterial_kmh": 23.3,
+       "v_coletora_kmh": 35.0,
+       "v_local_kmh": 12.6,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.57
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.118,
+        "short_bias": 0.2403,
+        "n_cells": 1021,
+        "n_short_cells": 80
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.129,
+        "short_bias": 0.2869,
+        "n_cells": 1021,
+        "n_short_cells": 80
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1143,
+        "short_bias": 0.208,
+        "n_cells": 1133,
+        "n_short_cells": 80
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1267,
+        "short_bias": 0.2632,
+        "n_cells": 1133,
+        "n_short_cells": 80
+       }
+      },
+      "plausibility": {
+       "v_expressa": {
+        "kmh": 47.0,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 23.3,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 35.0,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 12.6,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       5561.3,
+       5767.0,
+       4053.5,
+       835.9
+      ],
+      "seconds": 68.0
+     },
+     "2": {
+      "level": 2,
+      "period": 0,
+      "intercept_min": 2.1378,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.24098,
+       "km_arterial": 1.64333,
+       "km_coletora": 0.5,
+       "km_local": 1.48943,
+       "semaforo": 0.0,
+       "cruz_igual": 0.41371,
+       "cruz_menor": 0.01758,
+       "conv_cruzando": 0.05216
+      },
+      "theta_full": [
+       1.2409796318932806,
+       1.6433329492129607,
+       0.5,
+       1.4894263505940901,
+       0.0,
+       0.41370991052297157,
+       0.01757882964632529,
+       0.05216427390563455
+      ],
+      "intercept_full": 2.137779540794607,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 48.3,
+       "v_arterial_kmh": 36.5,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 40.3,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 24.8,
+       "cruz_menor_s": 1.1,
+       "conv_cruzando_s": 3.1,
+       "fixo_min": 2.14
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1109,
+        "short_bias": 0.1773,
+        "n_cells": 1021,
+        "n_short_cells": 80
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1169,
+        "short_bias": 0.2312,
+        "n_cells": 1021,
+        "n_short_cells": 80
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1116,
+        "short_bias": 0.1245,
+        "n_cells": 1133,
+        "n_short_cells": 80
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1096,
+        "short_bias": 0.183,
+        "n_cells": 1133,
+        "n_short_cells": 80
+       }
+      },
+      "plausibility": {
+       "cruz_igual": {
+        "s": 24.8,
+        "ok": false,
+        "range": [
+         2,
+         20
+        ]
+       },
+       "cruz_menor": {
+        "s": 1.1,
+        "ok": true,
+        "range": [
+         0,
+         8
+        ]
+       },
+       "conv_cruzando": {
+        "s": 3.1,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 48.3,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 36.5,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 40.3,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       4771.2,
+       5921.5,
+       4550.2,
+       1064.8
+      ],
+      "seconds": 57.0
+     },
+     "6": {
+      "level": 6,
+      "period": 0,
+      "intercept_min": 2.2472,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.15655,
+       "km_arterial": 1.6429,
+       "km_coletora": 1.54099,
+       "km_local": 2.85758,
+       "semaforo": 0.09017,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.47325
+      },
+      "theta_full": [
+       1.15654575283137,
+       1.642897959555079,
+       1.5409938393193698,
+       2.8575836544032627,
+       0.09017465682061632,
+       0.0,
+       0.0,
+       0.4732520729490428
+      ],
+      "intercept_full": 2.2472039331123272,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 51.9,
+       "v_arterial_kmh": 36.5,
+       "v_coletora_kmh": 38.9,
+       "v_local_kmh": 21.0,
+       "semaforo_s": 5.4,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 28.4,
+       "fixo_min": 2.25
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.0942,
+        "short_bias": 0.2157,
+        "n_cells": 1021,
+        "n_short_cells": 80
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1023,
+        "short_bias": 0.2738,
+        "n_cells": 1021,
+        "n_short_cells": 80
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.096,
+        "short_bias": 0.1704,
+        "n_cells": 1133,
+        "n_short_cells": 80
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1013,
+        "short_bias": 0.2226,
+        "n_cells": 1133,
+        "n_short_cells": 80
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 5.4,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 28.4,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 51.9,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 36.5,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 38.9,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 21.0,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       5597.1,
+       7516.7,
+       1677.8,
+       1182.7
+      ],
+      "seconds": 56.8
+     },
+     "7": {
+      "level": 7,
+      "period": 0,
+      "intercept_min": 2.2709,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.15015,
+       "km_arterial": 1.72044,
+       "km_coletora": 1.50391,
+       "km_local": 2.90097,
+       "semaforo": 0.08508,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.35213
+      },
+      "theta_full": [
+       1.1501542432689522,
+       1.7204431547957242,
+       1.5039066076989902,
+       2.900974026421752,
+       0.08507644622017341,
+       0.0,
+       0.0,
+       0.3521336265866673
+      ],
+      "intercept_full": 2.2709455813268398,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 52.2,
+       "v_arterial_kmh": 34.9,
+       "v_coletora_kmh": 39.9,
+       "v_local_kmh": 20.7,
+       "semaforo_s": 5.1,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 21.1,
+       "fixo_min": 2.27
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1018,
+        "short_bias": 0.2448,
+        "n_cells": 1021,
+        "n_short_cells": 80
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1175,
+        "short_bias": 0.2994,
+        "n_cells": 1021,
+        "n_short_cells": 80
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1008,
+        "short_bias": 0.1804,
+        "n_cells": 1133,
+        "n_short_cells": 80
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1093,
+        "short_bias": 0.2516,
+        "n_cells": 1133,
+        "n_short_cells": 80
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 5.1,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 21.1,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 52.2,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 34.9,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 39.9,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 20.7,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       5764.6,
+       7205.8,
+       1905.8,
+       1162.9
+      ],
+      "seconds": 56.4
+     }
+    },
+    "control_single_factor": {
+     "factor": 0.5033,
+     "test": {
+      "tmean": {
+       "median_abs_rel_err": 0.1037,
+       "short_bias": -0.1376,
+       "n_cells": 1133,
+       "n_short_cells": 80
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1071,
+       "short_bias": -0.0925,
+       "n_cells": 1133,
+       "n_short_cells": 80
+      }
+     }
+    }
+   },
+   "manha": {
+    "n_train_cells": 1593,
+    "n_test_cells": 1670,
+    "levels": {
+     "0": {
+      "level": 0,
+      "period": 1,
+      "intercept_min": 3.1057,
+      "iterations": 1,
+      "theta": {
+       "km_expressa": 2.98015,
+       "km_arterial": 2.98015,
+       "km_coletora": 2.98015,
+       "km_local": 2.98015,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.980146994191964,
+       2.980146994191964,
+       2.980146994191964,
+       2.980146994191964,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 3.105704874322925,
+      "route_full": [
+       1.0502074422250256,
+       1.4702555574572027,
+       1.519069172856504,
+       1.5489985999631126,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 20.1,
+       "v_arterial_kmh": 20.1,
+       "v_coletora_kmh": 20.1,
+       "v_local_kmh": 20.1,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 3.11
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1409,
+        "short_bias": 0.0133,
+        "n_cells": 1593,
+        "n_short_cells": 100
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1387,
+        "short_bias": 0.0531,
+        "n_cells": 1593,
+        "n_short_cells": 100
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1411,
+        "short_bias": 0.0131,
+        "n_cells": 1670,
+        "n_short_cells": 103
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1376,
+        "short_bias": 0.047,
+        "n_cells": 1670,
+        "n_short_cells": 103
+       }
+      },
+      "plausibility": {
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       3599.4,
+       6777.8,
+       1199.5,
+       3020.5
+      ],
+      "seconds": 0.0
+     },
+     "1": {
+      "level": 1,
+      "period": 1,
+      "intercept_min": 3.3733,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.86733,
+       "km_arterial": 4.74172,
+       "km_coletora": 1.47735,
+       "km_local": 4.3836,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.8673345831996935,
+       4.741718576247703,
+       1.4773507830413912,
+       4.383604211997659,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 3.3732615547123714,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 32.1,
+       "v_arterial_kmh": 12.7,
+       "v_coletora_kmh": 40.6,
+       "v_local_kmh": 13.7,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 3.37
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1793,
+        "short_bias": 0.1659,
+        "n_cells": 1593,
+        "n_short_cells": 100
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1795,
+        "short_bias": 0.2093,
+        "n_cells": 1593,
+        "n_short_cells": 100
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1721,
+        "short_bias": 0.1628,
+        "n_cells": 1670,
+        "n_short_cells": 103
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1742,
+        "short_bias": 0.2068,
+        "n_cells": 1670,
+        "n_short_cells": 103
+       }
+      },
+      "plausibility": {
+       "v_expressa": {
+        "kmh": 32.1,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 12.7,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 40.6,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 13.7,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       4102.9,
+       1858.5,
+       7629.9,
+       3315.6
+      ],
+      "seconds": 56.6
+     },
+     "2": {
+      "level": 2,
+      "period": 1,
+      "intercept_min": 2.515,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.76406,
+       "km_arterial": 3.53757,
+       "km_coletora": 0.5,
+       "km_local": 2.78557,
+       "semaforo": 0.0,
+       "cruz_igual": 0.44894,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.7640571049554006,
+       3.5375723159489247,
+       0.5,
+       2.7855672998783643,
+       0.0,
+       0.4489446510608448,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.5150006794009965,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 34.0,
+       "v_arterial_kmh": 17.0,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 21.5,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 26.9,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.52
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1872,
+        "short_bias": 0.1447,
+        "n_cells": 1593,
+        "n_short_cells": 100
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1854,
+        "short_bias": 0.194,
+        "n_cells": 1593,
+        "n_short_cells": 100
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.182,
+        "short_bias": 0.1157,
+        "n_cells": 1670,
+        "n_short_cells": 103
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1843,
+        "short_bias": 0.2065,
+        "n_cells": 1670,
+        "n_short_cells": 103
+       }
+      },
+      "plausibility": {
+       "cruz_igual": {
+        "s": 26.9,
+        "ok": false,
+        "range": [
+         2,
+         20
+        ]
+       },
+       "cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         8
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 34.0,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 17.0,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 21.5,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       4798.5,
+       3943.3,
+       6956.0,
+       1515.4
+      ],
+      "seconds": 56.7
+     },
+     "6": {
+      "level": 6,
+      "period": 1,
+      "intercept_min": 2.9249,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.71937,
+       "km_arterial": 3.88236,
+       "km_coletora": 1.41935,
+       "km_local": 3.60365,
+       "semaforo": 0.10534,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.00494
+      },
+      "theta_full": [
+       1.7193723813732502,
+       3.882361126187288,
+       1.4193491245710674,
+       3.6036537586032305,
+       0.10534176536121098,
+       0.0,
+       0.0,
+       0.004937853816415594
+      ],
+      "intercept_full": 2.9249121047015363,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 34.9,
+       "v_arterial_kmh": 15.5,
+       "v_coletora_kmh": 42.3,
+       "v_local_kmh": 16.6,
+       "semaforo_s": 6.3,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.3,
+       "fixo_min": 2.92
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1469,
+        "short_bias": 0.133,
+        "n_cells": 1593,
+        "n_short_cells": 100
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.152,
+        "short_bias": 0.1713,
+        "n_cells": 1593,
+        "n_short_cells": 100
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1413,
+        "short_bias": 0.1595,
+        "n_cells": 1670,
+        "n_short_cells": 103
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1446,
+        "short_bias": 0.1937,
+        "n_cells": 1670,
+        "n_short_cells": 103
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 6.3,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.3,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 34.9,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 15.5,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 42.3,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 16.6,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       5004.8,
+       1812.4,
+       5251.0,
+       4187.9
+      ],
+      "seconds": 56.7
+     },
+     "7": {
+      "level": 7,
+      "period": 1,
+      "intercept_min": 2.9436,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.71648,
+       "km_arterial": 4.05222,
+       "km_coletora": 1.42427,
+       "km_local": 3.52524,
+       "semaforo": 0.09069,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.7164821120282445,
+       4.052218919084584,
+       1.4242707019663918,
+       3.5252364876445665,
+       0.09069475065047783,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.94357156838233,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 35.0,
+       "v_arterial_kmh": 14.8,
+       "v_coletora_kmh": 42.1,
+       "v_local_kmh": 17.0,
+       "semaforo_s": 5.4,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.94
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1504,
+        "short_bias": 0.1444,
+        "n_cells": 1593,
+        "n_short_cells": 100
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1532,
+        "short_bias": 0.1857,
+        "n_cells": 1593,
+        "n_short_cells": 100
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1415,
+        "short_bias": 0.1679,
+        "n_cells": 1670,
+        "n_short_cells": 103
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1487,
+        "short_bias": 0.2036,
+        "n_cells": 1670,
+        "n_short_cells": 103
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 5.4,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 35.0,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 14.8,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 42.1,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 17.0,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       5169.1,
+       1481.9,
+       5162.5,
+       4497.3
+      ],
+      "seconds": 58.0
+     }
+    },
+    "control_single_factor": {
+     "factor": 0.3713,
+     "test": {
+      "tmean": {
+       "median_abs_rel_err": 0.1292,
+       "short_bias": -0.1315,
+       "n_cells": 1670,
+       "n_short_cells": 103
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1343,
+       "short_bias": -0.0807,
+       "n_cells": 1670,
+       "n_short_cells": 103
+      }
+     }
+    }
+   },
+   "meio_dia": {
+    "n_train_cells": 1874,
+    "n_test_cells": 1950,
+    "levels": {
+     "0": {
+      "level": 0,
+      "period": 2,
+      "intercept_min": 3.5521,
+      "iterations": 1,
+      "theta": {
+       "km_expressa": 3.17566,
+       "km_arterial": 3.17566,
+       "km_coletora": 3.17566,
+       "km_local": 3.17566,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       3.175664377438755,
+       3.175664377438755,
+       3.175664377438755,
+       3.175664377438755,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 3.5521350122217092,
+      "route_full": [
+       1.0502074422250256,
+       1.4702555574572027,
+       1.519069172856504,
+       1.5489985999631126,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 18.9,
+       "v_arterial_kmh": 18.9,
+       "v_coletora_kmh": 18.9,
+       "v_local_kmh": 18.9,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 3.55
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1367,
+        "short_bias": 0.0038,
+        "n_cells": 1874,
+        "n_short_cells": 106
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1387,
+        "short_bias": 0.0559,
+        "n_cells": 1874,
+        "n_short_cells": 106
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1442,
+        "short_bias": 0.0096,
+        "n_cells": 1950,
+        "n_short_cells": 102
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1404,
+        "short_bias": 0.0437,
+        "n_cells": 1950,
+        "n_short_cells": 102
+       }
+      },
+      "plausibility": {
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       3599.4,
+       6777.8,
+       1199.5,
+       3020.5
+      ],
+      "seconds": 0.0
+     },
+     "1": {
+      "level": 1,
+      "period": 2,
+      "intercept_min": 5.0927,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 2.46523,
+       "km_arterial": 6.53664,
+       "km_coletora": 0.55254,
+       "km_local": 4.6486,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.4652260017100267,
+       6.536637840485756,
+       0.5525449281658261,
+       4.648597272180471,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 5.09272753663358,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 24.3,
+       "v_arterial_kmh": 9.2,
+       "v_coletora_kmh": 108.6,
+       "v_local_kmh": 12.9,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 5.09
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1993,
+        "short_bias": 0.2327,
+        "n_cells": 1874,
+        "n_short_cells": 106
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1997,
+        "short_bias": 0.2819,
+        "n_cells": 1874,
+        "n_short_cells": 106
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.2076,
+        "short_bias": 0.2076,
+        "n_cells": 1950,
+        "n_short_cells": 102
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2055,
+        "short_bias": 0.2689,
+        "n_cells": 1950,
+        "n_short_cells": 102
+       }
+      },
+      "plausibility": {
+       "v_expressa": {
+        "kmh": 24.3,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 9.2,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 108.6,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 12.9,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       2839.5,
+       972.0,
+       10462.9,
+       4319.8
+      ],
+      "seconds": 68.3
+     },
+     "2": {
+      "level": 2,
+      "period": 2,
+      "intercept_min": 4.4483,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 2.34139,
+       "km_arterial": 5.77816,
+       "km_coletora": 0.5,
+       "km_local": 3.92494,
+       "semaforo": 0.0,
+       "cruz_igual": 0.1827,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.3413897564810724,
+       5.778155272894753,
+       0.5,
+       3.9249433527298847,
+       0.0,
+       0.1827026271438159,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 4.448304498319034,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 25.6,
+       "v_arterial_kmh": 10.4,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 15.3,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 11.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 4.45
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1919,
+        "short_bias": 0.2352,
+        "n_cells": 1874,
+        "n_short_cells": 106
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1964,
+        "short_bias": 0.3041,
+        "n_cells": 1874,
+        "n_short_cells": 106
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1931,
+        "short_bias": 0.2182,
+        "n_cells": 1950,
+        "n_short_cells": 102
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.194,
+        "short_bias": 0.2815,
+        "n_cells": 1950,
+        "n_short_cells": 102
+       }
+      },
+      "plausibility": {
+       "cruz_igual": {
+        "s": 11.0,
+        "ok": true,
+        "range": [
+         2,
+         20
+        ]
+       },
+       "cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         8
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 25.6,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 10.4,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 15.3,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       3143.5,
+       1573.7,
+       9734.9,
+       3602.3
+      ],
+      "seconds": 61.2
+     },
+     "6": {
+      "level": 6,
+      "period": 2,
+      "intercept_min": 2.7365,
+      "iterations": 4,
+      "theta": {
+       "km_expressa": 1.74215,
+       "km_arterial": 5.20211,
+       "km_coletora": 0.5,
+       "km_local": 3.73155,
+       "semaforo": 0.27,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.7421472943177447,
+       5.202110072003952,
+       0.5,
+       3.7315452381402756,
+       0.27000235210592205,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.736534490774512,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 34.4,
+       "v_arterial_kmh": 11.5,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 16.1,
+       "semaforo_s": 16.2,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.74
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1576,
+        "short_bias": 0.2041,
+        "n_cells": 1874,
+        "n_short_cells": 106
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1697,
+        "short_bias": 0.2582,
+        "n_cells": 1874,
+        "n_short_cells": 106
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1537,
+        "short_bias": 0.1862,
+        "n_cells": 1950,
+        "n_short_cells": 102
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1655,
+        "short_bias": 0.2369,
+        "n_cells": 1950,
+        "n_short_cells": 102
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 16.2,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 34.4,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 11.5,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 16.1,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       5215.8,
+       981.6,
+       5656.4,
+       5347.5
+      ],
+      "seconds": 61.5
+     },
+     "7": {
+      "level": 7,
+      "period": 2,
+      "intercept_min": 2.7437,
+      "iterations": 4,
+      "theta": {
+       "km_expressa": 1.75344,
+       "km_arterial": 5.5942,
+       "km_coletora": 0.5,
+       "km_local": 4.07362,
+       "semaforo": 0.21531,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.7534405409372888,
+       5.5941952442769365,
+       0.5,
+       4.073615430202387,
+       0.21531145519318784,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.7436799213685292,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 34.2,
+       "v_arterial_kmh": 10.7,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 14.7,
+       "semaforo_s": 12.9,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.74
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1844,
+        "short_bias": 0.274,
+        "n_cells": 1874,
+        "n_short_cells": 106
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1973,
+        "short_bias": 0.3238,
+        "n_cells": 1874,
+        "n_short_cells": 106
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1781,
+        "short_bias": 0.2321,
+        "n_cells": 1950,
+        "n_short_cells": 102
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1903,
+        "short_bias": 0.2831,
+        "n_cells": 1950,
+        "n_short_cells": 102
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 12.9,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 34.2,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 10.7,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 14.7,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       5640.7,
+       986.3,
+       5885.2,
+       4795.5
+      ],
+      "seconds": 57.2
+     }
+    },
+    "control_single_factor": {
+     "factor": 0.3503,
+     "test": {
+      "tmean": {
+       "median_abs_rel_err": 0.1361,
+       "short_bias": -0.1658,
+       "n_cells": 1950,
+       "n_short_cells": 102
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1386,
+       "short_bias": -0.1144,
+       "n_cells": 1950,
+       "n_short_cells": 102
+      }
+     }
+    }
+   },
+   "tarde": {
+    "n_train_cells": 1707,
+    "n_test_cells": 1774,
+    "levels": {
+     "0": {
+      "level": 0,
+      "period": 3,
+      "intercept_min": 2.8425,
+      "iterations": 1,
+      "theta": {
+       "km_expressa": 3.43386,
+       "km_arterial": 3.43386,
+       "km_coletora": 3.43386,
+       "km_local": 3.43386,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       3.4338638348223163,
+       3.4338638348223163,
+       3.4338638348223163,
+       3.4338638348223163,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.8424722185661557,
+      "route_full": [
+       1.0502074422250256,
+       1.4702555574572027,
+       1.519069172856504,
+       1.5489985999631126,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 17.5,
+       "v_arterial_kmh": 17.5,
+       "v_coletora_kmh": 17.5,
+       "v_local_kmh": 17.5,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.84
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1356,
+        "short_bias": 0.0143,
+        "n_cells": 1707,
+        "n_short_cells": 100
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1365,
+        "short_bias": 0.0638,
+        "n_cells": 1707,
+        "n_short_cells": 100
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.135,
+        "short_bias": 0.0037,
+        "n_cells": 1774,
+        "n_short_cells": 95
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1371,
+        "short_bias": 0.0524,
+        "n_cells": 1774,
+        "n_short_cells": 95
+       }
+      },
+      "plausibility": {
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       3599.4,
+       6777.8,
+       1199.5,
+       3020.5
+      ],
+      "seconds": 0.0
+     },
+     "1": {
+      "level": 1,
+      "period": 3,
+      "intercept_min": 3.7464,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 2.54763,
+       "km_arterial": 5.50196,
+       "km_coletora": 1.20229,
+       "km_local": 4.89962,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.547631999403248,
+       5.501961139244172,
+       1.2022886307150937,
+       4.8996193230172675,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 3.746434056129207,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 23.6,
+       "v_arterial_kmh": 10.9,
+       "v_coletora_kmh": 49.9,
+       "v_local_kmh": 12.2,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 3.75
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1755,
+        "short_bias": 0.155,
+        "n_cells": 1707,
+        "n_short_cells": 100
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1744,
+        "short_bias": 0.198,
+        "n_cells": 1707,
+        "n_short_cells": 100
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1717,
+        "short_bias": 0.1673,
+        "n_cells": 1774,
+        "n_short_cells": 95
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1681,
+        "short_bias": 0.2178,
+        "n_cells": 1774,
+        "n_short_cells": 95
+       }
+      },
+      "plausibility": {
+       "v_expressa": {
+        "kmh": 23.6,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 10.9,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 49.9,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 12.2,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       2763.6,
+       1805.9,
+       9011.3,
+       3591.4
+      ],
+      "seconds": 59.8
+     },
+     "2": {
+      "level": 2,
+      "period": 3,
+      "intercept_min": 2.5554,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 2.34809,
+       "km_arterial": 4.39653,
+       "km_coletora": 0.5,
+       "km_local": 3.31539,
+       "semaforo": 0.0,
+       "cruz_igual": 0.441,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.3480934616368554,
+       4.396532792240448,
+       0.5,
+       3.3153920841292095,
+       0.0,
+       0.44100390421617686,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.555444176235373,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 25.6,
+       "v_arterial_kmh": 13.6,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 18.1,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 26.5,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.56
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1694,
+        "short_bias": 0.1647,
+        "n_cells": 1707,
+        "n_short_cells": 100
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1707,
+        "short_bias": 0.2242,
+        "n_cells": 1707,
+        "n_short_cells": 100
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1698,
+        "short_bias": 0.172,
+        "n_cells": 1774,
+        "n_short_cells": 95
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1663,
+        "short_bias": 0.2364,
+        "n_cells": 1774,
+        "n_short_cells": 95
+       }
+      },
+      "plausibility": {
+       "cruz_igual": {
+        "s": 26.5,
+        "ok": false,
+        "range": [
+         2,
+         20
+        ]
+       },
+       "cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         8
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 25.6,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 13.6,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 18.1,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       3718.3,
+       3566.4,
+       8052.8,
+       1879.0
+      ],
+      "seconds": 58.1
+     },
+     "6": {
+      "level": 6,
+      "period": 3,
+      "intercept_min": 2.7201,
+      "iterations": 5,
+      "theta": {
+       "km_expressa": 2.03879,
+       "km_arterial": 4.03579,
+       "km_coletora": 1.25329,
+       "km_local": 3.93956,
+       "semaforo": 0.18706,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.0387928851637103,
+       4.035789792481895,
+       1.2532861868907677,
+       3.9395611639371984,
+       0.18705680449681594,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.7201158805286987,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 29.4,
+       "v_arterial_kmh": 14.9,
+       "v_coletora_kmh": 47.9,
+       "v_local_kmh": 15.2,
+       "semaforo_s": 11.2,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.72
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1463,
+        "short_bias": 0.1436,
+        "n_cells": 1707,
+        "n_short_cells": 100
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1565,
+        "short_bias": 0.1844,
+        "n_cells": 1707,
+        "n_short_cells": 100
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1467,
+        "short_bias": 0.1683,
+        "n_cells": 1774,
+        "n_short_cells": 95
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1558,
+        "short_bias": 0.2014,
+        "n_cells": 1774,
+        "n_short_cells": 95
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 11.2,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 29.4,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 14.9,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 47.9,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 15.2,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       4672.3,
+       2119.7,
+       5317.2,
+       4169.9
+      ],
+      "seconds": 56.6
+     },
+     "7": {
+      "level": 7,
+      "period": 3,
+      "intercept_min": 2.7284,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 2.04367,
+       "km_arterial": 4.34189,
+       "km_coletora": 1.19776,
+       "km_local": 4.07291,
+       "semaforo": 0.15402,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.0436665875979654,
+       4.341894916511483,
+       1.1977575014690598,
+       4.0729143491339315,
+       0.15401765490342356,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.728442595504312,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 29.4,
+       "v_arterial_kmh": 13.8,
+       "v_coletora_kmh": 50.1,
+       "v_local_kmh": 14.7,
+       "semaforo_s": 9.2,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.73
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1602,
+        "short_bias": 0.1797,
+        "n_cells": 1707,
+        "n_short_cells": 100
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1731,
+        "short_bias": 0.2115,
+        "n_cells": 1707,
+        "n_short_cells": 100
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1608,
+        "short_bias": 0.2065,
+        "n_cells": 1774,
+        "n_short_cells": 95
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1715,
+        "short_bias": 0.2477,
+        "n_cells": 1774,
+        "n_short_cells": 95
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 9.2,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 29.4,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 13.8,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 50.1,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 14.7,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       4705.8,
+       1885.0,
+       5623.5,
+       4151.1
+      ],
+      "seconds": 57.5
+     }
+    },
+    "control_single_factor": {
+     "factor": 0.3426,
+     "test": {
+      "tmean": {
+       "median_abs_rel_err": 0.1345,
+       "short_bias": -0.1211,
+       "n_cells": 1774,
+       "n_short_cells": 95
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1325,
+       "short_bias": -0.0784,
+       "n_cells": 1774,
+       "n_short_cells": 95
+      }
+     }
+    }
+   },
+   "noite": {
+    "n_train_cells": 1652,
+    "n_test_cells": 1703,
+    "levels": {
+     "0": {
+      "level": 0,
+      "period": 4,
+      "intercept_min": 3.2392,
+      "iterations": 1,
+      "theta": {
+       "km_expressa": 2.64421,
+       "km_arterial": 2.64421,
+       "km_coletora": 2.64421,
+       "km_local": 2.64421,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.6442148878546825,
+       2.6442148878546825,
+       2.6442148878546825,
+       2.6442148878546825,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 3.239153060280359,
+      "route_full": [
+       1.0502074422250256,
+       1.4702555574572027,
+       1.519069172856504,
+       1.5489985999631126,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 22.7,
+       "v_arterial_kmh": 22.7,
+       "v_coletora_kmh": 22.7,
+       "v_local_kmh": 22.7,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 3.24
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1185,
+        "short_bias": 0.0849,
+        "n_cells": 1652,
+        "n_short_cells": 95
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1216,
+        "short_bias": 0.1224,
+        "n_cells": 1652,
+        "n_short_cells": 95
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1098,
+        "short_bias": 0.1072,
+        "n_cells": 1703,
+        "n_short_cells": 89
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1106,
+        "short_bias": 0.1423,
+        "n_cells": 1703,
+        "n_short_cells": 89
+       }
+      },
+      "plausibility": {
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       3599.4,
+       6777.8,
+       1199.5,
+       3020.5
+      ],
+      "seconds": 63.7
+     },
+     "1": {
+      "level": 1,
+      "period": 4,
+      "intercept_min": 3.6037,
+      "iterations": 6,
+      "theta": {
+       "km_expressa": 1.83735,
+       "km_arterial": 4.00546,
+       "km_coletora": 0.85578,
+       "km_local": 4.55886,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.8373545571915613,
+       4.005456996842567,
+       0.8557790810321313,
+       4.55885819715262,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 3.603672246495088,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 32.7,
+       "v_arterial_kmh": 15.0,
+       "v_coletora_kmh": 70.1,
+       "v_local_kmh": 13.2,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 3.6
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1617,
+        "short_bias": 0.2152,
+        "n_cells": 1652,
+        "n_short_cells": 95
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1628,
+        "short_bias": 0.2695,
+        "n_cells": 1652,
+        "n_short_cells": 95
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1574,
+        "short_bias": 0.2378,
+        "n_cells": 1703,
+        "n_short_cells": 89
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1535,
+        "short_bias": 0.2784,
+        "n_cells": 1703,
+        "n_short_cells": 89
+       }
+      },
+      "plausibility": {
+       "v_expressa": {
+        "kmh": 32.7,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 15.0,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 70.1,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 13.2,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       3163.6,
+       3407.8,
+       9303.0,
+       1743.9
+      ],
+      "seconds": 62.0
+     },
+     "2": {
+      "level": 2,
+      "period": 4,
+      "intercept_min": 2.2146,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.5894,
+       "km_arterial": 2.88866,
+       "km_coletora": 0.5,
+       "km_local": 2.71593,
+       "semaforo": 0.0,
+       "cruz_igual": 0.51138,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.5893966437685163,
+       2.888664182134815,
+       0.5,
+       2.7159298166536923,
+       0.0,
+       0.5113834397831485,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.21460214397073,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 37.8,
+       "v_arterial_kmh": 20.8,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 22.1,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 30.7,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.21
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1388,
+        "short_bias": 0.2133,
+        "n_cells": 1652,
+        "n_short_cells": 95
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1434,
+        "short_bias": 0.2587,
+        "n_cells": 1652,
+        "n_short_cells": 95
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1371,
+        "short_bias": 0.2455,
+        "n_cells": 1703,
+        "n_short_cells": 89
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.144,
+        "short_bias": 0.287,
+        "n_cells": 1703,
+        "n_short_cells": 89
+       }
+      },
+      "plausibility": {
+       "cruz_igual": {
+        "s": 30.7,
+        "ok": false,
+        "range": [
+         2,
+         20
+        ]
+       },
+       "cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         8
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 37.8,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 20.8,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 22.1,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       4917.2,
+       4822.6,
+       6040.3,
+       1139.8
+      ],
+      "seconds": 58.0
+     },
+     "6": {
+      "level": 6,
+      "period": 4,
+      "intercept_min": 2.2404,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.42451,
+       "km_arterial": 2.7067,
+       "km_coletora": 1.52977,
+       "km_local": 4.11026,
+       "semaforo": 0.17369,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.4245113636393265,
+       2.706698299582737,
+       1.5297710135785096,
+       4.110257451659821,
+       0.17368715466036955,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.2404052369778,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 42.1,
+       "v_arterial_kmh": 22.2,
+       "v_coletora_kmh": 39.2,
+       "v_local_kmh": 14.6,
+       "semaforo_s": 10.4,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.24
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1814,
+        "short_bias": 0.2263,
+        "n_cells": 1652,
+        "n_short_cells": 95
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2008,
+        "short_bias": 0.2786,
+        "n_cells": 1652,
+        "n_short_cells": 95
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1819,
+        "short_bias": 0.2566,
+        "n_cells": 1703,
+        "n_short_cells": 89
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2007,
+        "short_bias": 0.3066,
+        "n_cells": 1703,
+        "n_short_cells": 89
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 10.4,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 42.1,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 22.2,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 39.2,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 14.6,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       6783.6,
+       5331.2,
+       3232.0,
+       1391.3
+      ],
+      "seconds": 56.4
+     },
+     "7": {
+      "level": 7,
+      "period": 4,
+      "intercept_min": 2.2089,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.39697,
+       "km_arterial": 2.7916,
+       "km_coletora": 1.57557,
+       "km_local": 4.08107,
+       "semaforo": 0.16049,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.396968440906556,
+       2.7916001301952678,
+       1.575569710932923,
+       4.081071887256509,
+       0.1604873694346831,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.208918883049692,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 43.0,
+       "v_arterial_kmh": 21.5,
+       "v_coletora_kmh": 38.1,
+       "v_local_kmh": 14.7,
+       "semaforo_s": 9.6,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.21
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.2177,
+        "short_bias": 0.2716,
+        "n_cells": 1652,
+        "n_short_cells": 95
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2392,
+        "short_bias": 0.317,
+        "n_cells": 1652,
+        "n_short_cells": 95
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.2263,
+        "short_bias": 0.2662,
+        "n_cells": 1703,
+        "n_short_cells": 89
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2472,
+        "short_bias": 0.3543,
+        "n_cells": 1703,
+        "n_short_cells": 89
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 9.6,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 43.0,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 21.5,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 38.1,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 14.7,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       7053.9,
+       5288.2,
+       3112.9,
+       1421.0
+      ],
+      "seconds": 56.6
+     }
+    },
+    "control_single_factor": {
+     "factor": 0.4277,
+     "test": {
+      "tmean": {
+       "median_abs_rel_err": 0.1073,
+       "short_bias": -0.1284,
+       "n_cells": 1703,
+       "n_short_cells": 89
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1093,
+       "short_bias": -0.1002,
+       "n_cells": 1703,
+       "n_short_cells": 89
+      }
+     }
+    }
+   }
+  },
+  "Queens": {
+   "madrugada": {
+    "n_train_cells": 892,
+    "n_test_cells": 971,
+    "levels": {
+     "0": {
+      "level": 0,
+      "period": 0,
+      "intercept_min": 4.4687,
+      "iterations": 1,
+      "theta": {
+       "km_expressa": 1.29884,
+       "km_arterial": 1.29884,
+       "km_coletora": 1.29884,
+       "km_local": 1.29884,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.298844737431436,
+       1.298844737431436,
+       1.298844737431436,
+       1.298844737431436,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 4.468734200269683,
+      "route_full": [
+       0.887828517594547,
+       1.4297071816721219,
+       1.4954945526610923,
+       1.534619227343871,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 46.2,
+       "v_arterial_kmh": 46.2,
+       "v_coletora_kmh": 46.2,
+       "v_local_kmh": 46.2,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 4.47
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1176,
+        "short_bias": 0.1892,
+        "n_cells": 892,
+        "n_short_cells": 49
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1228,
+        "short_bias": 0.2113,
+        "n_cells": 892,
+        "n_short_cells": 49
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1146,
+        "short_bias": 0.1782,
+        "n_cells": 971,
+        "n_short_cells": 51
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1173,
+        "short_bias": 0.2342,
+        "n_cells": 971,
+        "n_short_cells": 51
+       }
+      },
+      "plausibility": {
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       9660.1,
+       4975.8,
+       1334.1,
+       2539.6
+      ],
+      "seconds": 103.0
+     },
+     "1": {
+      "level": 1,
+      "period": 0,
+      "intercept_min": 2.573,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.277,
+       "km_arterial": 2.57841,
+       "km_coletora": 1.71611,
+       "km_local": 4.76705,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.2770022527035112,
+       2.5784086993116357,
+       1.7161068089730167,
+       4.767046235724261,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.5730361007967035,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 47.0,
+       "v_arterial_kmh": 23.3,
+       "v_coletora_kmh": 35.0,
+       "v_local_kmh": 12.6,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.57
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1944,
+        "short_bias": 0.3853,
+        "n_cells": 892,
+        "n_short_cells": 49
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2126,
+        "short_bias": 0.4153,
+        "n_cells": 892,
+        "n_short_cells": 49
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.185,
+        "short_bias": 0.3561,
+        "n_cells": 971,
+        "n_short_cells": 51
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2038,
+        "short_bias": 0.4096,
+        "n_cells": 971,
+        "n_short_cells": 51
+       }
+      },
+      "plausibility": {
+       "v_expressa": {
+        "kmh": 47.0,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 23.3,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 35.0,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 12.6,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       10066.7,
+       4357.9,
+       4265.0,
+       806.3
+      ],
+      "seconds": 100.0
+     },
+     "2": {
+      "level": 2,
+      "period": 0,
+      "intercept_min": 2.1378,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.24098,
+       "km_arterial": 1.64333,
+       "km_coletora": 0.5,
+       "km_local": 1.48943,
+       "semaforo": 0.0,
+       "cruz_igual": 0.41371,
+       "cruz_menor": 0.01758,
+       "conv_cruzando": 0.05216
+      },
+      "theta_full": [
+       1.2409796318932806,
+       1.6433329492129607,
+       0.5,
+       1.4894263505940901,
+       0.0,
+       0.41370991052297157,
+       0.01757882964632529,
+       0.05216427390563455
+      ],
+      "intercept_full": 2.137779540794607,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 48.3,
+       "v_arterial_kmh": 36.5,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 40.3,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 24.8,
+       "cruz_menor_s": 1.1,
+       "conv_cruzando_s": 3.1,
+       "fixo_min": 2.14
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1535,
+        "short_bias": 0.2957,
+        "n_cells": 892,
+        "n_short_cells": 49
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1656,
+        "short_bias": 0.3199,
+        "n_cells": 892,
+        "n_short_cells": 49
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1349,
+        "short_bias": 0.2694,
+        "n_cells": 971,
+        "n_short_cells": 51
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1465,
+        "short_bias": 0.3104,
+        "n_cells": 971,
+        "n_short_cells": 51
+       }
+      },
+      "plausibility": {
+       "cruz_igual": {
+        "s": 24.8,
+        "ok": false,
+        "range": [
+         2,
+         20
+        ]
+       },
+       "cruz_menor": {
+        "s": 1.1,
+        "ok": true,
+        "range": [
+         0,
+         8
+        ]
+       },
+       "conv_cruzando": {
+        "s": 3.1,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 48.3,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 36.5,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 40.3,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       8744.6,
+       4574.8,
+       5385.3,
+       980.1
+      ],
+      "seconds": 99.4
+     },
+     "6": {
+      "level": 6,
+      "period": 0,
+      "intercept_min": 2.2472,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.15655,
+       "km_arterial": 1.6429,
+       "km_coletora": 1.54099,
+       "km_local": 2.85758,
+       "semaforo": 0.09017,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.47325
+      },
+      "theta_full": [
+       1.15654575283137,
+       1.642897959555079,
+       1.5409938393193698,
+       2.8575836544032627,
+       0.09017465682061632,
+       0.0,
+       0.0,
+       0.4732520729490428
+      ],
+      "intercept_full": 2.2472039331123272,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 51.9,
+       "v_arterial_kmh": 36.5,
+       "v_coletora_kmh": 38.9,
+       "v_local_kmh": 21.0,
+       "semaforo_s": 5.4,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 28.4,
+       "fixo_min": 2.25
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1423,
+        "short_bias": 0.2914,
+        "n_cells": 892,
+        "n_short_cells": 49
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1578,
+        "short_bias": 0.3298,
+        "n_cells": 892,
+        "n_short_cells": 49
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1304,
+        "short_bias": 0.2738,
+        "n_cells": 971,
+        "n_short_cells": 51
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1361,
+        "short_bias": 0.3132,
+        "n_cells": 971,
+        "n_short_cells": 51
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 5.4,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 28.4,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 51.9,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 36.5,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 38.9,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 21.0,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       10710.5,
+       5464.2,
+       2162.5,
+       1121.0
+      ],
+      "seconds": 99.4
+     },
+     "7": {
+      "level": 7,
+      "period": 0,
+      "intercept_min": 2.2709,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.15015,
+       "km_arterial": 1.72044,
+       "km_coletora": 1.50391,
+       "km_local": 2.90097,
+       "semaforo": 0.08508,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.35213
+      },
+      "theta_full": [
+       1.1501542432689522,
+       1.7204431547957242,
+       1.5039066076989902,
+       2.900974026421752,
+       0.08507644622017341,
+       0.0,
+       0.0,
+       0.3521336265866673
+      ],
+      "intercept_full": 2.2709455813268398,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 52.2,
+       "v_arterial_kmh": 34.9,
+       "v_coletora_kmh": 39.9,
+       "v_local_kmh": 20.7,
+       "semaforo_s": 5.1,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 21.1,
+       "fixo_min": 2.27
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1809,
+        "short_bias": 0.3349,
+        "n_cells": 892,
+        "n_short_cells": 49
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2007,
+        "short_bias": 0.3724,
+        "n_cells": 892,
+        "n_short_cells": 49
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1677,
+        "short_bias": 0.3135,
+        "n_cells": 971,
+        "n_short_cells": 51
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1823,
+        "short_bias": 0.3638,
+        "n_cells": 971,
+        "n_short_cells": 51
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 5.1,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 21.1,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 52.2,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 34.9,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 39.9,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 20.7,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       11329.9,
+       4890.3,
+       2346.7,
+       1134.2
+      ],
+      "seconds": 98.6
+     }
+    },
+    "control_single_factor": {
+     "factor": 0.5793,
+     "test": {
+      "tmean": {
+       "median_abs_rel_err": 0.1101,
+       "short_bias": -0.1124,
+       "n_cells": 971,
+       "n_short_cells": 51
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1125,
+       "short_bias": -0.0955,
+       "n_cells": 971,
+       "n_short_cells": 51
+      }
+     }
+    }
+   },
+   "manha": {
+    "n_train_cells": 1530,
+    "n_test_cells": 1635,
+    "levels": {
+     "0": {
+      "level": 0,
+      "period": 1,
+      "intercept_min": 5.623,
+      "iterations": 1,
+      "theta": {
+       "km_expressa": 1.6625,
+       "km_arterial": 1.6625,
+       "km_coletora": 1.6625,
+       "km_local": 1.6625,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.6624980914927858,
+       1.6624980914927858,
+       1.6624980914927858,
+       1.6624980914927858,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 5.622954531467063,
+      "route_full": [
+       0.887828517594547,
+       1.4297071816721219,
+       1.4954945526610923,
+       1.534619227343871,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 36.1,
+       "v_arterial_kmh": 36.1,
+       "v_coletora_kmh": 36.1,
+       "v_local_kmh": 36.1,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 5.62
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1476,
+        "short_bias": 0.2353,
+        "n_cells": 1530,
+        "n_short_cells": 52
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1509,
+        "short_bias": 0.2968,
+        "n_cells": 1530,
+        "n_short_cells": 52
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1487,
+        "short_bias": 0.2081,
+        "n_cells": 1635,
+        "n_short_cells": 53
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.152,
+        "short_bias": 0.2445,
+        "n_cells": 1635,
+        "n_short_cells": 53
+       }
+      },
+      "plausibility": {
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       9660.1,
+       4975.8,
+       1334.1,
+       2539.6
+      ],
+      "seconds": 0.0
+     },
+     "1": {
+      "level": 1,
+      "period": 1,
+      "intercept_min": 3.3733,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.86733,
+       "km_arterial": 4.74172,
+       "km_coletora": 1.47735,
+       "km_local": 4.3836,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.8673345831996935,
+       4.741718576247703,
+       1.4773507830413912,
+       4.383604211997659,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 3.3732615547123714,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 32.1,
+       "v_arterial_kmh": 12.7,
+       "v_coletora_kmh": 40.6,
+       "v_local_kmh": 13.7,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 3.37
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1929,
+        "short_bias": 0.4276,
+        "n_cells": 1530,
+        "n_short_cells": 52
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2134,
+        "short_bias": 0.475,
+        "n_cells": 1530,
+        "n_short_cells": 52
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1823,
+        "short_bias": 0.3658,
+        "n_cells": 1635,
+        "n_short_cells": 53
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1964,
+        "short_bias": 0.4197,
+        "n_cells": 1635,
+        "n_short_cells": 53
+       }
+      },
+      "plausibility": {
+       "v_expressa": {
+        "kmh": 32.1,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 12.7,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 40.6,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 13.7,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       5924.3,
+       1798.1,
+       9983.9,
+       2270.1
+      ],
+      "seconds": 113.9
+     },
+     "2": {
+      "level": 2,
+      "period": 1,
+      "intercept_min": 2.515,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.76406,
+       "km_arterial": 3.53757,
+       "km_coletora": 0.5,
+       "km_local": 2.78557,
+       "semaforo": 0.0,
+       "cruz_igual": 0.44894,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.7640571049554006,
+       3.5375723159489247,
+       0.5,
+       2.7855672998783643,
+       0.0,
+       0.4489446510608448,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.5150006794009965,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 34.0,
+       "v_arterial_kmh": 17.0,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 21.5,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 26.9,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.52
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1924,
+        "short_bias": 0.4281,
+        "n_cells": 1530,
+        "n_short_cells": 52
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.212,
+        "short_bias": 0.4856,
+        "n_cells": 1530,
+        "n_short_cells": 52
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1803,
+        "short_bias": 0.3679,
+        "n_cells": 1635,
+        "n_short_cells": 53
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1938,
+        "short_bias": 0.412,
+        "n_cells": 1635,
+        "n_short_cells": 53
+       }
+      },
+      "plausibility": {
+       "cruz_igual": {
+        "s": 26.9,
+        "ok": false,
+        "range": [
+         2,
+         20
+        ]
+       },
+       "cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         8
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 34.0,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 17.0,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 21.5,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       6875.1,
+       3116.2,
+       9555.0,
+       1142.9
+      ],
+      "seconds": 100.9
+     },
+     "6": {
+      "level": 6,
+      "period": 1,
+      "intercept_min": 2.9249,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.71937,
+       "km_arterial": 3.88236,
+       "km_coletora": 1.41935,
+       "km_local": 3.60365,
+       "semaforo": 0.10534,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.00494
+      },
+      "theta_full": [
+       1.7193723813732502,
+       3.882361126187288,
+       1.4193491245710674,
+       3.6036537586032305,
+       0.10534176536121098,
+       0.0,
+       0.0,
+       0.004937853816415594
+      ],
+      "intercept_full": 2.9249121047015363,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 34.9,
+       "v_arterial_kmh": 15.5,
+       "v_coletora_kmh": 42.3,
+       "v_local_kmh": 16.6,
+       "semaforo_s": 6.3,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.3,
+       "fixo_min": 2.92
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1698,
+        "short_bias": 0.311,
+        "n_cells": 1530,
+        "n_short_cells": 52
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1895,
+        "short_bias": 0.3702,
+        "n_cells": 1530,
+        "n_short_cells": 52
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1602,
+        "short_bias": 0.2732,
+        "n_cells": 1635,
+        "n_short_cells": 53
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1755,
+        "short_bias": 0.3198,
+        "n_cells": 1635,
+        "n_short_cells": 53
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 6.3,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.3,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 34.9,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 15.5,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 42.3,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 16.6,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       8440.2,
+       1674.8,
+       6560.6,
+       2766.8
+      ],
+      "seconds": 98.4
+     },
+     "7": {
+      "level": 7,
+      "period": 1,
+      "intercept_min": 2.9436,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.71648,
+       "km_arterial": 4.05222,
+       "km_coletora": 1.42427,
+       "km_local": 3.52524,
+       "semaforo": 0.09069,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.7164821120282445,
+       4.052218919084584,
+       1.4242707019663918,
+       3.5252364876445665,
+       0.09069475065047783,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.94357156838233,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 35.0,
+       "v_arterial_kmh": 14.8,
+       "v_coletora_kmh": 42.1,
+       "v_local_kmh": 17.0,
+       "semaforo_s": 5.4,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.94
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.2013,
+        "short_bias": 0.3818,
+        "n_cells": 1530,
+        "n_short_cells": 52
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2255,
+        "short_bias": 0.4139,
+        "n_cells": 1530,
+        "n_short_cells": 52
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1847,
+        "short_bias": 0.3084,
+        "n_cells": 1635,
+        "n_short_cells": 53
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2033,
+        "short_bias": 0.3782,
+        "n_cells": 1635,
+        "n_short_cells": 53
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 5.4,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 35.0,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 14.8,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 42.1,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 17.0,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       9147.8,
+       1558.9,
+       6106.0,
+       2802.0
+      ],
+      "seconds": 98.5
+     }
+    },
+    "control_single_factor": {
+     "factor": 0.4716,
+     "test": {
+      "tmean": {
+       "median_abs_rel_err": 0.134,
+       "short_bias": -0.0827,
+       "n_cells": 1635,
+       "n_short_cells": 53
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1319,
+       "short_bias": -0.0565,
+       "n_cells": 1635,
+       "n_short_cells": 53
+      }
+     }
+    }
+   },
+   "meio_dia": {
+    "n_train_cells": 1769,
+    "n_test_cells": 1902,
+    "levels": {
+     "0": {
+      "level": 0,
+      "period": 2,
+      "intercept_min": 5.062,
+      "iterations": 1,
+      "theta": {
+       "km_expressa": 1.89293,
+       "km_arterial": 1.89293,
+       "km_coletora": 1.89293,
+       "km_local": 1.89293,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.892925563760922,
+       1.892925563760922,
+       1.892925563760922,
+       1.892925563760922,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 5.062020209132274,
+      "route_full": [
+       0.887828517594547,
+       1.4297071816721219,
+       1.4954945526610923,
+       1.534619227343871,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 31.7,
+       "v_arterial_kmh": 31.7,
+       "v_coletora_kmh": 31.7,
+       "v_local_kmh": 31.7,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 5.06
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1397,
+        "short_bias": 0.1581,
+        "n_cells": 1769,
+        "n_short_cells": 42
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1473,
+        "short_bias": 0.2093,
+        "n_cells": 1769,
+        "n_short_cells": 42
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1422,
+        "short_bias": 0.1392,
+        "n_cells": 1902,
+        "n_short_cells": 45
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1472,
+        "short_bias": 0.1771,
+        "n_cells": 1902,
+        "n_short_cells": 45
+       }
+      },
+      "plausibility": {
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       9660.1,
+       4975.8,
+       1334.1,
+       2539.6
+      ],
+      "seconds": 0.0
+     },
+     "1": {
+      "level": 1,
+      "period": 2,
+      "intercept_min": 5.0927,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 2.46523,
+       "km_arterial": 6.53664,
+       "km_coletora": 0.55254,
+       "km_local": 4.6486,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.4652260017100267,
+       6.536637840485756,
+       0.5525449281658261,
+       4.648597272180471,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 5.09272753663358,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 24.3,
+       "v_arterial_kmh": 9.2,
+       "v_coletora_kmh": 108.6,
+       "v_local_kmh": 12.9,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 5.09
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.2109,
+        "short_bias": 0.3822,
+        "n_cells": 1769,
+        "n_short_cells": 42
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.216,
+        "short_bias": 0.4101,
+        "n_cells": 1769,
+        "n_short_cells": 42
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.209,
+        "short_bias": 0.3322,
+        "n_cells": 1902,
+        "n_short_cells": 45
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2094,
+        "short_bias": 0.379,
+        "n_cells": 1902,
+        "n_short_cells": 45
+       }
+      },
+      "plausibility": {
+       "v_expressa": {
+        "kmh": 24.3,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 9.2,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 108.6,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 12.9,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       2013.0,
+       1318.7,
+       16572.3,
+       3186.4
+      ],
+      "seconds": 108.1
+     },
+     "2": {
+      "level": 2,
+      "period": 2,
+      "intercept_min": 4.4483,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 2.34139,
+       "km_arterial": 5.77816,
+       "km_coletora": 0.5,
+       "km_local": 3.92494,
+       "semaforo": 0.0,
+       "cruz_igual": 0.1827,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.3413897564810724,
+       5.778155272894753,
+       0.5,
+       3.9249433527298847,
+       0.0,
+       0.1827026271438159,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 4.448304498319034,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 25.6,
+       "v_arterial_kmh": 10.4,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 15.3,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 11.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 4.45
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.195,
+        "short_bias": 0.4188,
+        "n_cells": 1769,
+        "n_short_cells": 42
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2091,
+        "short_bias": 0.4753,
+        "n_cells": 1769,
+        "n_short_cells": 42
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1884,
+        "short_bias": 0.3867,
+        "n_cells": 1902,
+        "n_short_cells": 45
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1994,
+        "short_bias": 0.4302,
+        "n_cells": 1902,
+        "n_short_cells": 45
+       }
+      },
+      "plausibility": {
+       "cruz_igual": {
+        "s": 11.0,
+        "ok": true,
+        "range": [
+         2,
+         20
+        ]
+       },
+       "cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         8
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 25.6,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 10.4,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 15.3,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       3606.0,
+       1655.8,
+       14204.8,
+       2414.2
+      ],
+      "seconds": 113.2
+     },
+     "6": {
+      "level": 6,
+      "period": 2,
+      "intercept_min": 2.7365,
+      "iterations": 4,
+      "theta": {
+       "km_expressa": 1.74215,
+       "km_arterial": 5.20211,
+       "km_coletora": 0.5,
+       "km_local": 3.73155,
+       "semaforo": 0.27,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.7421472943177447,
+       5.202110072003952,
+       0.5,
+       3.7315452381402756,
+       0.27000235210592205,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.736534490774512,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 34.4,
+       "v_arterial_kmh": 11.5,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 16.1,
+       "semaforo_s": 16.2,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.74
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.14,
+        "short_bias": 0.2434,
+        "n_cells": 1769,
+        "n_short_cells": 42
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1604,
+        "short_bias": 0.2796,
+        "n_cells": 1769,
+        "n_short_cells": 42
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1387,
+        "short_bias": 0.2282,
+        "n_cells": 1902,
+        "n_short_cells": 45
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1519,
+        "short_bias": 0.2825,
+        "n_cells": 1902,
+        "n_short_cells": 45
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 16.2,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 34.4,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 11.5,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 16.1,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       7422.4,
+       1103.7,
+       8833.5,
+       3178.5
+      ],
+      "seconds": 101.4
+     },
+     "7": {
+      "level": 7,
+      "period": 2,
+      "intercept_min": 2.7437,
+      "iterations": 4,
+      "theta": {
+       "km_expressa": 1.75344,
+       "km_arterial": 5.5942,
+       "km_coletora": 0.5,
+       "km_local": 4.07362,
+       "semaforo": 0.21531,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.7534405409372888,
+       5.5941952442769365,
+       0.5,
+       4.073615430202387,
+       0.21531145519318784,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.7436799213685292,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 34.2,
+       "v_arterial_kmh": 10.7,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 14.7,
+       "semaforo_s": 12.9,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.74
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.2214,
+        "short_bias": 0.3598,
+        "n_cells": 1769,
+        "n_short_cells": 42
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2511,
+        "short_bias": 0.4359,
+        "n_cells": 1769,
+        "n_short_cells": 42
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.2108,
+        "short_bias": 0.3817,
+        "n_cells": 1902,
+        "n_short_cells": 45
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2392,
+        "short_bias": 0.4232,
+        "n_cells": 1902,
+        "n_short_cells": 45
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 12.9,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 34.2,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 10.7,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 14.7,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       8721.0,
+       1179.9,
+       8120.8,
+       2763.8
+      ],
+      "seconds": 98.7
+     }
+    },
+    "control_single_factor": {
+     "factor": 0.4529,
+     "test": {
+      "tmean": {
+       "median_abs_rel_err": 0.1287,
+       "short_bias": -0.1586,
+       "n_cells": 1902,
+       "n_short_cells": 45
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1325,
+       "short_bias": -0.1235,
+       "n_cells": 1902,
+       "n_short_cells": 45
+      }
+     }
+    }
+   },
+   "tarde": {
+    "n_train_cells": 1438,
+    "n_test_cells": 1529,
+    "levels": {
+     "0": {
+      "level": 0,
+      "period": 3,
+      "intercept_min": 4.6889,
+      "iterations": 1,
+      "theta": {
+       "km_expressa": 2.11097,
+       "km_arterial": 2.11097,
+       "km_coletora": 2.11097,
+       "km_local": 2.11097,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.1109735951631174,
+       2.1109735951631174,
+       2.1109735951631174,
+       2.1109735951631174,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 4.688899748680646,
+      "route_full": [
+       0.887828517594547,
+       1.4297071816721219,
+       1.4954945526610923,
+       1.534619227343871,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 28.4,
+       "v_arterial_kmh": 28.4,
+       "v_coletora_kmh": 28.4,
+       "v_local_kmh": 28.4,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 4.69
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1382,
+        "short_bias": 0.109,
+        "n_cells": 1438,
+        "n_short_cells": 45
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1376,
+        "short_bias": 0.134,
+        "n_cells": 1438,
+        "n_short_cells": 45
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1361,
+        "short_bias": 0.0733,
+        "n_cells": 1529,
+        "n_short_cells": 43
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1377,
+        "short_bias": 0.1216,
+        "n_cells": 1529,
+        "n_short_cells": 43
+       }
+      },
+      "plausibility": {
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       9660.1,
+       4975.8,
+       1334.1,
+       2539.6
+      ],
+      "seconds": 0.0
+     },
+     "1": {
+      "level": 1,
+      "period": 3,
+      "intercept_min": 3.7464,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 2.54763,
+       "km_arterial": 5.50196,
+       "km_coletora": 1.20229,
+       "km_local": 4.89962,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.547631999403248,
+       5.501961139244172,
+       1.2022886307150937,
+       4.8996193230172675,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 3.746434056129207,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 23.6,
+       "v_arterial_kmh": 10.9,
+       "v_coletora_kmh": 49.9,
+       "v_local_kmh": 12.2,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 3.75
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1761,
+        "short_bias": 0.3634,
+        "n_cells": 1438,
+        "n_short_cells": 45
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.181,
+        "short_bias": 0.3984,
+        "n_cells": 1438,
+        "n_short_cells": 45
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1727,
+        "short_bias": 0.2801,
+        "n_cells": 1529,
+        "n_short_cells": 43
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1796,
+        "short_bias": 0.3317,
+        "n_cells": 1529,
+        "n_short_cells": 43
+       }
+      },
+      "plausibility": {
+       "v_expressa": {
+        "kmh": 23.6,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 10.9,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 49.9,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 12.2,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       3233.3,
+       1764.5,
+       13516.5,
+       2524.8
+      ],
+      "seconds": 106.8
+     },
+     "2": {
+      "level": 2,
+      "period": 3,
+      "intercept_min": 2.5554,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 2.34809,
+       "km_arterial": 4.39653,
+       "km_coletora": 0.5,
+       "km_local": 3.31539,
+       "semaforo": 0.0,
+       "cruz_igual": 0.441,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.3480934616368554,
+       4.396532792240448,
+       0.5,
+       3.3153920841292095,
+       0.0,
+       0.44100390421617686,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.555444176235373,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 25.6,
+       "v_arterial_kmh": 13.6,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 18.1,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 26.5,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.56
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1747,
+        "short_bias": 0.3384,
+        "n_cells": 1438,
+        "n_short_cells": 45
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1887,
+        "short_bias": 0.4202,
+        "n_cells": 1438,
+        "n_short_cells": 45
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1732,
+        "short_bias": 0.282,
+        "n_cells": 1529,
+        "n_short_cells": 43
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1844,
+        "short_bias": 0.3607,
+        "n_cells": 1529,
+        "n_short_cells": 43
+       }
+      },
+      "plausibility": {
+       "cruz_igual": {
+        "s": 26.5,
+        "ok": false,
+        "range": [
+         2,
+         20
+        ]
+       },
+       "cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         8
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 25.6,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 13.6,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 18.1,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       4939.3,
+       3001.4,
+       11707.4,
+       1335.8
+      ],
+      "seconds": 108.4
+     },
+     "6": {
+      "level": 6,
+      "period": 3,
+      "intercept_min": 2.7201,
+      "iterations": 5,
+      "theta": {
+       "km_expressa": 2.03879,
+       "km_arterial": 4.03579,
+       "km_coletora": 1.25329,
+       "km_local": 3.93956,
+       "semaforo": 0.18706,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.0387928851637103,
+       4.035789792481895,
+       1.2532861868907677,
+       3.9395611639371984,
+       0.18705680449681594,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.7201158805286987,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 29.4,
+       "v_arterial_kmh": 14.9,
+       "v_coletora_kmh": 47.9,
+       "v_local_kmh": 15.2,
+       "semaforo_s": 11.2,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.72
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1442,
+        "short_bias": 0.2792,
+        "n_cells": 1438,
+        "n_short_cells": 45
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1579,
+        "short_bias": 0.3204,
+        "n_cells": 1438,
+        "n_short_cells": 45
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1384,
+        "short_bias": 0.2473,
+        "n_cells": 1529,
+        "n_short_cells": 43
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1519,
+        "short_bias": 0.3068,
+        "n_cells": 1529,
+        "n_short_cells": 43
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 11.2,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 29.4,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 14.9,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 47.9,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 15.2,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       7472.0,
+       1689.9,
+       7452.2,
+       2869.9
+      ],
+      "seconds": 100.8
+     },
+     "7": {
+      "level": 7,
+      "period": 3,
+      "intercept_min": 2.7284,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 2.04367,
+       "km_arterial": 4.34189,
+       "km_coletora": 1.19776,
+       "km_local": 4.07291,
+       "semaforo": 0.15402,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       2.0436665875979654,
+       4.341894916511483,
+       1.1977575014690598,
+       4.0729143491339315,
+       0.15401765490342356,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.728442595504312,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 29.4,
+       "v_arterial_kmh": 13.8,
+       "v_coletora_kmh": 50.1,
+       "v_local_kmh": 14.7,
+       "semaforo_s": 9.2,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.73
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.2001,
+        "short_bias": 0.3906,
+        "n_cells": 1438,
+        "n_short_cells": 45
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.222,
+        "short_bias": 0.4375,
+        "n_cells": 1438,
+        "n_short_cells": 45
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1905,
+        "short_bias": 0.319,
+        "n_cells": 1529,
+        "n_short_cells": 43
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2146,
+        "short_bias": 0.3919,
+        "n_cells": 1529,
+        "n_short_cells": 43
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 9.2,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 29.4,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 13.8,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 50.1,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 14.7,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       8112.0,
+       1700.7,
+       7340.2,
+       2591.9
+      ],
+      "seconds": 96.6
+     }
+    },
+    "control_single_factor": {
+     "factor": 0.42,
+     "test": {
+      "tmean": {
+       "median_abs_rel_err": 0.1243,
+       "short_bias": -0.1186,
+       "n_cells": 1529,
+       "n_short_cells": 43
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1218,
+       "short_bias": -0.0662,
+       "n_cells": 1529,
+       "n_short_cells": 43
+      }
+     }
+    }
+   },
+   "noite": {
+    "n_train_cells": 1260,
+    "n_test_cells": 1318,
+    "levels": {
+     "0": {
+      "level": 0,
+      "period": 4,
+      "intercept_min": 5.1155,
+      "iterations": 1,
+      "theta": {
+       "km_expressa": 1.47382,
+       "km_arterial": 1.47382,
+       "km_coletora": 1.47382,
+       "km_local": 1.47382,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.4738248902404112,
+       1.4738248902404112,
+       1.4738248902404112,
+       1.4738248902404112,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 5.115530228484966,
+      "route_full": [
+       0.887828517594547,
+       1.4297071816721219,
+       1.4954945526610923,
+       1.534619227343871,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 40.7,
+       "v_arterial_kmh": 40.7,
+       "v_coletora_kmh": 40.7,
+       "v_local_kmh": 40.7,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 5.12
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1242,
+        "short_bias": 0.1802,
+        "n_cells": 1260,
+        "n_short_cells": 40
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1245,
+        "short_bias": 0.2403,
+        "n_cells": 1260,
+        "n_short_cells": 40
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1249,
+        "short_bias": 0.2125,
+        "n_cells": 1318,
+        "n_short_cells": 44
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1288,
+        "short_bias": 0.2363,
+        "n_cells": 1318,
+        "n_short_cells": 44
+       }
+      },
+      "plausibility": {
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       9660.1,
+       4975.8,
+       1334.1,
+       2539.6
+      ],
+      "seconds": 99.1
+     },
+     "1": {
+      "level": 1,
+      "period": 4,
+      "intercept_min": 3.6037,
+      "iterations": 6,
+      "theta": {
+       "km_expressa": 1.83735,
+       "km_arterial": 4.00546,
+       "km_coletora": 0.85578,
+       "km_local": 4.55886,
+       "semaforo": 0.0,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.8373545571915613,
+       4.005456996842567,
+       0.8557790810321313,
+       4.55885819715262,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 3.603672246495088,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 32.7,
+       "v_arterial_kmh": 15.0,
+       "v_coletora_kmh": 70.1,
+       "v_local_kmh": 13.2,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 3.6
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.1798,
+        "short_bias": 0.3588,
+        "n_cells": 1260,
+        "n_short_cells": 40
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1862,
+        "short_bias": 0.3938,
+        "n_cells": 1260,
+        "n_short_cells": 40
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.1717,
+        "short_bias": 0.3684,
+        "n_cells": 1318,
+        "n_short_cells": 44
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.1801,
+        "short_bias": 0.4562,
+        "n_cells": 1318,
+        "n_short_cells": 44
+       }
+      },
+      "plausibility": {
+       "v_expressa": {
+        "kmh": 32.7,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 15.0,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 70.1,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 13.2,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       3530.2,
+       2621.1,
+       13661.1,
+       1496.8
+      ],
+      "seconds": 105.9
+     },
+     "2": {
+      "level": 2,
+      "period": 4,
+      "intercept_min": 2.2146,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.5894,
+       "km_arterial": 2.88866,
+       "km_coletora": 0.5,
+       "km_local": 2.71593,
+       "semaforo": 0.0,
+       "cruz_igual": 0.51138,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.5893966437685163,
+       2.888664182134815,
+       0.5,
+       2.7159298166536923,
+       0.0,
+       0.5113834397831485,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.21460214397073,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 37.8,
+       "v_arterial_kmh": 20.8,
+       "v_coletora_kmh": 120.0,
+       "v_local_kmh": 22.1,
+       "semaforo_s": 0.0,
+       "cruz_igual_s": 30.7,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.21
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.2531,
+        "short_bias": 0.3904,
+        "n_cells": 1260,
+        "n_short_cells": 40
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2817,
+        "short_bias": 0.4574,
+        "n_cells": 1260,
+        "n_short_cells": 40
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.2592,
+        "short_bias": 0.4151,
+        "n_cells": 1318,
+        "n_short_cells": 44
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2846,
+        "short_bias": 0.4606,
+        "n_cells": 1318,
+        "n_short_cells": 44
+       }
+      },
+      "plausibility": {
+       "cruz_igual": {
+        "s": 30.7,
+        "ok": false,
+        "range": [
+         2,
+         20
+        ]
+       },
+       "cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         8
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 37.8,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 20.8,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 120.0,
+        "ok": 0.0
+       },
+       "v_local": {
+        "kmh": 22.1,
+        "ok": 1.0
+       },
+       "all_ok": false
+      },
+      "km_by_class_in_sample": [
+       8039.6,
+       3644.9,
+       7793.3,
+       968.1
+      ],
+      "seconds": 100.4
+     },
+     "6": {
+      "level": 6,
+      "period": 4,
+      "intercept_min": 2.2404,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.42451,
+       "km_arterial": 2.7067,
+       "km_coletora": 1.52977,
+       "km_local": 4.11026,
+       "semaforo": 0.17369,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.4245113636393265,
+       2.706698299582737,
+       1.5297710135785096,
+       4.110257451659821,
+       0.17368715466036955,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.2404052369778,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 42.1,
+       "v_arterial_kmh": 22.2,
+       "v_coletora_kmh": 39.2,
+       "v_local_kmh": 14.6,
+       "semaforo_s": 10.4,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.24
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.2267,
+        "short_bias": 0.3665,
+        "n_cells": 1260,
+        "n_short_cells": 40
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2504,
+        "short_bias": 0.3946,
+        "n_cells": 1260,
+        "n_short_cells": 40
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.2276,
+        "short_bias": 0.3485,
+        "n_cells": 1318,
+        "n_short_cells": 44
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.2534,
+        "short_bias": 0.3813,
+        "n_cells": 1318,
+        "n_short_cells": 44
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 10.4,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 42.1,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 22.2,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 39.2,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 14.6,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       11451.0,
+       3408.6,
+       3712.4,
+       1368.9
+      ],
+      "seconds": 98.6
+     },
+     "7": {
+      "level": 7,
+      "period": 4,
+      "intercept_min": 2.2089,
+      "iterations": 8,
+      "theta": {
+       "km_expressa": 1.39697,
+       "km_arterial": 2.7916,
+       "km_coletora": 1.57557,
+       "km_local": 4.08107,
+       "semaforo": 0.16049,
+       "cruz_igual": 0.0,
+       "cruz_menor": 0.0,
+       "conv_cruzando": 0.0
+      },
+      "theta_full": [
+       1.396968440906556,
+       2.7916001301952678,
+       1.575569710932923,
+       4.081071887256509,
+       0.1604873694346831,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "intercept_full": 2.208918883049692,
+      "route_full": null,
+      "history": [],
+      "readable": {
+       "v_expressa_kmh": 43.0,
+       "v_arterial_kmh": 21.5,
+       "v_coletora_kmh": 38.1,
+       "v_local_kmh": 14.7,
+       "semaforo_s": 9.6,
+       "cruz_igual_s": 0.0,
+       "cruz_menor_s": 0.0,
+       "conv_cruzando_s": 0.0,
+       "fixo_min": 2.21
+      },
+      "train": {
+       "tmean": {
+        "median_abs_rel_err": 0.3014,
+        "short_bias": 0.4344,
+        "n_cells": 1260,
+        "n_short_cells": 40
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.3274,
+        "short_bias": 0.4641,
+        "n_cells": 1260,
+        "n_short_cells": 40
+       }
+      },
+      "test": {
+       "tmean": {
+        "median_abs_rel_err": 0.3046,
+        "short_bias": 0.4311,
+        "n_cells": 1318,
+        "n_short_cells": 44
+       },
+       "tmed": {
+        "median_abs_rel_err": 0.3307,
+        "short_bias": 0.4637,
+        "n_cells": 1318,
+        "n_short_cells": 44
+       }
+      },
+      "plausibility": {
+       "semaforo": {
+        "s": 9.6,
+        "ok": true,
+        "range": [
+         3,
+         40
+        ]
+       },
+       "cruz_igual+cruz_menor": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         20
+        ]
+       },
+       "conv_cruzando": {
+        "s": 0.0,
+        "ok": true,
+        "range": [
+         0,
+         30
+        ]
+       },
+       "v_expressa": {
+        "kmh": 43.0,
+        "ok": 1.0
+       },
+       "v_arterial": {
+        "kmh": 21.5,
+        "ok": 1.0
+       },
+       "v_coletora": {
+        "kmh": 38.1,
+        "ok": 1.0
+       },
+       "v_local": {
+        "kmh": 14.7,
+        "ok": 1.0
+       },
+       "all_ok": true
+      },
+      "km_by_class_in_sample": [
+       12294.8,
+       3205.7,
+       3467.5,
+       1398.5
+      ],
+      "seconds": 99.2
+     }
+    },
+    "control_single_factor": {
+     "factor": 0.5253,
+     "test": {
+      "tmean": {
+       "median_abs_rel_err": 0.1169,
+       "short_bias": -0.144,
+       "n_cells": 1318,
+       "n_short_cells": 44
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1146,
+       "short_bias": -0.1032,
+       "n_cells": 1318,
+       "n_short_cells": 44
+      }
+     }
+    }
+   }
+  }
+ }
+}

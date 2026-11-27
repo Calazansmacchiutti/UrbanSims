@@ -34,6 +34,9 @@ def test_build_site_reads_every_result(tmp_path):
     assert base["n_star"] == 113 and base["curve"]
     assert {a["suite"] for a in data["ab"]} == {"ab_plataforma", "ab_recente_recusa"}
     assert data["verification"]["V2"]["pass"] and data["nyc"]["validation"]["D"]["pass"]
+    fr = data["friction"]
+    assert fr["overall"]["6"]["median_abs_rel_err"] < fr["overall"]["0"]["median_abs_rel_err"]
+    assert set(fr["transfer"]) == {"Brooklyn", "Queens"} and fr["signals"]["chicago_official"]
     assert {c["slug"] for c in data["cities"]} >= {"cachoeirinha-rs", "london-westminster", "nyc-manhattan"}
     assert "não passa" not in text and "passa" not in json.dumps(
         [g["result"] for a in data["ab"] for g in a["gates"]]

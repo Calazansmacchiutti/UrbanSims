@@ -300,6 +300,106 @@
   }
  },
  {
+  "place": "nyc-brooklyn",
+  "network": "458c29986a09",
+  "features": "80752861ccdf",
+  "area_km2": 252.128,
+  "n_nodes": 10046,
+  "n_junctions": 9606,
+  "rows": {
+   "semaforo": {
+    "group": "controle",
+    "total": 5977,
+    "per_km2": 23.71,
+    "share_nodes": 0.5059
+   },
+   "pare": {
+    "group": "controle",
+    "total": 4457,
+    "per_km2": 17.68,
+    "share_nodes": 0.3319
+   },
+   "preferencial": {
+    "group": "controle",
+    "total": 67,
+    "per_km2": 0.27,
+    "share_nodes": 0.0033
+   },
+   "faixa_pedestre": {
+    "group": "controle",
+    "total": 36078,
+    "per_km2": 143.09,
+    "share_nodes": 0.9615
+   },
+   "estacionamento": {
+    "group": "estacionamento",
+    "total": 1252,
+    "per_km2": 4.97,
+    "share_nodes": 0.5708
+   },
+   "entrada_estacionamento": {
+    "group": "estacionamento",
+    "total": 176,
+    "per_km2": 0.7,
+    "share_nodes": 0.1195
+   },
+   "meio_fio": {
+    "group": "estacionamento",
+    "total": 2040,
+    "per_km2": 8.09,
+    "share_nodes": 0.3431
+   },
+   "estacao_trilhos": {
+    "group": "trilhos",
+    "total": 752,
+    "per_km2": 2.98,
+    "share_nodes": 0.2737
+   },
+   "ponto_onibus": {
+    "group": "onibus",
+    "total": 3698,
+    "per_km2": 14.67,
+    "share_nodes": 0.8821
+   },
+   "comercio": {
+    "group": "comercio",
+    "total": 8534,
+    "per_km2": 33.85,
+    "share_nodes": 0.7533
+   },
+   "alimentacao": {
+    "group": "comercio",
+    "total": 4809,
+    "per_km2": 19.07,
+    "share_nodes": 0.6748
+   },
+   "escritorio": {
+    "group": "servicos",
+    "total": 1343,
+    "per_km2": 5.33,
+    "share_nodes": 0.4488
+   },
+   "ensino": {
+    "group": "servicos",
+    "total": 800,
+    "per_km2": 3.17,
+    "share_nodes": 0.5274
+   },
+   "saude": {
+    "group": "servicos",
+    "total": 222,
+    "per_km2": 0.88,
+    "share_nodes": 0.1959
+   },
+   "hotel": {
+    "group": "servicos",
+    "total": 98,
+    "per_km2": 0.39,
+    "share_nodes": 0.1052
+   }
+  }
+ },
+ {
   "place": "nyc-manhattan",
   "network": "f7eb4337a746",
   "features": "37165342182f",
@@ -396,6 +496,106 @@
     "total": 469,
     "per_km2": 5.41,
     "share_nodes": 0.4457
+   }
+  }
+ },
+ {
+  "place": "nyc-queens",
+  "network": "f1bc67cf2746",
+  "features": "ff3b756a108a",
+  "area_km2": 465.065,
+  "n_nodes": 17009,
+  "n_junctions": 15916,
+  "rows": {
+   "semaforo": {
+    "group": "controle",
+    "total": 5183,
+    "per_km2": 11.14,
+    "share_nodes": 0.2118
+   },
+   "pare": {
+    "group": "controle",
+    "total": 12987,
+    "per_km2": 27.93,
+    "share_nodes": 0.5555
+   },
+   "preferencial": {
+    "group": "controle",
+    "total": 152,
+    "per_km2": 0.33,
+    "share_nodes": 0.0043
+   },
+   "faixa_pedestre": {
+    "group": "controle",
+    "total": 42286,
+    "per_km2": 90.92,
+    "share_nodes": 0.8378
+   },
+   "estacionamento": {
+    "group": "estacionamento",
+    "total": 1868,
+    "per_km2": 4.02,
+    "share_nodes": 0.5135
+   },
+   "entrada_estacionamento": {
+    "group": "estacionamento",
+    "total": 264,
+    "per_km2": 0.57,
+    "share_nodes": 0.1012
+   },
+   "meio_fio": {
+    "group": "estacionamento",
+    "total": 315,
+    "per_km2": 0.68,
+    "share_nodes": 0.0663
+   },
+   "estacao_trilhos": {
+    "group": "trilhos",
+    "total": 479,
+    "per_km2": 1.03,
+    "share_nodes": 0.1178
+   },
+   "ponto_onibus": {
+    "group": "onibus",
+    "total": 3950,
+    "per_km2": 8.49,
+    "share_nodes": 0.7563
+   },
+   "comercio": {
+    "group": "comercio",
+    "total": 6677,
+    "per_km2": 14.36,
+    "share_nodes": 0.5977
+   },
+   "alimentacao": {
+    "group": "comercio",
+    "total": 3840,
+    "per_km2": 8.26,
+    "share_nodes": 0.533
+   },
+   "escritorio": {
+    "group": "servicos",
+    "total": 757,
+    "per_km2": 1.63,
+    "share_nodes": 0.2793
+   },
+   "ensino": {
+    "group": "servicos",
+    "total": 490,
+    "per_km2": 1.05,
+    "share_nodes": 0.3005
+   },
+   "saude": {
+    "group": "servicos",
+    "total": 185,
+    "per_km2": 0.4,
+    "share_nodes": 0.1138
+   },
+   "hotel": {
+    "group": "servicos",
+    "total": 139,
+    "per_km2": 0.3,
+    "share_nodes": 0.0706
    }
   }
  }
