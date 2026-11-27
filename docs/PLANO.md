@@ -1517,8 +1517,8 @@ Nada disso toca o motor. O motor só muda no E45.
   29(5). [doi](https://doi.org/10.1214/aos/1013203451)
 - Koenker, R. e Bassett, G. (1978). Regression quantiles. *Econometrica* 46(1). [doi](https://doi.org/10.2307/1913643)
 - Lawson, C. L. e Hanson, R. J. (1974; reed. SIAM 1995). *Solving Least Squares Problems*. [doi](https://doi.org/10.1137/1.9781611971217)
-- Machado-León, J. L., MacKenzie, D. e Goodchild, A. (2024). Hazard-based model of curb pick-up and drop-off
-  dwell time. *Transportation* 51(5). [doi](https://doi.org/10.1007/s11116-023-10380-6)
+- Machado-León, J. L., MacKenzie, D. e Goodchild, A. (2024). Modelo de duração (*hazard*) do tempo de parada para
+  embarque e desembarque no meio-fio, Seattle. *Transportation* 51(5). [doi](https://doi.org/10.1007/s11116-023-10380-6)
 - Qu, A., Valiveru, A., Tang, C., Jayawardana, V., Freydt, B. e Wu, C. (2024). What is a typical signalized
   intersection in a city? A pipeline for intersection data imputation from OpenStreetMap. [arXiv:2405.13480](https://arxiv.org/abs/2405.13480)
 - Wang, H., Tang, X., Kuo, Y.-H., Kifer, D. e Li, Z. (2018). A simple baseline for travel time estimation using
