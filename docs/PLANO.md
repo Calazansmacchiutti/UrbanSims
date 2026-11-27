@@ -1533,8 +1533,16 @@ Nada disso toca o motor. O motor só muda no E45.
 - GTG: Generalizable Trajectory Generation Model for Urban Mobility (2025). [arXiv:2502.01107](https://arxiv.org/abs/2502.01107)
 - FHWA, Signal Timing Manual, cap. 3 (atraso de controle do HCM). [link](https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter3.htm)
 
-**Para aprovar:**
+**Decisões do usuário (27/11/2026):** aprovados os três pontos (as mudanças do 21.1, a fila do E44a e os
+limites do 21.3), e o E44 roda inteiro em ciclos de código, teste unitário e execução. Duas ressalvas:
 
-1. as quatro mudanças do 21.1;
-2. a fila noturna do E44a (Brooklyn e Queens);
-3. os limites de plausibilidade do 21.3.
+- **O cruzamento sem semáforo é comportamento cultural.** Quanto custa parar num cruzamento sem semáforo
+  (respeito ao pare, à preferencial, à faixa) muda de lugar para lugar. Então p1 e p2 aprendidos em Nova York
+  **não são um parâmetro universal**. Cada cidade nova precisa de uma investigação própria: como coletar essa
+  informação bem coletada. No E47, p1 e p2 aparecem separados no relatório, para se ver quanto do erro em cada
+  cidade vem deles.
+- **O semáforo pode ser identificado por satélite.** Imagem de satélite ou de rua mostra a faixa de pedestre e o
+  semáforo, e a faixa ao lado do semáforo confirma o ponto. A literatura já faz isso com imagens de rua
+  (detecção de semáforos e placas para completar o OSM). É o caminho para as cidades com tags fracas como
+  Cachoeirinha. Fica registrado como fase futura de coleta, não entra no E44. No E44, o classificador por desenho
+  das ruas e uso do solo é o que completa o mapa.
