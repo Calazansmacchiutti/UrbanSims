@@ -1273,7 +1273,7 @@ aprendidas.
 acima vale para todo o §20; começar por E42 e E43. A leitura de "direção entrópica" como máxima entropia de
 Wilson fica para confirmar no E48.
 
-## 21. E44 em detalhe: os três modelos aprendidos em Nova York (PROPOSTA, aguarda aprovação)
+## 21. E44 em detalhe: os três modelos aprendidos em Nova York (APROVADO e rodado em 27/11/2026; resultados em `docs/resultados/e44/relatorio.md`)
 
 O E42 e o E43 terminaram (27/11/2026). A cobertura das feições está em
 [`resultados/feicoes/cobertura.md`](resultados/feicoes/cobertura.md) e a decomposição da TLC em
@@ -1546,3 +1546,210 @@ limites do 21.3), e o E44 roda inteiro em ciclos de código, teste unitário e e
   (detecção de semáforos e placas para completar o OSM). É o caminho para as cidades com tags fracas como
   Cachoeirinha. Fica registrado como fase futura de coleta, não entra no E44. No E44, o classificador por desenho
   das ruas e uso do solo é o que completa o mapa.
+
+## 22. Depois do E44: os quatro passos (PROPOSTA, aguarda aprovação)
+
+O E44 terminou com um teste passando (T1) e três falhando (T2, T4, T5). Os resultados estão em
+`docs/resultados/e44/relatorio.md`. Cada passo abaixo ataca uma das falhas. Os critérios ficam registrados aqui,
+antes de rodar, como no §20. A camada 3 (as viagens de Chicago) continua lacrada.
+
+**Ordem**, da mais barata para a que depende de dado novo:
+
+1. passo C (taxa de base);
+2. passo D (embarque);
+3. passo A (escala local);
+4. passo B (semáforo por imagem).
+
+C e D usam só o que já está em disco. A e B precisam de decisões do usuário, listadas em 22.6.
+
+### 22.1 Passo A: forma de Nova York, escala local (responde ao T2)
+
+**O problema.** Os custos de Manhattan, aplicados em Brooklyn e Queens, superestimam as viagens curtas em 16% a 35%.
+A forma do modelo se transfere: o nível 3f é o melhor aprendido no destino. A escala não se transfere.
+
+**A ideia.** Separar o que se transfere do que é local:
+
+- **a forma vem de Nova York:** as razões entre as classes de via e o custo do semáforo em segundos-equivalentes de
+  arterial;
+- **a escala vem de uma medida pública de velocidade da própria cidade:** não são viagens, então não é a camada 2.
+
+**Fontes de escala, por cidade.** Todas são públicas e nenhuma é registro de viagem.
+
+| Cidade | Fonte | O que mede | Classe de via coberta |
+| --- | --- | --- | --- |
+| Nova York (Manhattan, Brooklyn, Queens) | [DOT Traffic Speeds NBE](https://data.cityofnewyork.us/Transportation/DOT-Traffic-Speeds-NBE/i4gi-tjb9) (NYC DOT) | velocidade média de trecho, por leitores de E-ZPass | principalmente expressas e arteriais principais |
+| Chicago | [Chicago Traffic Tracker, congestion by segment](https://catalog.data.gov/dataset/chicago-traffic-tracker-historical-congestion-estimates-by-segment-2018-current) (CDOT) | velocidade estimada pelo GPS dos ônibus da CTA | cerca de 300 milhas de arteriais principais |
+| Westminster | [DfT CGN05](https://www.gov.uk/government/statistical-data-sets/average-speed-and-delay-on-local-a-roads-cgn05) (tabela por autoridade local) | velocidade média nas vias "A" locais | arterial (A roads) |
+| Cachoeirinha | sem medida pública conhecida | limite legal por classe do CTB (art. 61: arterial 60, coletora 40, local 30 km/h) | todas, mas é limite e não velocidade |
+
+**O modelo de escala.** Para cada período p:
+
+```
+r_p      = v_oficial(cidade, arterial, p) / v_oficial(Manhattan, arterial, p)
+custo_p  = custo_Manhattan,p / r_p       (segundos por km de cada classe e segundos por semáforo)
+```
+
+Duas variantes, decididas pelo teste e não pela preferência:
+
+- **A1:** o fixo por viagem (2,2 a 2,9 min) fica o de Manhattan;
+- **A2:** o fixo também é dividido por r_p.
+
+Onde só existe o limite legal (Cachoeirinha), a razão "velocidade real ÷ limite" por classe é aprendida em Nova
+York. Essa transferência é a mais fraca do plano e é marcada assim no relatório.
+
+**Teste T2b**, registrado agora:
+
+| | |
+| --- | --- |
+| Pergunta | numa cidade sem viagens, só com a velocidade oficial, o modelo acerta? |
+| Treino → teste | custos de Manhattan + velocidade NYC DOT do destino → dias pares de Brooklyn e Queens |
+| Critério | erro mediano ≤ 15% e viés nas curtas dentro de ±10%, em pelo menos 4 dos 5 períodos em cada destino |
+| Controle (tem de ser batido) | o fator único de Manhattan, escalado pela mesma r_p (a mesma informação, sem a forma) |
+| Teto (só reportado) | o fator único recalibrado nas viagens do destino, o controle do T2 original |
+
+O controle do T2 original usava as viagens do destino, coisa que uma cidade sem dados não tem. Por isso o T2b muda
+o controle, e o T2 original continua no relatório como falhou. Se a cobertura do NYC DOT nas arteriais de Brooklyn
+e Queens for fraca demais, r_p sai das expressas. A cobertura por classe vai no relatório antes do resultado.
+
+**Literatura.** Transferir a forma e calibrar a escala com uma medida local é o caminho dos trabalhos de
+transferência de tempo de via, como a ETRR 2016 (Viena → Linz e Lyon). A transferência negativa, quando a cidade
+de origem é diferente demais, é o risco que esse desenho tenta conter.
+
+### 22.2 Passo B: semáforo por imagem (responde ao T5)
+
+**O problema.** O desenho das ruas e o uso do solo não dizem onde há semáforo fora de Manhattan. A tag do OSM é
+confiável onde existe: a de Chicago bate com a contagem oficial.
+
+**A ideia (ressalva do usuário, §21).** Observar o semáforo em vez de prevê-lo, e confirmar o ponto com a faixa
+de pedestre:
+
+- **B1, imagem de rua (primeiro):** o [Mapillary](https://www.mapillary.com/developer/api-documentation) publica
+  "map features" de semáforo. São pontos triangulados por detecção automática em pelo menos três fotos, com
+  licença aberta (CC-BY-SA) e cobertura mundial, que varia por cidade. A consulta é por caixa pequena, e uma
+  cidade inteira sai pelo SDK em ladrilhos. Um semáforo do Mapillary a até 25 m de um cruzamento marca o
+  cruzamento.
+- **B2, satélite (depois, só se B1 não cobrir):** classificar faixa de pedestre em recorte de satélite em torno de
+  cada cruzamento. [Berriel et al. (2017)](https://arxiv.org/abs/1706.09302) treinaram com rótulos do próprio OSM
+  e chegaram a 97% de acurácia em mais de 240 mil imagens de 20 cidades em 3 continentes, com modelos publicados.
+  A faixa sozinha não é semáforo. Ela entra como confirmação: semáforo = (Mapillary ou tag) e faixa.
+
+**Teste T5b**, registrado agora:
+
+| | |
+| --- | --- |
+| Pergunta | a imagem de rua acha os semáforos que o OSM já conhece, sem ter sido treinada nele? |
+| Teste | cruzamentos de Brooklyn e Queens, contra a tag do OSM (51% e 21% de cobertura) |
+| Critério | precisão e revocação ≥ 0,8 nos cruzamentos com foto a até 25 m |
+| Também reportado | fração de cruzamentos com foto, por cidade (sem foto, não há medida) |
+| Checagem | contagem em Chicago contra o oficial do CDOT (2.834 a 3.035); Cachoeirinha: quantos semáforos o Mapillary acrescenta às 9 tags |
+
+A precisão contra a tag é uma cota inferior, porque a tag também tem falta, e o relatório diz isso. A amostra de
+falsos positivos é conferida à mão (50 casos, com a foto).
+
+### 22.3 Passo C: corrigir a taxa de base do classificador (responde ao T5, sem dado novo)
+
+**O problema.** Em Manhattan, 77% dos cruzamentos têm semáforo. O classificador carrega essa taxa para cidades com
+13% a 21% e prevê sinal demais.
+
+**O método.** [Saerens, Latinne e Decaestecker (2002)](https://doi.org/10.1162/089976602753284446) estimam a nova
+taxa de base **sem rótulos** do destino, por EM:
+
+1. comece com π = 0,77 (Manhattan);
+2. reescale cada probabilidade por π_novo / π_treino na classe positiva e por (1 − π_novo) / (1 − π_treino) na
+   negativa, e normalize;
+3. π_novo = média das probabilidades reescaladas;
+4. repita até convergir.
+
+Sai a taxa estimada e as probabilidades corrigidas. Como alternativa, a estimativa por matriz de confusão
+(BBSE; Lipton, Wang e Smola, 2018) usa as dobras de Manhattan. O EM supõe que só a taxa muda: que um cruzamento
+com sinal em Chicago "parece" um de Manhattan. Se essa suposição falhar, o teste mostra.
+
+**Teste C**, registrado agora:
+
+| | |
+| --- | --- |
+| Pergunta | o EM recupera a fração de semáforos de cada cidade sem ver as tags? |
+| Critério 1 | fração estimada a ±25% (relativo) da fração da tag em Brooklyn e Queens, e da oficial em Chicago |
+| Critério 2 | T5 refeito em Brooklyn com as probabilidades corrigidas: precisão e revocação ≥ 0,8 |
+| Controle | a regra "grau ≥ 4 e arterial" (F1 0,53 em Brooklyn) |
+
+Se só o critério 1 passar, a correção serve para **contar** semáforos (o nível 4 do modelo 1 usa a soma das
+probabilidades), mas não para **localizá-los**.
+
+### 22.4 Passo D: embarque por empresa (responde ao T4)
+
+**O problema.** 14% dos embarques da Uber duram exatamente 120 a 122 s, e 7% duram 0 s. A Lyft não tem esse pico,
+e o p90 do modelo quantílico fica 12,8% acima do real.
+
+**Primeiro, o diagnóstico.** A Lyft também cobra espera depois de 2 min
+([anúncio de 2023](https://techcrunch.com/2023/02/17/lyft-is-charging-riders-wait-time-fees-but-drivers-arent-reaping-the-rewards/)),
+e mesmo assim não tem pico. Então o pico da Uber pode ser **carimbo** (como a Uber registra `on_scene_datetime`)
+e não comportamento. As duas hipóteses deixam rastros diferentes:
+
+| Se for… | o que se espera ver |
+| --- | --- |
+| comportamento (o passageiro corre para não pagar) | massa acumulada **antes** de 120 s, que cresce perto do limite e varia com o local e a hora |
+| carimbo | um átomo **exato** em 120–122 s, sem rampa antes, com fração estável em todas as zonas e horas |
+
+O diagnóstico usa o histograma por segundo de 0 a 300 s, por empresa, zona e hora, e roda antes do modelo. Se for
+carimbo, os embarques no átomo (e os de 0 s) são tratados como **censurados**: sabe-se só que o embarque durou até
+2 min. Aí o modelo usa só a Lyft, ou um ajuste para censura, e não o quantil cru.
+
+**O modelo.** Uma mistura por empresa:
+
+- P(átomo em 0), P(átomo em 120 s) e uma parte contínua;
+- a parte contínua sai da regressão quantílica do E44 (mediana, p75, p90), por zona e período;
+- os átomos dependem só da empresa e do período.
+
+O simulador sorteia dessa mistura. A regra de cobrança da plataforma simulada vira parâmetro de cenário.
+
+**Teste T4b**, registrado agora:
+
+| | |
+| --- | --- |
+| Pergunta | por empresa, o local melhora a previsão do embarque em Brooklyn? |
+| Critério | por empresa, p50 e p90 por zona com erro ≤ 15% e menor que o do controle, em Brooklyn sem reajuste |
+| Controle | o quantil global de Manhattan **da mesma empresa** |
+| Também reportado | o diagnóstico carimbo × comportamento, com os histogramas |
+
+Se o p90 da Uber for dominado pelo átomo, o p90 dela é constante e nenhum modelo de local ganha do controle. Nesse
+caso, o resultado esperado e honesto é que o local explica a Lyft e a mediana, e a cauda da Uber é regra.
+
+### 22.5 Etapas
+
+| Etapa | Entrega | Dado novo |
+| --- | --- | --- |
+| E44f | Passo C: EM de Saerens, BBSE, teste C; testes unitários com taxa de base conhecida em dado sintético | não |
+| E44g | Passo D: diagnóstico do pico, mistura por empresa, T4b | não |
+| E44h | Passo A: download das velocidades NYC DOT (setembro de 2026), casamento trecho → arestas, r_p, T2b; depois as fontes de Chicago, Westminster e Cachoeirinha, só para preparar o E47 (sem olhar as viagens de Chicago) | sim |
+| E44i | Passo B1: semáforos do Mapillary por ladrilho, casamento a 25 m, T5b, amostra conferida à mão | sim, com token |
+| E44j | Relatório, aba Friction atualizada, decisão do que o motor recebe no E45 | não |
+
+O ciclo é o mesmo do E44: código, teste unitário, execução e verificação, um passo por vez. O motor só muda no E45.
+
+### 22.6 Decisões que dependem do usuário
+
+1. **Velocidade oficial como "camada 1b".** É dado público sem viagens, mas não existe em toda cidade (Cachoeirinha
+   não tem). A proposta é aceitá-la como camada 1b, usada só onde existe, com o limite legal como reserva. Isso não
+   mistura a camada 2 nem a 3.
+2. **Token do Mapillary.** A API pede um token de cliente, gratuito, de uma conta de desenvolvedor. A conta tem de
+   ser do usuário. O token fica em `.env` e nunca é versionado.
+3. **Satélite (B2).** Imagem de satélite tem termos de uso que restringem aprendizado de máquina em alguns
+   provedores. Só entra se B1 não cobrir, e com a fonte escolhida junto com o usuário.
+
+### 22.7 Referências novas
+
+- Saerens, M., Latinne, P. e Decaestecker, C. (2002). Adjusting the outputs of a classifier to new a priori
+  probabilities: a simple procedure. *Neural Computation* 14(1), 21–41. [doi](https://doi.org/10.1162/089976602753284446)
+- Lipton, Z., Wang, Y.-X. e Smola, A. (2018). Detecting and correcting for label shift with black box predictors.
+  *ICML*. [arXiv:1802.03916](https://arxiv.org/abs/1802.03916)
+- Berriel, R. F., Lopes, A. T., de Souza, A. F. e Oliveira-Santos, T. (2017). Deep learning-based large-scale
+  automatic satellite crosswalk classification. *IEEE Geoscience and Remote Sensing Letters* 14(9).
+  [arXiv:1706.09302](https://arxiv.org/abs/1706.09302)
+- Mapillary, API de map features (pontos triangulados por detecção em imagens de rua).
+  [documentação](https://www.mapillary.com/developer/api-documentation)
+- NYC DOT, Traffic Speeds NBE. [NYC Open Data](https://data.cityofnewyork.us/Transportation/DOT-Traffic-Speeds-NBE/i4gi-tjb9)
+- City of Chicago, Chicago Traffic Tracker, Historical Congestion Estimates by Segment.
+  [data.gov](https://catalog.data.gov/dataset/chicago-traffic-tracker-historical-congestion-estimates-by-segment-2018-current)
+- Department for Transport, Average speed and delay on local "A" roads (CGN05).
+  [gov.uk](https://www.gov.uk/government/statistical-data-sets/average-speed-and-delay-on-local-a-roads-cgn05)
