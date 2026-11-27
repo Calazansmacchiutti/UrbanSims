@@ -1753,3 +1753,98 @@ O ciclo é o mesmo do E44: código, teste unitário, execução e verificação,
   [data.gov](https://catalog.data.gov/dataset/chicago-traffic-tracker-historical-congestion-estimates-by-segment-2018-current)
 - Department for Transport, Average speed and delay on local "A" roads (CGN05).
   [gov.uk](https://www.gov.uk/government/statistical-data-sets/average-speed-and-delay-on-local-a-roads-cgn05)
+
+## 23. Atrito que depende da densidade da zona, testado deixando um distrito de fora (E44k; APROVADO em 27/11/2026)
+
+### 23.1 Por que
+
+O T2 e o T2b falharam do mesmo jeito. O modelo de Manhattan erra para mais nas viagens curtas de Brooklyn e Queens
+(+16 a +35%), e uma escala única de velocidade conserta as curtas, mas estraga as longas. A diferença está no que
+pesa nas curtas: o tempo fixo por viagem e o custo por cruzamento. A hipótese é que os dois dependem da atividade
+urbana em volta: fila dupla, pedestre, carga e descarga, procura do passageiro. A velocidade de cruzeiro da via
+seria a mesma.
+
+### 23.2 O índice de densidade (camada 1, sem viagens)
+
+Antes de registrar, olhou-se só a camada 1 dos três distritos:
+
+| Distrito | zonas | atividade, log(1 + POIs em 250 m), p10 / p50 / p90 | cruzamentos em 250 m, log, p10 / p50 / p90 |
+| --- | --- | --- | --- |
+| Manhattan | 65 | 2,50 / 4,13 / 5,02 | 2,28 / 2,56 / 3,01 |
+| Brooklyn | 61 | 1,04 / 3,02 / 3,97 | 2,26 / 2,58 / 2,88 |
+| Queens | 69 | 0,95 / 2,08 / 3,24 | 2,42 / 2,72 / 2,87 |
+
+A densidade de cruzamentos quase não muda entre os distritos (Queens tem até mais), então não explica nada. O
+índice registrado é **um só**:
+
+- **atividade da zona** z = log(1 + média, nos cruzamentos da zona, do número de comércios, restaurantes e
+  escritórios do OSM num raio de 250 m);
+- a escala vem só dos distritos de treino: u = (z − p10) / (p90 − p10) das zonas de treino. Assim u = 0 é uma
+  zona pouco ativa e u = 1 uma muito ativa;
+- numa viagem, ū é a média de u na origem e no destino. O caminho atravessa zonas no meio, e esse efeito fica
+  de fora: é uma aproximação.
+
+Na dobra que deixa Manhattan de fora, a zona mediana de Manhattan fica acima do p90 de Brooklyn. Essa dobra é
+**extrapolação** e só é reportada. A decisão vem das dobras de Brooklyn e de Queens.
+
+### 23.3 O modelo (nível 3d)
+
+É o nível 3f (semáforo pela tag, os dois cruzamentos sem semáforo fundidos), com três termos interpolados entre
+u = 0 e u = 1:
+
+    t = Σ_c km_c · ritmo_c + n_sem · s(ū) + n_cruz · p(ū) + n_conv · c + a(ū)
+    s(ū) = s₀ (1 − ū) + s₁ ū,   p(ū) = p₀ (1 − ū) + p₁ ū,   a(ū) = a₀ (1 − ū) + a₁ ū
+
+- **Linear nos parâmetros com o caminho fixo.** Continua o mesmo ajuste do §21.3: BVLS ponderado pelo número de
+  viagens (limitado a 500), com ponto fixo de rotas, os dois pontos de partida e no máximo 8 voltas.
+- **Escrito pelos extremos.** s₀, s₁, p₀ e p₁ ficam ≥ 0, o que garante custo não negativo em toda a faixa de
+  treino. Fora da faixa (u < 0 ou u > 1), a previsão usa o custo com piso zero. O fixo a pode ser de qualquer sinal.
+- **Ritmo por classe e conversão iguais em todos os distritos.** É a hipótese em teste: a via não muda, muda o
+  entorno.
+- **Rota.** Cada distrito é roteado com os custos no ū médio das suas zonas. É uma aproximação, porque a rota
+  de cada viagem usaria o ū dela.
+- **Ajuste.** Os dois distritos de treino entram juntos (dias ímpares), por período. O teste é nos dias pares do
+  distrito deixado de fora, que nunca entra no ajuste.
+
+### 23.4 Controles e critério (registrados antes de rodar)
+
+| Papel | Modelo |
+| --- | --- |
+| Modelo | 3d, ajustado nos dois distritos de treino |
+| Controle 1, sem densidade | 3f ajustado nos mesmos dois distritos juntos. Isola o efeito da densidade do simples efeito de treinar em mais lugares |
+| Controle 2, sem viagens do destino | fator único sobre o fluxo livre do OSM, com f = mediana nas células dos dois distritos de treino |
+| Referência (só reportada) | 3f só de Manhattan (o T2 original) |
+| Teto (só reportado) | fator único recalibrado nas viagens do destino (o controle do T2 original) |
+
+**Critério, por distrito deixado de fora:** em pelo menos 4 dos 5 períodos, o 3d precisa ter:
+
+- erro mediano ≤ 15%;
+- viés nas curtas (< 2 km) dentro de ±10%;
+- erro mediano menor que o dos dois controles no mesmo período.
+
+**Passa** se Brooklyn **e** Queens passarem. A plausibilidade de s, p e a nos extremos (limites do §21.3) é
+conferida e reportada, mas não decide.
+
+Se passar, o 3d é o candidato para o E47: a atividade de Chicago sai da camada 1 de Chicago, sem viagens. Mas o
+risco do cruzamento cultural do §21 fica escrito: se o OSM de Chicago marca menos POIs que o de Nova York, ū sai
+baixo demais e o modelo prevê viagens rápidas demais. Antes do E47, é preciso comparar a contagem de POIs com
+uma fonte oficial de estabelecimentos (licenças comerciais de Chicago), sem olhar viagens.
+
+Se falhar, a densidade de atividade não é a variável que falta. A próxima candidata é a oferta de meio-fio e de
+estacionamento, que hoje tem cobertura fraca no OSM.
+
+```mermaid
+flowchart LR
+  L1["camada 1: POIs do OSM<br/>por zona"] --> U["índice ū<br/>(escala do treino)"]
+  T["viagens TLC, dias ímpares<br/>de 2 distritos"] --> FIT["ajuste 3d<br/>ponto fixo + BVLS"]
+  U --> FIT
+  FIT --> PRED["previsão no distrito<br/>deixado de fora"]
+  U --> PRED
+  PRED --> CMP{"4 de 5 períodos:<br/>≤ 15%, curtas ±10%,<br/>bate os 2 controles"}
+  C1["controle 1: 3f conjunto"] --> CMP
+  C2["controle 2: fator único<br/>do treino"] --> CMP
+```
+
+| Fase | Entrega | Usa viagens de Chicago? |
+| --- | --- | --- |
+| E44k | índice de atividade, nível 3d, três dobras, controles, relatório | não |
