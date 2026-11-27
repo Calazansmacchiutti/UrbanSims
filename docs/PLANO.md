@@ -1272,3 +1272,269 @@ aprendidas.
 **Decisões do usuário (26/11/2026):** Chicago entra como cidade de teste lacrada; a metodologia de três camadas
 acima vale para todo o §20; começar por E42 e E43. A leitura de "direção entrópica" como máxima entropia de
 Wilson fica para confirmar no E48.
+
+## 21. E44 em detalhe: os três modelos aprendidos em Nova York (PROPOSTA, aguarda aprovação)
+
+O E42 e o E43 terminaram (27/11/2026). A cobertura das feições está em
+[`resultados/feicoes/cobertura.md`](resultados/feicoes/cobertura.md) e a decomposição da TLC em
+[`resultados/tlc_decomposicao.json`](resultados/tlc_decomposicao.json). Esta seção detalha o E44 antes de qualquer
+código. Os critérios T1, T2, T4 e T5 do §20 **não mudam**. Esta seção só acrescenta limites de plausibilidade,
+registrados antes de rodar, e a ordem da ablação.
+
+### 21.1 O que a cobertura mudou no plano
+
+**1. O semáforo do OSM é confiável onde há dado; a placa de pare, não.** Em Chicago, 13% dos cruzamentos de 3
+ou mais vias têm semáforo no OSM, uns 2.900 cruzamentos. A prefeitura informa cerca de 3.035 cruzamentos
+semaforizados ([CDOT](https://www.chicago.gov/city/en/depts/cdot/provdrs/traffic_signals_andstreetlights/svcs/traffic_signals.html)),
+e uma auditoria de 2019 conta 2.834. A contagem bate, então os 13% são reais: Chicago é quase toda controlada por
+placa. Mas o OSM tem só 5.945 placas de pare para 22 mil cruzamentos, e a maioria dos cruzamentos sem semáforo
+de Chicago tem pare. Em Cachoeirinha quase nada está marcado (14 semáforos). Isso confere com a literatura: a
+**geometria** das vias do OSM é mais de 80% completa no mundo, e melhor nas cidades densas
+([Barrington-Leigh e Millard-Ball, 2017](https://doi.org/10.1371/journal.pone.0180698)). Já os **dispositivos de
+controle** "não estão mapeados na maioria dos mapas"
+([AGILE 2022](https://agile-giss.copernicus.org/articles/3/22/2022/agile-giss-3-22-2022.pdf)). Usar o pare ou o
+preferencial como termo do modelo faria o mesmo modelo valer coisas diferentes em cidades diferentes.
+Conferir a contagem de semáforos contra o número oficial é usar um dado de infraestrutura, não de viagem, então
+não quebra o lacre da camada 3.
+
+**2. O cruzamento sem semáforo entra pela geometria, não pela tag.** Para resolver o item 1, o termo
+`n_pare × p` do §20 vira `n_cruz_sem_semáforo × p`: quantos cruzamentos de 3 ou mais vias o caminho atravessa
+sem semáforo. Isso existe em qualquer cidade, porque só depende do grafo. O termo se divide em dois: cruzar uma
+via **de hierarquia igual ou maior** (em geral há pare ou preferencial) e seguir pela via principal passando por
+uma transversal menor (em geral não para). Isso cobre o pare de Chicago e o *give way* de Westminster sem
+depender de nenhuma das duas tags.
+
+**3. A faixa de pedestre sai do modelo.** A cobertura vai de 4% (Cachoeirinha) a 96% (Chicago, com cara de
+importação em massa), e a faixa sem semáforo quase não atrasa o carro. Ela mede o esforço dos mapeadores, não a
+rua. Fica só no relatório de cobertura.
+
+**4. A conversão que custa é a que cruza o fluxo contrário.** Nos EUA e no Brasil é à esquerda. No Reino Unido
+(Westminster), que dirige pela esquerda, é à direita. O termo passa a se chamar `n_conv_cruzando` e o lado vem de
+uma tabela por país, não da cidade.
+
+### 21.2 Dados do E44
+
+- **Treino (camadas 1 e 2):** grafo e feições de Manhattan, mais as viagens FHVHV de set/2026 internas a
+  Manhattan, em dias úteis sem 07/09.
+- **Validação dentro de NY (T2, T4, T5):** as redes de Brooklyn e de Queens ainda não existem. É preciso baixar
+  a rede e as feições das duas pelo mesmo código do E42, mais as viagens internas a cada uma (camada 2, NY). Pelo
+  tempo que Manhattan e Chicago levaram, isso fica numa fila noturna como a do E42.
+- **Chicago:** nada no E44. A rede e as feições já estão baixadas, e o dado de viagens continua lacrado até o E47.
+
+### 21.3 Modelo 1: tempo de viagem pela soma do caminho
+
+**De onde vem a ideia.** [Zhan, Hasan, Ukkusuri e Kamga (2013)](https://doi.org/10.1016/j.trc.2013.04.001)
+estimaram tempos de via em Midtown Manhattan a partir de corridas de táxi que só registram origem, destino,
+distância e duração. Eles inferem o caminho provável de cada viagem e escolhem os tempos de via que minimizam a
+diferença entre o tempo previsto e o observado. O E44 faz a mesma coisa com duas diferenças:
+
+1. em vez de um tempo por rua, que não se transfere, aprende **um custo por tipo de atrito**, que se transfere;
+2. a TLC de hoje dá zonas, não coordenadas (a de 2013 dava). Por isso a unidade da regressão é o **par de zonas**.
+
+**Formulação.** Para cada par de zonas (o, d) e período do dia h:
+
+- sorteiam-se K = 20 pares de nós (um nó dentro de o, outro dentro de d);
+- calcula-se o caminho mais curto de cada par com os pesos atuais;
+- a média das características desses caminhos é o vetor x_odh:
+  - km por classe de via;
+  - número de semáforos;
+  - número de cruzamentos sem semáforo, nos dois tipos do 21.1;
+  - número de conversões que cruzam o fluxo contrário.
+
+O alvo y_odh é a média aparada (5% em cada cauda) de `trip_time` das viagens do par no período. O modelo é:
+
+  y_odh = Σ_c km_c / v_c,h + s_h · n_sem + p1_h · n_cruz_igual + p2_h · n_cruz_menor + c_h · n_conv + a_h
+
+Como a média de uma soma linear é a soma das médias, agregar por par de zonas não distorce os parâmetros. Por
+isso o alvo é a média aparada, e não a mediana. Os parâmetros saem de **mínimos quadrados com restrição de não
+negatividade** ([Lawson e Hanson, 1974](https://doi.org/10.1137/1.9781611971217)), com cada par pesado pelo
+número de viagens. Os novos pesos mudam os caminhos mais curtos, então o processo se repete (recalcular caminhos,
+reajustar) até os parâmetros mudarem menos de 1% (ponto fixo, limite de 8 voltas).
+
+**Períodos.** São cinco: madrugada (0–6h), manhã (6–10h), meio do dia (10–16h), tarde (16–20h) e noite
+(20–24h). O semáforo custa mais quando há fila, e o T3 de Chicago também compara por hora.
+
+**Exemplo de leitura.** "Às 18h, cada semáforo custa 19 s, cada cruzamento de vias iguais 6 s, cada conversão
+cruzando o fluxo 8 s, e as avenidas andam a 21 km/h entre cruzamentos." São números de ilustração, não resultado.
+
+**Limites de plausibilidade (registrados antes de rodar).** A teoria de filas do semáforo dá a ordem de grandeza.
+O atraso uniforme de Webster, adotado pelo Highway Capacity Manual
+([FHWA](https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter3.htm)), é
+d = 0,5·C·(1 − g/C)² / (1 − X·g/C).
+
+- Com ciclo C = 90 s, verde g/C = 0,5 e saturação X = 0,8, dá d ≈ 19 s por veículo que chega ao semáforo.
+- Em Manhattan, as avenidas têm onda verde, então nem todo semáforo do caminho para o carro, e o custo médio por
+  semáforo atravessado deve ficar abaixo disso.
+
+Os parâmetros fora destes intervalos são **sinal de confusão**, não descoberta:
+
+| Parâmetro | Intervalo aceito |
+| --- | --- |
+| s (semáforo) | 3 a 40 s |
+| p1 (cruzamento de vias iguais) | 2 a 20 s |
+| p2 (transversal menor) | 0 a 8 s |
+| c (conversão cruzando o fluxo) | 0 a 30 s |
+| v (velocidade em movimento) | 8 a 60 km/h, com ordem plausível entre as classes |
+
+Se um parâmetro sair do intervalo, ele não é cortado na mão: o grupo de termos que se confunde é fundido (por
+exemplo, p1 e p2 num termo só) e isso fica registrado.
+
+**Resíduo.** Um gradient boosting ([Friedman, 2001](https://doi.org/10.1214/aos/1013203451)) sobre o resíduo do
+termo linear usa a densidade de pontos de interesse, a distância à fronteira e a hora. Ele só fica se reduzir o
+erro do T1. O termo linear é sempre a parte que se transfere. O resíduo só se transfere se passar no T2, porque
+uma árvore aprende interações específicas da cidade.
+
+**Controles (têm de ser batidos):**
+
+- o fator único de hoje (0,283);
+- o afim sem tags: t = a + b·km, onde km é o comprimento do caminho no grafo;
+- só como teto, sem transferência, o estimador por vizinhos de
+  [Wang, Tang, Kuo, Kifer e Li (2018)](https://doi.org/10.1145/3293317): a média dos tempos de viagens
+  históricas com origem e destino próximos, que nos dados da TLC bateu o Bing Maps em quase 30%. Ele mostra
+  quanto do erro é ruído irredutível do dado por zona. Não pode ser usado em outra cidade, porque precisa das
+  viagens dela.
+
+**Ablação (diz qual dado vale coletar numa cidade nova).** O modelo é ajustado em seis níveis, cada um somando
+uma camada ao anterior:
+
+| Nível | O que entra | Precisa de |
+| --- | --- | --- |
+| 0 | km do caminho (afim) | grafo |
+| 1 | km por classe de via | grafo |
+| 2 | cruzamentos e conversões | grafo |
+| 3 | semáforos da tag do OSM | tag de semáforo |
+| 4 | semáforos da tag, completados pelo classificador (modelo 3) | grafo |
+| 5 | resíduo com pontos de interesse | POI do OSM |
+
+O ganho de cada nível no T1 e no T2 é o que ele vale. Os níveis 0 a 2 e o 4 rodam em Cachoeirinha. O nível 3 só
+ajuda onde a tag existe.
+
+### 21.4 Modelo 2: tempo de parar e embarcar
+
+**De onde vem a ideia.** [Machado-León, MacKenzie e Goodchild (2024)](https://doi.org/10.1007/s11116-023-10380-6)
+modelaram a duração de mais de 6.000 embarques e desembarques no meio-fio em Seattle, com um modelo de duração
+(*hazard*). Os fatores significativos foram:
+
+- o número de manobras;
+- o local e a hora;
+- a gestão do meio-fio: zonas de embarque reservadas aceleram a parada.
+
+Os carros de aplicativo pararam menos tempo que os táxis. Isso dá a lista de características e a expectativa de
+sinal de cada uma.
+
+**Formulação.** O alvo é `pickup − on_scene` (p50 0,63 min e p90 2,03 min no E43). A **regressão quantílica**
+([Koenker e Bassett, 1978](https://doi.org/10.2307/1913643)) estima a mediana e o p90 condicionais a:
+
+- densidade de comércio, alimentação, hotel e escritório (r250);
+- presença de estacionamento e de meio-fio regulado (`parking:*`);
+- estação de trilhos a menos de 250 m;
+- classe da via predominante na zona;
+- hora;
+- empresa (a HV0005 tem p90 de 3,15 min contra 2,03 no geral).
+
+A empresa não se transfere. Ela entra só para não contaminar os outros coeficientes, e na aplicação usa-se a
+mistura das empresas.
+
+**Limite.** A TLC mede só o embarque. O desembarque não tem carimbo e, pela literatura, é mais curto. O E45 vai
+usar a mediana do embarque também no desembarque, como hipótese explícita e marcada no painel.
+
+**Controle (T4):** a mediana e o p90 globais, sem condicionar.
+
+### 21.5 Modelo 3: classificador "aqui tem semáforo?"
+
+**De onde vem a ideia.** [Qu et al. (2024)](https://arxiv.org/abs/2405.13480) mostram que extrair cruzamentos
+semaforizados do OSM exige primeiro agrupar os nós de semáforo próximos num cruzamento só. O E42 já faz isso ao
+prender o semáforo ao nó mais próximo a até 30 m. O trabalho do
+[AGILE 2022](https://agile-giss.copernicus.org/articles/3/22/2022/agile-giss-3-22-2022.pdf) prevê o tipo de
+controle de cada aproximação com random forest e gradient boosting, mas a partir de trajetórias de GPS, que uma
+cidade sem dado não tem. O E44 faz o mesmo **só com a estrutura do grafo e o uso do solo**. É o caso mais difícil
+e o único que transfere.
+
+**Características (nenhuma depende de tag de controle):**
+
+- grau do nó;
+- a classe mais alta e a mais baixa entre as vias que se cruzam;
+- número de faixas e mão única;
+- ângulo entre as vias;
+- densidade de pontos de interesse e de pontos de ônibus (r250, r500);
+- distância à fronteira.
+
+O ponto de ônibus fica fora numa variante, porque a cobertura dele também varia (9% em Cachoeirinha), e as duas
+variantes são comparadas.
+
+**Rótulo:** semáforo da tag do OSM em Manhattan, onde a cobertura é de 77%.
+
+**Teste (T5):** precisão e revocação ≥ 0,8 em Brooklyn, contra a regra "grau ≥ 4 e via principal".
+
+**Checagem independente (não é critério):** a contagem prevista em Chicago contra os 2.834 a 3.035 oficiais.
+Isso mede o viés de transferência de uma cidade densa para uma espalhada. Em Manhattan, 77% dos cruzamentos têm
+semáforo; em Chicago, 13%. Um classificador que só aprendeu Manhattan vai tender a prever semáforo demais, e é
+exatamente isso que se quer ver antes do E47.
+
+**Uso no modelo 1 (nível 4).** Onde há tag, P(semáforo) = 1. Onde não há, P(semáforo) vem do classificador. O
+número esperado de semáforos do caminho é a soma das probabilidades.
+
+### 21.6 O que se espera da transferência
+
+O estudo mais próximo
+([European Transport Research Review, 2016](https://doi.org/10.1007/s12544-016-0206-8)) treinou tempos de via com
+táxis de Viena e transferiu para Linz (mesmo país) e para Lyon (outro país). Dentro do país, a transferência
+funcionou bem. Entre países perdeu precisão, mas não muito. Trabalhos mais recentes reforçam a escolha de
+características locais e invariantes:
+
+- [GTG (2025)](https://arxiv.org/abs/2502.01107) aprende representações de via a partir da topologia local, que
+  se repete entre cidades mesmo quando a rede inteira não se repete.
+- A literatura de transferência de tráfego alerta para a **transferência negativa**, quando a cidade de origem é
+  diferente demais.
+
+Daí a expectativa, registrada antes de rodar, por ordem de dificuldade:
+
+1. Brooklyn e Queens: mesmo país e mesma cidade;
+2. Chicago: mesmo país, outra estrutura;
+3. Westminster: outro país e outra regra de mão;
+4. Cachoeirinha: outro país e quase sem tags.
+
+Se Chicago falhar no T3 e o nível 2 (só geometria) for tão bom quanto o 4, o resultado diz que o semáforo não é o
+que diferencia as cidades.
+
+### 21.7 Etapas
+
+| Etapa | Entrega |
+| --- | --- |
+| E44a | Fila noturna: rede e feições de Brooklyn e Queens (mesmo código do E42) e extração das viagens internas a cada uma. |
+| E44b | Características de caminho (cruzamentos dos dois tipos, conversões pelo lado da mão, semáforos) com testes unitários em grafos pequenos feitos à mão. |
+| E44c | Modelo 1: pares de zonas, ponto fixo, os seis níveis da ablação, T1 e T2, limites de plausibilidade. |
+| E44d | Modelos 2 e 3: T4 e T5, checagem da contagem de Chicago. |
+| E44e | Relatório em `docs/resultados/` e aba "Friction" no painel, com os parâmetros aprendidos por período e a tabela da ablação. |
+
+Nada disso toca o motor. O motor só muda no E45.
+
+### 21.8 Referências
+
+- Barrington-Leigh, C. e Millard-Ball, A. (2017). The world's user-generated road map is more than 80% complete.
+  *PLoS ONE* 12(8): e0180698. [doi](https://doi.org/10.1371/journal.pone.0180698)
+- Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. *Annals of Statistics*
+  29(5). [doi](https://doi.org/10.1214/aos/1013203451)
+- Koenker, R. e Bassett, G. (1978). Regression quantiles. *Econometrica* 46(1). [doi](https://doi.org/10.2307/1913643)
+- Lawson, C. L. e Hanson, R. J. (1974; reed. SIAM 1995). *Solving Least Squares Problems*. [doi](https://doi.org/10.1137/1.9781611971217)
+- Machado-León, J. L., MacKenzie, D. e Goodchild, A. (2024). Hazard-based model of curb pick-up and drop-off
+  dwell time. *Transportation* 51(5). [doi](https://doi.org/10.1007/s11116-023-10380-6)
+- Qu, A., Valiveru, A., Tang, C., Jayawardana, V., Freydt, B. e Wu, C. (2024). What is a typical signalized
+  intersection in a city? A pipeline for intersection data imputation from OpenStreetMap. [arXiv:2405.13480](https://arxiv.org/abs/2405.13480)
+- Wang, H., Tang, X., Kuo, Y.-H., Kifer, D. e Li, Z. (2018). A simple baseline for travel time estimation using
+  large-scale trip data. *ACM TIST* 10(2). [doi](https://doi.org/10.1145/3293317)
+- Wilson, A. G. (1967). A statistical theory of spatial distribution models. *Transportation Research* 1(3).
+- Zhan, X., Hasan, S., Ukkusuri, S. V. e Kamga, C. (2013). Urban link travel time estimation using large-scale
+  taxi data with partial information. *Transportation Research Part C* 33. [doi](https://doi.org/10.1016/j.trc.2013.04.001)
+- Previsão de tipo de controle em cruzamentos com trajetórias e OSM. *AGILE GIScience Series* 3, 22 (2022).
+  [pdf](https://agile-giss.copernicus.org/articles/3/22/2022/agile-giss-3-22-2022.pdf)
+- Transferência de tempos de via entre cidades (Viena → Linz e Lyon). *European Transport Research Review* (2016).
+  [doi](https://doi.org/10.1007/s12544-016-0206-8)
+- GTG: Generalizable Trajectory Generation Model for Urban Mobility (2025). [arXiv:2502.01107](https://arxiv.org/abs/2502.01107)
+- FHWA, Signal Timing Manual, cap. 3 (atraso de controle do HCM). [link](https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter3.htm)
+
+**Para aprovar:**
+
+1. as quatro mudanças do 21.1;
+2. a fila noturna do E44a (Brooklyn e Queens);
+3. os limites de plausibilidade do 21.3.
