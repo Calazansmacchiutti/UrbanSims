@@ -1,0 +1,141 @@
+{
+  "query": "Chicago, Illinois, United States",
+  "created_at": "2026-11-27T03:12:25Z",
+  "area_km2": 606.774,
+  "software": {
+    "osmnx": "2.2.0",
+    "numpy": "2.5.5"
+  },
+  "osm_rows": 189509,
+  "place": "chicago-il",
+  "network": "df261bffb50b",
+  "id": "af2c3317e92e",
+  "sha256": "af2c3317e92e854916a52c5f4c4f5e76d6b8b846f36fb2642877deb6104c362f",
+  "groups": {
+    "controle": {
+      "semaforo": {
+        "highway": [
+          "traffic_signals"
+        ]
+      },
+      "pare": {
+        "highway": [
+          "stop"
+        ]
+      },
+      "preferencial": {
+        "highway": [
+          "give_way"
+        ]
+      },
+      "faixa_pedestre": {
+        "highway": [
+          "crossing"
+        ]
+      }
+    },
+    "estacionamento": {
+      "estacionamento": {
+        "amenity": [
+          "parking"
+        ]
+      },
+      "entrada_estacionamento": {
+        "amenity": [
+          "parking_entrance"
+        ]
+      },
+      "meio_fio": {
+        "parking:both": true,
+        "parking:left": true,
+        "parking:right": true,
+        "parking:lane:both": true,
+        "parking:lane:left": true,
+        "parking:lane:right": true
+      }
+    },
+    "trilhos": {
+      "estacao_trilhos": {
+        "railway": [
+          "station",
+          "halt",
+          "subway_entrance",
+          "tram_stop"
+        ],
+        "public_transport": [
+          "station"
+        ]
+      }
+    },
+    "onibus": {
+      "ponto_onibus": {
+        "highway": [
+          "bus_stop"
+        ]
+      }
+    },
+    "comercio": {
+      "comercio": {
+        "shop": true
+      },
+      "alimentacao": {
+        "amenity": [
+          "restaurant",
+          "cafe",
+          "bar",
+          "fast_food",
+          "pub"
+        ]
+      }
+    },
+    "servicos": {
+      "escritorio": {
+        "office": true
+      },
+      "ensino": {
+        "amenity": [
+          "school",
+          "university",
+          "college"
+        ]
+      },
+      "saude": {
+        "amenity": [
+          "hospital",
+          "clinic"
+        ]
+      },
+      "hotel": {
+        "tourism": [
+          "hotel",
+          "hostel",
+          "motel"
+        ]
+      }
+    }
+  },
+  "radius_control_km": 0.03,
+  "radii_km": [
+    0.25,
+    0.5
+  ],
+  "buffer_km": 0.5,
+  "counts_inside": {
+    "semaforo": 4272,
+    "pare": 5945,
+    "preferencial": 58,
+    "faixa_pedestre": 131913,
+    "estacionamento": 9443,
+    "entrada_estacionamento": 907,
+    "meio_fio": 493,
+    "estacao_trilhos": 703,
+    "ponto_onibus": 10300,
+    "comercio": 5970,
+    "alimentacao": 5748,
+    "escritorio": 1056,
+    "ensino": 1101,
+    "saude": 285,
+    "hotel": 224
+  },
+  "attribution": "© colaboradores do OpenStreetMap, dados sob a licença ODbL (openstreetmap.org/copyright)"
+}

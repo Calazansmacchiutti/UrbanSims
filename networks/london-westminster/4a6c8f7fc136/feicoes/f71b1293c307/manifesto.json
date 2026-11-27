@@ -1,0 +1,141 @@
+{
+  "query": "City of Westminster, London, England, United Kingdom",
+  "created_at": "2026-11-27T02:00:44Z",
+  "area_km2": 22.049,
+  "software": {
+    "osmnx": "2.2.0",
+    "numpy": "2.5.5"
+  },
+  "osm_rows": 24589,
+  "place": "london-westminster",
+  "network": "4a6c8f7fc136",
+  "id": "f71b1293c307",
+  "sha256": "f71b1293c30755588f7384629c6a71bd211e48a17b53fa4ffb627e89ab51e573",
+  "groups": {
+    "controle": {
+      "semaforo": {
+        "highway": [
+          "traffic_signals"
+        ]
+      },
+      "pare": {
+        "highway": [
+          "stop"
+        ]
+      },
+      "preferencial": {
+        "highway": [
+          "give_way"
+        ]
+      },
+      "faixa_pedestre": {
+        "highway": [
+          "crossing"
+        ]
+      }
+    },
+    "estacionamento": {
+      "estacionamento": {
+        "amenity": [
+          "parking"
+        ]
+      },
+      "entrada_estacionamento": {
+        "amenity": [
+          "parking_entrance"
+        ]
+      },
+      "meio_fio": {
+        "parking:both": true,
+        "parking:left": true,
+        "parking:right": true,
+        "parking:lane:both": true,
+        "parking:lane:left": true,
+        "parking:lane:right": true
+      }
+    },
+    "trilhos": {
+      "estacao_trilhos": {
+        "railway": [
+          "station",
+          "halt",
+          "subway_entrance",
+          "tram_stop"
+        ],
+        "public_transport": [
+          "station"
+        ]
+      }
+    },
+    "onibus": {
+      "ponto_onibus": {
+        "highway": [
+          "bus_stop"
+        ]
+      }
+    },
+    "comercio": {
+      "comercio": {
+        "shop": true
+      },
+      "alimentacao": {
+        "amenity": [
+          "restaurant",
+          "cafe",
+          "bar",
+          "fast_food",
+          "pub"
+        ]
+      }
+    },
+    "servicos": {
+      "escritorio": {
+        "office": true
+      },
+      "ensino": {
+        "amenity": [
+          "school",
+          "university",
+          "college"
+        ]
+      },
+      "saude": {
+        "amenity": [
+          "hospital",
+          "clinic"
+        ]
+      },
+      "hotel": {
+        "tourism": [
+          "hotel",
+          "hostel",
+          "motel"
+        ]
+      }
+    }
+  },
+  "radius_control_km": 0.03,
+  "radii_km": [
+    0.25,
+    0.5
+  ],
+  "buffer_km": 0.5,
+  "counts_inside": {
+    "semaforo": 1286,
+    "pare": 23,
+    "preferencial": 723,
+    "faixa_pedestre": 4005,
+    "estacionamento": 441,
+    "entrada_estacionamento": 50,
+    "meio_fio": 558,
+    "estacao_trilhos": 153,
+    "ponto_onibus": 520,
+    "comercio": 3988,
+    "alimentacao": 3207,
+    "escritorio": 996,
+    "ensino": 148,
+    "saude": 88,
+    "hotel": 493
+  },
+  "attribution": "© colaboradores do OpenStreetMap, dados sob a licença ODbL (openstreetmap.org/copyright)"
+}

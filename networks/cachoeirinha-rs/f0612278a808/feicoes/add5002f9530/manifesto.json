@@ -1,0 +1,141 @@
+{
+  "query": "Cachoeirinha, Rio Grande do Sul, Brasil",
+  "created_at": "2026-11-27T02:35:16Z",
+  "area_km2": 43.785,
+  "software": {
+    "osmnx": "2.2.0",
+    "numpy": "2.5.5"
+  },
+  "osm_rows": 418,
+  "place": "cachoeirinha-rs",
+  "network": "f0612278a808",
+  "id": "add5002f9530",
+  "sha256": "add5002f953095b44682682a9b9aba95b03d1b3163428414a8e83b99b40bc95f",
+  "groups": {
+    "controle": {
+      "semaforo": {
+        "highway": [
+          "traffic_signals"
+        ]
+      },
+      "pare": {
+        "highway": [
+          "stop"
+        ]
+      },
+      "preferencial": {
+        "highway": [
+          "give_way"
+        ]
+      },
+      "faixa_pedestre": {
+        "highway": [
+          "crossing"
+        ]
+      }
+    },
+    "estacionamento": {
+      "estacionamento": {
+        "amenity": [
+          "parking"
+        ]
+      },
+      "entrada_estacionamento": {
+        "amenity": [
+          "parking_entrance"
+        ]
+      },
+      "meio_fio": {
+        "parking:both": true,
+        "parking:left": true,
+        "parking:right": true,
+        "parking:lane:both": true,
+        "parking:lane:left": true,
+        "parking:lane:right": true
+      }
+    },
+    "trilhos": {
+      "estacao_trilhos": {
+        "railway": [
+          "station",
+          "halt",
+          "subway_entrance",
+          "tram_stop"
+        ],
+        "public_transport": [
+          "station"
+        ]
+      }
+    },
+    "onibus": {
+      "ponto_onibus": {
+        "highway": [
+          "bus_stop"
+        ]
+      }
+    },
+    "comercio": {
+      "comercio": {
+        "shop": true
+      },
+      "alimentacao": {
+        "amenity": [
+          "restaurant",
+          "cafe",
+          "bar",
+          "fast_food",
+          "pub"
+        ]
+      }
+    },
+    "servicos": {
+      "escritorio": {
+        "office": true
+      },
+      "ensino": {
+        "amenity": [
+          "school",
+          "university",
+          "college"
+        ]
+      },
+      "saude": {
+        "amenity": [
+          "hospital",
+          "clinic"
+        ]
+      },
+      "hotel": {
+        "tourism": [
+          "hotel",
+          "hostel",
+          "motel"
+        ]
+      }
+    }
+  },
+  "radius_control_km": 0.03,
+  "radii_km": [
+    0.25,
+    0.5
+  ],
+  "buffer_km": 0.5,
+  "counts_inside": {
+    "semaforo": 14,
+    "pare": 11,
+    "preferencial": 1,
+    "faixa_pedestre": 136,
+    "estacionamento": 54,
+    "entrada_estacionamento": 0,
+    "meio_fio": 0,
+    "estacao_trilhos": 0,
+    "ponto_onibus": 24,
+    "comercio": 64,
+    "alimentacao": 19,
+    "escritorio": 11,
+    "ensino": 31,
+    "saude": 6,
+    "hotel": 0
+  },
+  "attribution": "© colaboradores do OpenStreetMap, dados sob a licença ODbL (openstreetmap.org/copyright)"
+}
