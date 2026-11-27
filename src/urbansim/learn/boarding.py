@@ -45,8 +45,8 @@ def zone_table(net, fv, zmap) -> dict[int, np.ndarray]:
 def design(zone_feat: dict[int, np.ndarray], zones: np.ndarray, periods: np.ndarray, company: np.ndarray, companies):
     Z = np.vstack([zone_feat[int(z)] for z in zones])
     per = np.column_stack([(periods == p).astype(float) for p in range(1, len(D.PERIOD_NAMES))])
-    comp = np.column_stack([(company == c).astype(float) for c in companies[1:]])
-    return np.column_stack([Z, per, comp])
+    cols = [Z, per] + [(company == c).astype(float)[:, None] for c in companies[1:]]
+    return np.column_stack(cols)
 
 
 def clean(trips):

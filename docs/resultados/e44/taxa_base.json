@@ -1,0 +1,213 @@
+{
+ "pi_train": 0.7685,
+ "threshold_f1": 0.4,
+ "calibration_manhattan_oof": {
+  "mean_prob": 0.7844,
+  "tag_rate": 0.7685
+ },
+ "criteria": {
+  "tolerance_rel": 0.25,
+  "decision": "posterior corrigida ≥ 0,5"
+ },
+ "cities": {
+  "nyc-brooklyn": {
+   "intersections": 9606,
+   "reference": "tag",
+   "true_rate": 0.5059,
+   "tag_rate": 0.5059,
+   "uncorrected_mean_prob": 0.7188,
+   "em_rate": 0.6655,
+   "em_iterations": 17,
+   "bbse_rate": 0.6923,
+   "em_rel_err": 0.3154,
+   "bbse_rel_err": 0.3684,
+   "criterion1_em": false,
+   "em_count": 6393,
+   "true_count": 4860,
+   "corrected_bayes": {
+    "precision": 0.6532,
+    "recall": 0.9126,
+    "f1": 0.7614,
+    "n": 9606,
+    "positives": 4860,
+    "predicted": 6790
+   },
+   "uncorrected_f1_threshold": {
+    "precision": 0.6186,
+    "recall": 0.9516,
+    "f1": 0.7498,
+    "n": 9606,
+    "positives": 4860,
+    "predicted": 7476
+   },
+   "rule": {
+    "precision": 0.8843,
+    "recall": 0.3774,
+    "f1": 0.529,
+    "n": 9606,
+    "positives": 4860,
+    "predicted": 2074
+   }
+  },
+  "nyc-queens": {
+   "intersections": 15916,
+   "reference": "tag",
+   "true_rate": 0.2118,
+   "tag_rate": 0.2118,
+   "uncorrected_mean_prob": 0.568,
+   "em_rate": 0.3376,
+   "em_iterations": 23,
+   "bbse_rate": 0.4143,
+   "em_rel_err": 0.594,
+   "bbse_rel_err": 0.956,
+   "criterion1_em": false,
+   "em_count": 5373,
+   "true_count": 3371,
+   "corrected_bayes": {
+    "precision": 0.4496,
+    "recall": 0.722,
+    "f1": 0.5541,
+    "n": 15916,
+    "positives": 3371,
+    "predicted": 5414
+   },
+   "uncorrected_f1_threshold": {
+    "precision": 0.315,
+    "recall": 0.9181,
+    "f1": 0.4691,
+    "n": 15916,
+    "positives": 3371,
+    "predicted": 9825
+   },
+   "rule": {
+    "precision": 0.7225,
+    "recall": 0.4209,
+    "f1": 0.532,
+    "n": 15916,
+    "positives": 3371,
+    "predicted": 1964
+   }
+  },
+  "chicago-il": {
+   "intersections": 22226,
+   "reference": "oficial CDOT",
+   "true_rate": 0.132,
+   "tag_rate": 0.1315,
+   "uncorrected_mean_prob": 0.6149,
+   "em_rate": 0.4288,
+   "em_iterations": 21,
+   "bbse_rate": 0.5483,
+   "em_rel_err": 2.2476,
+   "bbse_rel_err": 3.1531,
+   "criterion1_em": false,
+   "em_count": 9530,
+   "true_count": 2934,
+   "corrected_bayes": {
+    "precision": 0.2512,
+    "recall": 0.8679,
+    "f1": 0.3896,
+    "n": 22226,
+    "positives": 2922,
+    "predicted": 10095
+   },
+   "uncorrected_f1_threshold": {
+    "precision": 0.1813,
+    "recall": 0.9582,
+    "f1": 0.3049,
+    "n": 22226,
+    "positives": 2922,
+    "predicted": 15445
+   },
+   "rule": {
+    "precision": 0.5184,
+    "recall": 0.6465,
+    "f1": 0.5754,
+    "n": 22226,
+    "positives": 2922,
+    "predicted": 3644
+   }
+  },
+  "london-westminster": {
+   "intersections": 1616,
+   "reference": "tag",
+   "true_rate": 0.2166,
+   "tag_rate": 0.2166,
+   "uncorrected_mean_prob": 0.6493,
+   "em_rate": 0.4722,
+   "em_iterations": 21,
+   "bbse_rate": 0.6114,
+   "em_rel_err": 1.1801,
+   "bbse_rel_err": 1.8231,
+   "criterion1_em": false,
+   "em_count": 763,
+   "true_count": 350,
+   "corrected_bayes": {
+    "precision": 0.3822,
+    "recall": 0.7971,
+    "f1": 0.5167,
+    "n": 1616,
+    "positives": 350,
+    "predicted": 730
+   },
+   "uncorrected_f1_threshold": {
+    "precision": 0.2783,
+    "recall": 0.94,
+    "f1": 0.4295,
+    "n": 1616,
+    "positives": 350,
+    "predicted": 1182
+   },
+   "rule": {
+    "precision": 0.6566,
+    "recall": 0.4971,
+    "f1": 0.5659,
+    "n": 1616,
+    "positives": 350,
+    "predicted": 265
+   }
+  },
+  "cachoeirinha-rs": {
+   "intersections": 1761,
+   "reference": "tag",
+   "true_rate": 0.0051,
+   "tag_rate": 0.0051,
+   "uncorrected_mean_prob": 0.3613,
+   "em_rate": 0.0,
+   "em_iterations": 68,
+   "bbse_rate": 0.0709,
+   "em_rel_err": -0.9985,
+   "bbse_rel_err": 12.8704,
+   "criterion1_em": false,
+   "em_count": 0,
+   "true_count": 9,
+   "corrected_bayes": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "n": 1761,
+    "positives": 9,
+    "predicted": 0
+   },
+   "uncorrected_f1_threshold": {
+    "precision": 0.0109,
+    "recall": 0.8889,
+    "f1": 0.0214,
+    "n": 1761,
+    "positives": 9,
+    "predicted": 737
+   },
+   "rule": {
+    "precision": 0.0339,
+    "recall": 0.6667,
+    "f1": 0.0645,
+    "n": 1761,
+    "positives": 9,
+    "predicted": 177
+   }
+  }
+ },
+ "verdict": {
+  "criterion1": false,
+  "criterion2": false
+ }
+}

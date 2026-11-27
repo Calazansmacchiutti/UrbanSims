@@ -236,3 +236,138 @@ uv run python scripts/e44_sinais_embarque.py
 uv run python scripts/e44_atrito.py
 uv run python scripts/e44_atrito.py --transfer --levels 0,1,2,6,7
 ```
+
+---
+
+# Os quatro passos do PLANO §22: passos C, D e A (27/11/2026)
+
+Os critérios foram registrados no §22 antes de rodar. O passo B (semáforo pelo Mapillary) espera o token do
+usuário. Nenhum dado de viagem de Chicago foi usado.
+
+| Passo | Teste | Resultado | Veredicto |
+| --- | --- | --- | --- |
+| C. Taxa de base (EM de Saerens) | fração de semáforos a ±25% sem ver as tags; T5 refeito em Brooklyn | Brooklyn +32%, Queens +59%, Chicago +225%; Brooklyn P 0,65, R 0,91 | **falha** |
+| D. Embarque por empresa | T4b: p50 e p90 por zona ≤ 15% e melhores que o global da empresa | Lyft p50 passa; Lyft p90 11,0% contra 9,9% do controle; Uber p90 não é identificável | **falha**, mas com o diagnóstico resolvido |
+| A. Escala pela velocidade oficial | T2b: 4 de 5 períodos com erro ≤ 15%, viés nas curtas ±10% e melhor que o controle | no máximo 1 de 5 períodos, nas duas fontes e nas duas variantes | **falha** |
+
+## Passo C: a taxa de base não é a única coisa que muda
+
+O EM roda sem rótulos (Saerens, Latinne e Decaestecker, 2002). Ele parte da taxa de Manhattan (76,8%) e procura
+a taxa do destino que melhor explica as probabilidades do classificador.
+
+| Cidade | Fração real | Sem correção (prob. média) | EM | BBSE | Semáforos pelo EM | Reais |
+| --- | --- | --- | --- | --- | --- | --- |
+| Brooklyn (tag) | 50,6% | 71,9% | 66,6% | 69,2% | 6.393 | 4.860 |
+| Queens (tag) | 21,2% | 56,8% | 33,8% | 41,4% | 5.373 | 3.371 |
+| Chicago (oficial CDOT) | 13,2% | 61,5% | 42,9% | 54,8% | 9.530 | ~2.934 |
+| Westminster (tag) | 21,7% | 64,9% | 47,2% | 61,1% | 763 | 350 |
+| Cachoeirinha (tag) | 0,5% | 36,1% | 0,0% | 7,1% | 0 | 9 |
+
+**Leitura.** A correção anda na direção certa em todas as cidades, mas para no meio do caminho. O EM só acerta se
+um cruzamento com semáforo em Chicago tiver o mesmo "jeito" de um com semáforo em Manhattan (p(x | y) igual). Não
+tem: em Chicago, um cruzamento de avenidas sem semáforo se parece com um sinalizado de Manhattan. Isso é mudança
+de conceito, não de taxa. Nenhuma correção estatística da saída resolve isso, e o resultado reforça o passo B
+(observar o semáforo na imagem). Em Cachoeirinha, a taxa vai a zero porque as 9 tags certamente subcontam.
+
+## Passo D: o pico da Uber é carimbo, não comportamento
+
+**Diagnóstico** (histograma por segundo, 3,9 milhões de embarques Uber e 1,2 milhão Lyft em Manhattan):
+
+| | Uber | Lyft |
+| --- | --- | --- |
+| embarques de **120 s ou mais** (Manhattan / Brooklyn) | **18,8% / 19,2%** | **20,1% / 19,9%** |
+| ... exatamente entre 120 e 122 s | 12,9% / 16,2% | 0,6% / 0,7% |
+| ... acima de 122 s | 5,9% / 3,1% | 19,5% / 19,3% |
+| densidade por segundo entre 100 e 119 s | 0,0022 | 0,0023 |
+| embarques de 0 s | 7,2% / 4,8% | 0,1% / 0,1% |
+
+1. **A fração de embarques longos é a mesma nas duas empresas.** Se o passageiro da Uber corresse para não pagar
+   a espera, essa fração cairia.
+2. **Não há acúmulo antes dos 120 s.** A densidade entre 100 e 119 s é igual nas duas.
+3. **A Uber registra no teto de cerca de 2 min a maior parte dos embarques mais longos.** A massa que na Lyft fica
+   acima de 122 s aparece, na Uber, empilhada em 120–122 s.
+4. **Os 0 s são chegadas não marcadas.** O motorista aperta "cheguei" e "embarcou" juntos.
+
+Portanto o embarque físico é o mesmo nas duas plataformas. O da Uber está censurado em 2 min. O p90 real fica
+perto de **3,1 min** (Lyft), não nos 2,0 min que a Uber registra.
+
+**T4b**, regressão quantílica por empresa, treinada em Manhattan e aplicada em Brooklyn sem reajuste:
+
+| Empresa | p50: modelo vs controle | p90: modelo vs controle |
+| --- | --- | --- |
+| Uber | 12,4% vs 14,0% (passa) | 0,0% vs 0,0%: o p90 é 2,0 min em toda zona (censura); não há o que bater |
+| Lyft | 13,4% vs 14,3% (passa) | 11,0% vs 9,9% (falha por 1,1 ponto) |
+
+**Decisão para o E45.** O tempo de embarque do simulador vem da **Lyft**, que é a medida não censurada: mediana
+de 0,67 min e p90 de 3,1 min em Manhattan. O local melhora um pouco a mediana, mas não a cauda, então a cauda fica
+global. Os embarques da Uber não entram no ajuste do p90. A regra de cobrança de espera continua um parâmetro de
+cenário, mas os dados não mostram efeito dela no comportamento.
+
+## Passo A: uma escala única não conserta a transferência
+
+As fontes de velocidade são públicas, sem viagens (camada 1b), de setembro de 2026, dias úteis:
+
+| mph | madrugada | manhã | meio-dia | tarde | noite |
+| --- | --- | --- | --- | --- | --- |
+| **NYC DOT NBE** (registrada; só expressas, pontes e túneis) | | | | | |
+| Manhattan | 36,3 | 26,0 | 23,1 | 18,6 | 25,7 |
+| Brooklyn | 43,7 | 28,8 | 28,3 | 27,6 | 35,0 |
+| Queens | 38,3 | 30,0 | 30,0 | 25,8 | 33,9 |
+| **Ônibus MTA** (acrescentada; rotas locais, arteriais) | | | | | |
+| Manhattan | 9,5 | 5,9 | 4,9 | 5,2 | 7,0 |
+| Brooklyn | 9,8 | 6,6 | 6,0 | 6,1 | 7,9 |
+| Queens | 10,8 | 8,1 | 7,8 | 7,7 | 9,5 |
+
+A fonte de ônibus foi acrescentada depois do registro. O NBE de setembro de 2026 não tem nenhuma arterial, e a
+fonte prevista para Chicago (Traffic Tracker) também vem de GPS de ônibus. Ela é reportada ao lado, com o mesmo
+critério, e não substitui a registrada.
+
+Erro mediano, com o viés nas curtas entre parênteses:
+
+| Destino · fonte · período | r_p | sem escala | A1 (fixo mantido) | A2 (fixo escalado) | controle escalado |
+| --- | --- | --- | --- | --- | --- |
+| Brooklyn · NBE · madrugada | 1,20 | 9,6 (+17) | 13,6 (+3) | 15,3 (−3) | 13,6 (−23) |
+| Brooklyn · NBE · manhã | 1,11 | 14,1 (+16) | 14,8 (+9) | 15,1 (+5) | 12,9 (−13) |
+| Brooklyn · NBE · meio-dia | 1,22 | 15,4 (+19) | 14,6 (+1) | 15,2 (−3) | 13,7 (−15) |
+| Brooklyn · NBE · tarde | 1,49 | 14,7 (+17) | 23,2 (−11) | 27,3 (−21) | 23,3 (−32) |
+| Brooklyn · NBE · noite | 1,36 | 18,2 (+26) | 13,1 (+1) | 15,0 (−8) | 16,6 (−26) |
+| Queens · NBE · madrugada | 1,06 | 13,0 (+27) | 10,6 (+22) | 10,3 (+21) | 18,1 (+4) |
+| Queens · NBE · manhã | 1,16 | 16,0 (+27) | 12,8 (+15) | 13,1 (+10) | 19,2 (+12) |
+| Queens · NBE · meio-dia | 1,30 | 13,9 (+23) | 17,4 (+3) | 19,0 (−5) | 24,0 (+5) |
+| Queens · NBE · tarde | 1,39 | 13,8 (+25) | 18,6 (−2) | 21,7 (−10) | 12,2 (−10) |
+| Queens · NBE · noite | 1,32 | 22,8 (+35) | 10,6 (+9) | 11,7 (+2) | 12,5 (−8) |
+| Brooklyn · ônibus · madrugada | 1,03 | 9,6 (+17) | 9,4 (+15) | 9,4 (+14) | 10,4 (−10) |
+| Brooklyn · ônibus · manhã | 1,13 | 14,1 (+16) | 15,3 (+7) | 16,0 (+3) | 13,2 (−15) |
+| Brooklyn · ônibus · meio-dia | 1,24 | 15,4 (+19) | 14,7 (+1) | 15,8 (−4) | 13,7 (−16) |
+| Brooklyn · ônibus · tarde | 1,16 | 14,7 (+17) | 13,6 (+5) | 13,7 (+0) | 13,5 (−13) |
+| Brooklyn · ônibus · noite | 1,13 | 18,2 (+26) | 12,2 (+15) | 11,8 (+11) | 10,7 (−11) |
+| Queens · ônibus · madrugada | 1,13 | 13,0 (+27) | 9,8 (+17) | 9,5 (+13) | 13,5 (−3) |
+| Queens · ônibus · manhã | 1,39 | 16,0 (+27) | 17,6 (+2) | 21,3 (−8) | 13,2 (−7) |
+| Queens · ônibus · meio-dia | 1,60 | 13,9 (+23) | 27,6 (−9) | 32,7 (−23) | 12,8 (−15) |
+| Queens · ônibus · tarde | 1,48 | 13,8 (+25) | 21,5 (−6) | 25,8 (−16) | 13,2 (−15) |
+| Queens · ônibus · noite | 1,35 | 22,8 (+35) | 11,2 (+7) | 13,0 (−0) | 12,0 (−11) |
+
+**Leitura:**
+
+1. **A escala oficial conserta o viés das viagens curtas.** Na A1 com NBE, ele cai de +17–35% para perto de zero
+   em vários períodos.
+2. **Mas o erro mediano sobe à tarde e no meio-dia.** Ao dividir tudo por r_p, as viagens longas passam a ser
+   previstas curtas demais. **A diferença entre Manhattan e os outros distritos não é uma escala uniforme.** Ela
+   está no que pesa nas curtas: o tempo fixo, o custo por cruzamento e as ruas locais. Uma velocidade média de
+   via (expressa ou rota de ônibus) não mede isso.
+3. **O controle (o fator único escalado pela mesma razão) também falha**, e em geral com erro parecido. A
+   informação de velocidade da cidade, sozinha, não basta para nenhum dos dois.
+
+## O que isso decide
+
+- **Não existe, hoje, uma transferência validada do tempo de viagem para uma cidade sem viagens.** O resultado é
+  negativo, mas é o mais útil do E44. A forma do modelo não transferiu sozinha (T2), e uma escala única tirada de
+  velocidade oficial também não (T2b). Para o E47 (Chicago), o relatório tem de dizer isso antes de abrir o lacre.
+- **A próxima pergunta é por que as curtas de Manhattan são lentas.** Hipótese: o fixo por viagem (manobra,
+  estacionar em fila dupla, achar o passageiro) e o atraso por cruzamento dependem da densidade urbana, não da
+  velocidade da via. Ela pode ser testada **dentro** de Nova York sem tocar Chicago: deixar o fixo e o custo por
+  semáforo dependerem de variáveis da camada 1 da zona (densidade de cruzamentos, de comércio, de vagas de
+  meio-fio), ajustando nos cinco distritos juntos e testando num distrito deixado de fora. Fica como proposta: não
+  foi registrada e não foi rodada.
+- **Embarque:** a medida física é a da Lyft (passo D). Isso já pode ir para o E45.
+- **Semáforo:** só a observação direta resolve (passo B). A correção estatística falhou (passo C).

@@ -133,3 +133,39 @@ def completed_signal(fv, prob: np.ndarray, degree: np.ndarray) -> np.ndarray:
     tag = labels(fv).astype(float)
     p = np.where(degree >= 3, prob, 0.0)
     return np.maximum(tag, p)
+
+
+# ------------------------------------------------------------------ passo C (PLANO §22.3): taxa de base
+
+
+def adjust_prior(prob: np.ndarray, pi_train: float, pi_new: float) -> np.ndarray:
+    """Probabilidades a posteriori sob uma nova taxa de base (regra de Bayes; só a taxa muda, não p(x | y))."""
+    a = prob * (pi_new / pi_train)
+    b = (1.0 - prob) * ((1.0 - pi_new) / (1.0 - pi_train))
+    return a / np.maximum(a + b, 1e-12)
+
+
+def em_prior(prob: np.ndarray, pi_train: float, tol: float = 1e-6, max_iter: int = 1000) -> tuple[float, int]:
+    """Taxa de base do destino sem rótulos, por EM (Saerens, Latinne e Decaestecker, 2002).
+
+    Passo E: posteriores corrigidas pela taxa atual; passo M: a nova taxa é a média delas. Maximiza a
+    verossimilhança das observações do destino. Devolve a taxa e o número de iterações."""
+    pi = pi_train
+    for it in range(1, max_iter + 1):
+        new = float(adjust_prior(prob, pi_train, pi).mean())
+        if abs(new - pi) < tol:
+            return new, it
+        pi = new
+    return pi, max_iter
+
+
+def bbse_prior(y_train: np.ndarray, pred_train: np.ndarray, pred_new: np.ndarray) -> float:
+    """Taxa de base pela matriz de confusão (BBSE; Lipton, Wang e Smola, 2018), caso binário.
+
+    q(ŷ = 1) = P(ŷ = 1 | y = 1)·π + P(ŷ = 1 | y = 0)·(1 − π); resolve para π com as taxas do treino fora da dobra."""
+    tpr = float(pred_train[y_train == 1].mean())
+    fpr = float(pred_train[y_train == 0].mean())
+    q = float(pred_new.mean())
+    if tpr - fpr <= 1e-9:
+        return float("nan")
+    return float(np.clip((q - fpr) / (tpr - fpr), 0.0, 1.0))

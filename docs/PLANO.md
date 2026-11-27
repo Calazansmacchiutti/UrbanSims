@@ -1547,7 +1547,7 @@ limites do 21.3), e o E44 roda inteiro em ciclos de código, teste unitário e e
   Cachoeirinha. Fica registrado como fase futura de coleta, não entra no E44. No E44, o classificador por desenho
   das ruas e uso do solo é o que completa o mapa.
 
-## 22. Depois do E44: os quatro passos (PROPOSTA, aguarda aprovação)
+## 22. Depois do E44: os quatro passos (APROVADO em 27/11/2026; C, D e A rodados e falharam, B espera o token do Mapillary; resultados no fim de `docs/resultados/e44/relatorio.md`)
 
 O E44 terminou com um teste passando (T1) e três falhando (T2, T4, T5). Os resultados estão em
 `docs/resultados/e44/relatorio.md`. Cada passo abaixo ataca uma das falhas. Os critérios ficam registrados aqui,

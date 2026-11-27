@@ -40,3 +40,11 @@ def test_zone_quantiles_min_count():
     t = pd.DataFrame({"PULocationID": [1] * 300 + [2] * 10, "period": 0, "board_min": np.arange(310) / 100})
     q = B.zone_quantiles(t, min_n=200)
     assert list(q) == [(1, 0)] and q[(1, 0)][2] == 300
+
+
+def test_single_company_fit():
+    t, zf = synthetic()
+    t = t[t["hvfhs_license_num"] == "HV0005"]
+    m = B.fit(t, zf, ["HV0005"], n_sample=4000)
+    p = B.predict_zone(m, zf, [1, 2], 0, ["HV0005"], [1.0])
+    assert p[0.5][1] == pytest.approx(np.log(2) * 1.6, rel=0.15)

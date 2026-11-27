@@ -53,3 +53,36 @@ def test_completed_signal_keeps_tags_and_fills_intersections():
     fv = SimpleNamespace(arrays={"n_semaforo": np.array([1, 0, 0, 0])})
     p = S.completed_signal(fv, np.array([0.2, 0.7, 0.7, 0.4]), np.array([4, 4, 2, 3]))
     assert p.tolist() == [1.0, 0.7, 0.0, 0.4]
+
+
+def _shifted(pi_train, pi_new, n=40_000, seed=0):
+    """Duas gaussianas com p(x | y) fixo; só a taxa de base muda. Posterior exato sob pi_train."""
+    rng = np.random.default_rng(seed)
+    y = (rng.random(n) < pi_new).astype(int)
+    x = rng.normal(np.where(y == 1, 1.0, -1.0), 1.0)
+    lr = np.exp(2 * x)  # p(x|1)/p(x|0) para médias ±1 e variância 1
+    post = pi_train * lr / (pi_train * lr + (1 - pi_train))
+    return y, post
+
+
+def test_adjust_prior_identity_and_direction():
+    p = np.array([0.1, 0.5, 0.9])
+    assert np.allclose(S.adjust_prior(p, 0.7, 0.7), p)
+    lower = S.adjust_prior(p, 0.7, 0.2)
+    assert (lower < p).all() and S.adjust_prior(np.array([0.7]), 0.7, 0.2)[0] == pytest.approx(0.2)
+
+
+@pytest.mark.parametrize("pi_new", [0.13, 0.21, 0.51])
+def test_em_recovers_a_lower_base_rate(pi_new):
+    y, post = _shifted(0.77, pi_new)
+    est, it = S.em_prior(post, 0.77)
+    assert est == pytest.approx(y.mean(), abs=0.02) and it < 1000
+    adj = S.adjust_prior(post, 0.77, est)
+    assert adj.mean() == pytest.approx(est, abs=1e-4)
+
+
+def test_bbse_recovers_base_rate():
+    y_tr, p_tr = _shifted(0.77, 0.77, seed=1)
+    y_new, p_new = _shifted(0.77, 0.2, seed=2)
+    est = S.bbse_prior(y_tr, (p_tr >= 0.5).astype(int), (p_new >= 0.5).astype(int))
+    assert est == pytest.approx(y_new.mean(), abs=0.02)
