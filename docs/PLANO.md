@@ -1848,3 +1848,140 @@ flowchart LR
 | Fase | Entrega | Usa viagens de Chicago? |
 | --- | --- | --- |
 | E44k | índice de atividade, nível 3d, três dobras, controles, relatório | não |
+
+## 24. Ferramentas novas: pesquisa no Hugging Face e onde cada uma entra (PROPOSTA, aguarda aprovação; pesquisa de 27/11/2026)
+
+### 24.1 O que se procurou e o que se achou
+
+A pergunta foi: que modelo ou dado aberto recente ajuda nos pontos onde o E44 falhou? Esses pontos são o
+semáforo (T5 e passo C), a transferência do tempo de viagem (T2, T2b e §23) e, mais adiante, a demanda (E39).
+A regra das camadas não muda. Um modelo pré-treinado é uma ferramenta, não um dado. O que ele produz numa cidade
+(por exemplo, semáforos detectados) é camada 1 quando vem de imagens ou de cadastros públicos sem viagens.
+
+| # | Ferramenta | O que é | Licença (a conferir no cartão) | Onde entra | Prioridade |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Overture Places** | 64 milhões ou mais de lugares (Meta, Microsoft, Foursquare), sem dados do OSM, em Parquet no AWS e no Azure, mensal | CDLA-Permissive-2.0 e Apache-2.0 pelo guia do Overture; o Earth Engine lista ODbL | conferir o índice de atividade do §23 entre cidades | **1** |
+| 2 | **OWLv2**, **Grounding DINO**, **Florence-2** | detectores de vocabulário aberto: acham "traffic light" numa foto sem treino específico | Apache-2.0 e MIT | detectar semáforo onde o Mapillary não cobre; conferir o Mapillary | 3 |
+| 3 | **SAM 3** (Meta, nov/2025) | segmentação por conceito em texto, em imagem e vídeo | licença própria, acesso controlado (há pedidos negados) | igual ao 2, se o acesso sair | 4 |
+| 4 | **Autoware YOLOX** e **YOLO no LISA** | detectores treinados só para semáforo | a conferir (Autoware é Apache) | igual ao 2, mais rápidos; feitos para a câmera do carro, fracos em semáforo pequeno e distante | 3 |
+| 5 | **Chronos-2** (Amazon) | modelo pronto de séries temporais, multivariado, com covariáveis passadas e futuras | Apache-2.0 | comparação para o gerador de demanda do E39 | 5 (fora do E44) |
+| 6 | **SatCLIP** (Microsoft) | vetor por coordenada aprendido de imagens Sentinel-2 | MIT, "uso de pesquisa" | não entra: o cartão diz que não serve para escala fina, e a nossa escala é quarteirão e zona | descartado |
+| 7 | Previsão de tempo de viagem com redes neurais em grafos (Google Maps 2021, Baidu DuETA 2022) | modelos industriais que somam o tempo por trecho de via | não há modelo aberto no Hugging Face | referência apenas: precisam de GPS por trecho, e a TLC dá só o par de zonas | referência |
+
+O Mapillary (§22.2, passo B) continua sendo o primeiro caminho para o semáforo. Ele já entrega o semáforo como
+um ponto triangulado de várias imagens, e os detectores 2 a 4 só fazem sentido onde esses pontos faltam.
+
+### 24.2 Passo E (E44l): conferir o índice de atividade com o Overture
+
+**Problema.** O índice do §23 conta comércios, restaurantes e escritórios do OSM. Se o OSM de uma cidade é menos
+completo, o índice sai baixo. Aí o modelo vê a cidade como "pouco ativa" e prevê viagens rápidas demais. É o
+risco do cruzamento cultural do §21, agora no índice.
+
+**Método.**
+
+1. Baixar o Overture Places só dentro do retângulo de cada cidade: Manhattan, Brooklyn, Queens, Chicago,
+   Westminster e Cachoeirinha. A leitura é por filtro de coordenadas no Parquet, sem baixar o mundo.
+2. Mapear as categorias do Overture para as três do índice (comércio, alimentação, escritório) por uma tabela
+   fixa, escrita antes de olhar os números.
+3. Calcular a mesma atividade por zona com as duas fontes, z_OSM e z_Overture, e a razão de completude por
+   cidade, k = mediana(contagem OSM / contagem Overture).
+
+**Teste T6, registrado agora.** O índice do OSM transfere se:
+
+- a correlação entre z_OSM e z_Overture nas zonas de Nova York for ≥ 0,8;
+- a razão k de cada cidade de destino ficar a ±25% da de Nova York.
+
+Se k sair de fora, há duas saídas, e as duas são reportadas:
+
+- (a) recalcular o índice com o Overture em todas as cidades, mudando a fonte e não o modelo. Isso refaz o
+  §23 com o Overture, e o 3d é reajustado com o mesmo protocolo;
+- (b) corrigir o OSM do destino por k.
+
+Nenhuma viagem de Chicago é usada. O Overture não tem dado de viagem, então fica na camada 1.
+
+**Depende de:** o resultado do §23. Se o 3d falhar, o T6 ainda vale como diagnóstico da camada 1 para o E47,
+mas perde urgência.
+
+### 24.3 Passo F (E44m): detector de semáforo em imagem de rua, só onde o Mapillary não cobre
+
+**Quando roda.** Depois do passo B, e só se a cobertura de semáforos do Mapillary numa cidade de destino for
+menor que 70% dos cruzamentos com imagem a até 30 m. Cachoeirinha é a candidata provável.
+
+**Método.**
+
+1. Para cada cruzamento, baixar as imagens do Mapillary a até 30 m, com o mesmo token do passo B.
+2. Rodar o detector. A ordem é OWLv2, por ser o mais simples e de licença permissiva, e depois o YOLO de
+   semáforo. Grounding DINO e Florence-2 ficam de reserva. O SAM 3 entra só se o acesso for concedido.
+3. Juntar por cruzamento: P(semáforo) = fração das imagens do cruzamento com detecção acima do limiar. Dá uma
+   probabilidade por nó, no mesmo formato do classificador do E44, e ela entra no nível 4f sem mudar o modelo.
+
+**Teste T5c, registrado agora.** O mesmo critério do T5:
+
+- calibração do limiar em bairros de Manhattan, com a tag do OSM como verdade;
+- aplicação em Brooklyn sem reajuste;
+- precisão e revocação ≥ 0,8, batendo a regra "grau ≥ 4 e via principal" e o próprio Mapillary nos
+  cruzamentos onde ele existe.
+
+**Custo e limites.** Cerca de 5 imagens por cruzamento. Em Manhattan são uns 4 mil cruzamentos, perto de 20
+mil imagens. Na CPU, o OWLv2 leva alguns segundos por imagem: algumas horas por cidade, aceitável, e com GPU
+cai muito. As imagens do Mapillary são CC-BY-SA; o projeto guarda só a probabilidade por nó e a atribuição,
+não as imagens. O detector foi treinado em fotos da internet e o YOLO em câmera de carro. Nenhum dos dois foi
+feito para imagem de celular em ângulo variado, e é por isso que o T5c existe.
+
+### 24.4 Passo G (fora do E44, junto do E39): Chronos-2 como comparação do gerador de demanda
+
+O gerador de demanda do E39 (processo de Cox log-gaussiano) foi feito para simular, não para prever, e tem de
+continuar assim. O Chronos-2 entra só como **comparação de previsão**, não como gerador. A comparação:
+
+- prever as chegadas por zona e hora numa semana de teste da TLC, a partir das semanas anteriores;
+- covariáveis conhecidas: hora, dia da semana, feriado;
+- medir o erro do Chronos-2 contra a média do processo de Cox ajustado.
+
+Se o Chronos-2 for muito melhor, o Cox está perdendo estrutura da série (por exemplo, a dependência entre
+zonas vizinhas), e isso vira proposta para o E39. É uma checagem de modelo, não muda o motor.
+
+**Prioridade baixa:** só depois do E45.
+
+### 24.5 Ordem e o que depende do usuário
+
+| Fase | Entrega | Depende de | Usa viagens de Chicago? |
+| --- | --- | --- | --- |
+| E44k | §23, já rodando | — | não |
+| E44l | passo E, Overture e T6 | resultado do §23; aprovação deste § | não |
+| E44i | passo B, Mapillary (§22.2) | **token do usuário** | não |
+| E44m | passo F, detector e T5c | passo B; cobertura < 70% em algum destino | não |
+| E44j | relatório, aba Friction, decisão do E45 | os passos acima | não |
+| E39b | passo G, Chronos-2 contra o Cox | E45 concluído | não |
+
+Decisões do usuário:
+
+1. Aprovar este §.
+2. Licença do Overture: o projeto guarda só contagens agregadas por zona, nunca os registros. Isso deve caber
+   tanto em CDLA quanto em ODbL, mas a atribuição vai no relatório.
+3. SAM 3: pedir acesso com a conta do usuário, ou ficar com os modelos de licença aberta. A proposta é ficar
+   com os abertos.
+4. GPU: o passo F roda na CPU, mais devagar. Se houver GPU disponível, o custo cai muito.
+
+### 24.6 Referências
+
+- Overture Maps Foundation. Places guide. [docs.overturemaps.org](https://docs.overturemaps.org/guides/places) ·
+  [AWS Open Data](https://registry.opendata.aws/overture/) ·
+  [Earth Engine](https://developers.google.com/earth-engine/datasets/catalog/overture-maps_places_place)
+- Minderer, M., Gritsenko, A. e Houlsby, N. (2023). Scaling open-vocabulary object detection (OWLv2). *NeurIPS*.
+  [arXiv:2306.09683](https://arxiv.org/abs/2306.09683)
+- Liu, S. et al. (2024). Grounding DINO: marrying DINO with grounded pre-training for open-set object detection.
+  *ECCV*. [arXiv:2303.05499](https://arxiv.org/abs/2303.05499)
+- Xiao, B. et al. (2024). Florence-2: advancing a unified representation for a variety of vision tasks. *CVPR*.
+  [arXiv:2311.06242](https://arxiv.org/abs/2311.06242)
+- Meta (2025). SAM 3. [Hugging Face](https://huggingface.co/facebook/sam3) ·
+  [Transformers](https://huggingface.co/docs/transformers/en/model_doc/sam3)
+- Autoware Foundation. Traffic light fine detector (YOLOX-s).
+  [Hugging Face](https://huggingface.co/AutowareFoundation/traffic_light_fine_detector) · YOLO no LISA Traffic
+  Lights: [dronefreak/lisa-26l](https://huggingface.co/dronefreak/lisa-26l)
+- Ansari, A. F. et al. (2025). Chronos-2: from univariate to universal forecasting.
+  [arXiv:2510.15821](https://arxiv.org/abs/2510.15821)
+- Klemmer, K. et al. (2025). SatCLIP: global, general-purpose location embeddings with satellite imagery. *AAAI*.
+  [arXiv:2311.17179](https://arxiv.org/abs/2311.17179)
+- Derrow-Pinion, A. et al. (2021). ETA prediction with graph neural networks in Google Maps. *CIKM*.
+  [arXiv:2108.11482](https://arxiv.org/abs/2108.11482) · Huang, J. et al. (2022). DuETA. *KDD*.
+  [arXiv:2208.06979](https://arxiv.org/abs/2208.06979)
