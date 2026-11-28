@@ -629,3 +629,72 @@ Treino M+Q é a dobra de Brooklyn, B+Q a de Manhattan e M+B a de Queens.
    - **Etapa d.** Não roda.
 
 Resultados por dobra e período: `docs/resultados/e44/perfil.json`.
+
+---
+
+# PLANO §25.3, etapa b (E44o): o tempo fixo medido pela distância de cada viagem (28/11/2026)
+
+**Método.** A etapa tem dois estágios.
+
+1. **Estágio 1: o tempo fixo direto das viagens.** Cada célula é uma combinação de zona de origem, zona de destino e
+   período. Em cada célula com pelo menos 50 viagens (só dias ímpares), ajusta-se uma reta mediana do tempo contra
+   a distância declarada. A reta é robusta a viagens atípicas. O intercepto é o tempo de uma viagem de distância
+   zero.
+   - Desse intercepto se tiram as conversões da rota, pelo custo do 3f conjunto.
+   - O que sobra é o tempo fixo da célula.
+   - Uma reta a(ū) liga o tempo fixo à atividade da zona, ajustada direto nas células.
+   - A regressão inversa (distância contra tempo) dá o outro extremo do viés por erro na distância.
+2. **Estágio 2: o 3d com o fixo preso ("3e").** O 3d do §23 é reajustado com a(ū) fixo nos valores do estágio 1. O
+   resultado prevê o distrito deixado de fora, nos dias pares.
+
+## Resultado pelo critério registrado
+
+| Critério (§25.3) | Exigido | Obtido | |
+| --- | --- | --- | --- |
+| Consistência entre dobras: mesmo sinal de a₁ − a₀, a₁ variando até 1 min, s₀ e s₁ entre 10 e 40 s | ≥ 4 de 5 períodos | 0 de 5 | falha |
+| Não piorar: erro do 3e ≤ 3d + 1 p.p. | todos os períodos menos 1, em Brooklyn e Queens | Brooklyn piora em 1, Queens em 3 | falha |
+
+**A etapa b falha.** Pela pipeline do §25.6, a etapa c segue com a variante c′: o 3d com o prior a ~ N(1,5; 1,5²).
+
+## Por dobra e período (erro mediano no distrito de fora, %; viés de viagens curtas entre parênteses)
+
+| Distrito de fora | Período | Fixo do estágio 1, a₀ → a₁ (min) | 3e | 3d | Controle 1 | Semáforo do 3e, s₀ / s₁ (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Brooklyn | madrugada | 3,48 → 1,61 | 11,9 (+4) | 11,8 (+7) | 10,9 | 2 / 10 |
+| Brooklyn | manhã | 2,96 → 2,94 | 17,7 (+2) | 18,7 (0) | 13,5 | 0 / 16 |
+| Brooklyn | meio-dia | 3,50 → 7,44 | 18,0 (+18) | 15,8 (+6) | 11,7 | 2 / 21 |
+| Brooklyn | tarde | 3,39 → 5,98 | 20,2 (+5) | 19,5 (−4) | 11,8 | 1 / 15 |
+| Brooklyn | noite | 2,86 → 4,53 | 13,9 (+15) | 13,0 (+11) | 10,2 | 3 / 14 |
+| Queens | madrugada | 1,03 → 1,47 | 9,1 (+10) | 8,5 (+9) | 9,3 | 7 / 8 |
+| Queens | manhã | 2,55 → 3,57 | 12,6 (+23) | 10,0 (0) | 11,5 | 7 / 12 |
+| Queens | meio-dia | 2,15 → 7,29 | 11,5 (+23) | 9,7 (−1) | 10,8 | 12 / 16 |
+| Queens | tarde | 2,00 → 5,96 | 10,6 (+14) | 8,9 (−4) | 10,6 | 10 / 12 |
+| Queens | noite | 0,80 → 4,23 | 10,5 (+8) | 10,4 (+3) | 10,1 | 10 / 10 |
+| Manhattan | madrugada | 1,69 → 2,07 | 13,1 (+5) | 13,4 (−7) | 12,0 | 14 / 16 |
+| Manhattan | manhã | 0,95 → 2,27 | 14,3 (+14) | 14,4 (−2) | 13,1 | 22 / 28 |
+| Manhattan | meio-dia | 1,83 → 2,99 | 13,9 (−1) | 14,3 (−10) | 15,5 | 24 / 29 |
+| Manhattan | tarde | 1,21 → 2,39 | 12,6 (+6) | 12,7 (−3) | 12,1 | 24 / 28 |
+| Manhattan | noite | 0,83 → 2,49 | 10,6 (+5) | 11,3 (−6) | 11,1 | 19 / 22 |
+
+O Controle 1 é o 3f conjunto. Manhattan não decide e aparece só como informação.
+
+## Leitura
+
+1. **O fixo medido pela distância sai alto demais.** Ele fica entre 1 e 7,4 min, contra 0,2 a 2,5 min no 3d. O 3e
+   superestima as viagens curtas em até 23%.
+2. **A causa provável é o erro na distância declarada.**
+   - Dentro de uma célula, a distância varia pouco, e parte dessa variação é ruído: desvios, arredondamento do
+     taxímetro, embarque longe do centro da zona.
+   - Ruído na variável explicativa achata a inclinação e infla o intercepto. É o viés clássico de erro nas variáveis.
+   - A inclinação direta dá 2,3 a 3,5 min/km, de 17 a 26 km/h. A inversa dá de 3,8 a 14 min/km. Entre as duas cabe
+     quase qualquer fixo, então o limite da regressão inversa não informa nada.
+3. **O fixo do estágio 1 também cresce com a atividade de forma implausível:** ao meio-dia, 7,3 min nas zonas mais
+   ativas. Para compensar, o estágio 2 empurra o semáforo para perto de zero em Brooklyn (0 a 3 s nas zonas pouco
+   ativas).
+4. **Há uma exceção.** Na dobra de Manhattan (treino em Brooklyn e Queens), o 3e fica igual ou melhor que o 3d nos 5
+   períodos, com semáforo plausível (14 a 29 s). Mas é a dobra que não decide, e o critério de consistência pede as
+   três dobras.
+5. **Conclusão.** A variação de distância dentro de uma célula não basta para separar o tempo fixo. Sem um dado
+   melhor (GPS de trajeto ou tempo parado), o fixo só pode ser contido por um prior, que é a variante c′ da etapa c.
+
+Resultados por dobra e período: `docs/resultados/e44/fixo.json`.
