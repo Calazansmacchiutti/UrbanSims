@@ -2162,6 +2162,22 @@ Queens). Tem duas partes, e as duas precisam ser cumpridas:
 
 Se b falhar, segue para c o 3d com priors de engenharia, sem o estágio 1 (variante c′ abaixo).
 
+**Detalhes fixados em 28/11/2026, antes de rodar:**
+
+- **Viagens do estágio 1.** Só dias ímpares (treino), com os mesmos filtros das células: 1 < duração < 120 min,
+  0 < distância < 30 km, origem diferente do destino. Para cada período, é a mesma divisão do §21.
+- **Correção do intercepto.** Conversões (virar cruzando o fluxo) não crescem com a distância. Por isso o
+  intercepto também as carrega. A correção subtrai n_conv × c, com n_conv da rota do modelo para o par de zonas
+  e c do 3f conjunto (controle 1) da mesma dobra e período. Nada mais é subtraído.
+- **Regressão mediana** por mínimos quadrados reponderados (IRLS, até 50 voltas), sem dependência nova.
+- **Defesa contra erro na distância.** O plano previa usar a variação entre dias pares e ímpares, mas ela mede
+  a média da célula, e não o ruído de cada viagem. Fica no lugar dela o limite clássico de erro na variável: a
+  regressão inversa (distância contra duração) dá a inclinação do outro extremo. O intercepto é reportado pelos
+  dois lados. Só o da regressão direta entra no estágio 2.
+- **Fixo por zona e a(u).** Cada zona precisa de pelo menos 3 células válidas. a₀ e a₁ saem de mínimos
+  quadrados ponderados pelo número de viagens, fixo da zona contra u da zona, só nas zonas dos dois distritos de
+  treino.
+
 **Custo:** uma leitura das viagens, que é rápida, mais um ajuste do porte do §23: 15 trabalhos, cerca de 1,5 a
 3,5 h de CPU cada, 8 em paralelo, numa noite.
 
