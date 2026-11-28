@@ -550,3 +550,82 @@ O k por categoria (mesma regra, cruzamentos com pelo menos 10 lugares da categor
 
 Atribuição: Overture Maps Foundation, Places 2026-11-18.0 (CDLA-Permissive-2.0 / Apache-2.0). O projeto guarda
 só contagens agregadas.
+
+---
+
+# PLANO §25.2, etapa a (E44n): perfil de verossimilhança e diagnóstico de rota (28/11/2026)
+
+**Método.** O perfil de um parâmetro é feito assim:
+
+1. o parâmetro fica preso num valor de uma grade;
+2. os outros dez são reajustados, com os mesmos limites do §23;
+3. anota-se o erro de treino em cada ponto da grade.
+
+As rotas são as do ajuste final do §23 em cada dobra e período. Com elas fixas, cada ponto do perfil leva
+segundos.
+
+- **Faixa de 1%.** É o intervalo da grade em que o erro de treino fica a até 1% do mínimo.
+- **Condicionamento.** Mede quão achatada é a direção mais fraca do bloco (fixo e semáforo), depois de
+  reajustados os outros parâmetros. É a razão entre o maior e o menor autovalor, com cada parâmetro escalado pela
+  largura da sua faixa plausível. Valores perto de 1 indicam bem determinado; valores na casa dos milhares,
+  crista.
+
+Nenhuma viagem nova foi aberta.
+
+## Resultado pelo critério registrado
+
+| Dobra (deixada de fora) | Períodos com faixa de 1% > metade da plausível: s₀ / s₁ / a₀ / a₁ | Condicionamento | Razão de desvio por terço de ū (pouco → muito ativo) | Diferença |
+| --- | --- | --- | --- | --- |
+| Manhattan | 0 / 0 / 2 / 0 | 9 a 11 | 0,90 · 0,91 · 0,92 | +0,02 |
+| Brooklyn | 0 / 0 / 1 / 0 | 17 a 27 | 0,98 · 0,95 · 0,97 | −0,01 |
+| Queens | 0 / 0 / 0 / 0 | 12 a 24 | 0,93 · 0,94 · 0,96 | +0,03 |
+
+- **Nenhum parâmetro passa da regra de "não identificado".** A regra exige 3 de 5 períodos numa dobra.
+- **A etapa d não é acionada.** A distância declarada pela TLC fica de 2% a 10% abaixo da rota do modelo,
+  provavelmente porque a amostra de 20 cruzamentos por zona inclui pontos longe de onde as pessoas embarcam. Essa
+  diferença não muda com a atividade da zona (de −0,01 a +0,03, contra o gatilho de 0,10). A rota única não está
+  empurrando tempo para o termo errado.
+
+## O que cada dobra estimou, numa escala comum de atividade
+
+A escala u de cada dobra vem dos seus dois distritos de treino. Por isso, "u = 1" não é a mesma zona nas três
+dobras. Para comparar, a tabela usa a atividade z da zona: z = 2,5 é a mediana de Queens e um pouco abaixo da de
+Brooklyn. Entre colchetes está a faixa de 1% nos extremos da escala de cada dobra.
+
+| Período | s em z = 2,5 (s): treino M+Q / B+Q / M+B | Fixo em z = 2,5 (min): M+Q / B+Q / M+B | Faixa de 1% de s₁, nas três dobras (s) |
+| --- | --- | --- | --- |
+| madrugada | 7 / 15 / 9 | 2,3 / 1,7 / 1,0 | [7,5] · [15–20] · [5] |
+| manhã | 5 / 27 / 13 | 2,1 / 0,8 / 0,2 | [10–12,5] · [27,5–37,5] · [5–10] |
+| meio-dia | 10 / 30 / 16 | 2,5 / 1,2 / 0,5 | [20–27,5] · [30–37,5] · [15–22,5] |
+| tarde | 11 / 27 / 14 | 1,8 / 1,0 / 0,2 | [15–20] · [27,5–35] · [10–15] |
+| noite | 7 / 21 / 11 | 2,2 / 1,8 / 0,7 | [12,5–15] · [22,5–25] · [10] |
+
+Treino M+Q é a dobra de Brooklyn, B+Q a de Manhattan e M+B a de Queens.
+
+## Leitura
+
+1. **A leitura do §23 precisa ser corrigida.** Lá se escreveu que fixo e semáforo "não são identificados
+   separadamente". O perfil mostra outra coisa.
+   - **Dentro de cada dobra, os dados determinam bem os dois termos.** A faixa de 1% do semáforo tem de 0 a 10 s
+     de largura, e o condicionamento fica entre 9 e 27, longe de uma crista.
+   - **O que acontece é que dobras diferentes chegam, com segurança, a valores diferentes.** No mesmo nível de
+     atividade (z = 2,5), o semáforo ao meio-dia sai 10 s quando o treino é Manhattan + Queens, 30 s com Brooklyn
+     + Queens e 16 s com Manhattan + Brooklyn. As faixas de 1% não se sobrepõem.
+2. **Isso é heterogeneidade entre distritos, não falta de informação.** Cada par de distritos de treino "prefere"
+   uma divisão diferente, porque os distritos diferem em algo que o modelo não tem. Pode ser a forma da relação
+   com a atividade, que talvez não seja uma reta, ou algo do próprio distrito, como meio-fio, pontes, vias
+   expressas ou o padrão de embarque. O semáforo sai mais caro sempre que Manhattan fica fora do treino. Isso
+   sugere que, sem Manhattan, o modelo põe no semáforo um custo que, com Manhattan, vai para outros termos.
+3. **O erro no distrito deixado de fora muda pouco dentro da faixa de 1%:** de 0,2 a 2,7 pontos percentuais, e o
+   maior é no fixo de zonas pouco ativas (a₀). Dentro de uma dobra, a escolha fina da divisão não decide a
+   transferência. O que decide é a dobra, isto é, quais distritos entram no treino.
+4. **O que isso muda nas próximas etapas:**
+   - **Etapa b.** O critério de consistência entre dobras (§25.3) passa a ser o teste central. Se o fixo medido
+     pela distância das viagens for parecido nas três dobras, a heterogeneidade estava no fixo. Se não for, está
+     em outro lugar.
+   - **Etapa c.** O modelo hierárquico já prevê essa situação: a variância entre distritos τ é justamente a
+     heterogeneidade que a etapa a encontrou. Com 5 distritos, τ fica melhor estimado, e a faixa de incerteza do
+     distrito novo fica mais larga, como deve ser.
+   - **Etapa d.** Não roda.
+
+Resultados por dobra e período: `docs/resultados/e44/perfil.json`.
