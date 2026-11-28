@@ -1,0 +1,35 @@
+{
+  "query": "Staten Island, Richmond County, New York, United States",
+  "osm_display_name": "Staten Island, Richmond County, New York, United States",
+  "area_km2": 265.405,
+  "centroid_km": [
+    9.7872,
+    7.1299
+  ],
+  "created_at": "2026-11-28T14:24:28Z",
+  "software": {
+    "osmnx": "2.2.0",
+    "networkx": "3.7",
+    "numpy": "2.5.5"
+  },
+  "crs": "EPSG:32618",
+  "origin_utm_km": [
+    563.1254019289212,
+    4483.356310190549
+  ],
+  "cleaning": {
+    "network_type": "drive",
+    "largest_strong_component": true,
+    "consolidate_intersections_m": 15.0,
+    "speeds": "osmnx add_edge_speeds (maxspeed ou padrão do tipo de via)",
+    "parallel_edges": "o mais rápido"
+  },
+  "centroid_lonlat": null,
+  "place": "nyc-staten-island",
+  "id": "2b888ad0a07b",
+  "sha256": "2b888ad0a07be5823dd57e678a48bdf3d0462d84e6ec7d73dbe4d8d8bbec6add",
+  "n_nodes": 6839,
+  "n_edges": 18657,
+  "km_total": 2387.528,
+  "attribution": "© colaboradores do OpenStreetMap, dados sob a licença ODbL (openstreetmap.org/copyright)"
+}

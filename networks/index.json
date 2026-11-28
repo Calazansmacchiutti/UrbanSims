@@ -29,6 +29,16 @@
       "query": "City of Westminster, London, England, United Kingdom"
     }
   ],
+  "nyc-bronx": [
+    {
+      "created_at": "2026-11-28T13:48:30Z",
+      "id": "30195b3a47a5",
+      "km_total": 2143.547,
+      "n_edges": 16150,
+      "n_nodes": 6081,
+      "query": "The Bronx, Bronx County, New York, United States"
+    }
+  ],
   "nyc-brooklyn": [
     {
       "created_at": "2026-11-27T04:33:29Z",
@@ -57,6 +67,16 @@
       "n_edges": 47541,
       "n_nodes": 17009,
       "query": "Queens, Queens County, New York, United States"
+    }
+  ],
+  "nyc-staten-island": [
+    {
+      "created_at": "2026-11-28T14:24:28Z",
+      "id": "2b888ad0a07b",
+      "km_total": 2387.528,
+      "n_edges": 18657,
+      "n_nodes": 6839,
+      "query": "Staten Island, Richmond County, New York, United States"
     }
   ]
 }

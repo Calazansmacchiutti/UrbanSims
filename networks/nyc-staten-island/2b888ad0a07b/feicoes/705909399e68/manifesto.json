@@ -1,0 +1,141 @@
+{
+  "query": "Staten Island, Richmond County, New York, United States",
+  "created_at": "2026-11-28T14:53:03Z",
+  "area_km2": 265.405,
+  "software": {
+    "osmnx": "2.2.0",
+    "numpy": "2.5.5"
+  },
+  "osm_rows": 29992,
+  "place": "nyc-staten-island",
+  "network": "2b888ad0a07b",
+  "id": "705909399e68",
+  "sha256": "705909399e68e04af53e790224e0e8788505517ee94a380ce1622fd4e489124a",
+  "groups": {
+    "controle": {
+      "semaforo": {
+        "highway": [
+          "traffic_signals"
+        ]
+      },
+      "pare": {
+        "highway": [
+          "stop"
+        ]
+      },
+      "preferencial": {
+        "highway": [
+          "give_way"
+        ]
+      },
+      "faixa_pedestre": {
+        "highway": [
+          "crossing"
+        ]
+      }
+    },
+    "estacionamento": {
+      "estacionamento": {
+        "amenity": [
+          "parking"
+        ]
+      },
+      "entrada_estacionamento": {
+        "amenity": [
+          "parking_entrance"
+        ]
+      },
+      "meio_fio": {
+        "parking:both": true,
+        "parking:left": true,
+        "parking:right": true,
+        "parking:lane:both": true,
+        "parking:lane:left": true,
+        "parking:lane:right": true
+      }
+    },
+    "trilhos": {
+      "estacao_trilhos": {
+        "railway": [
+          "station",
+          "halt",
+          "subway_entrance",
+          "tram_stop"
+        ],
+        "public_transport": [
+          "station"
+        ]
+      }
+    },
+    "onibus": {
+      "ponto_onibus": {
+        "highway": [
+          "bus_stop"
+        ]
+      }
+    },
+    "comercio": {
+      "comercio": {
+        "shop": true
+      },
+      "alimentacao": {
+        "amenity": [
+          "restaurant",
+          "cafe",
+          "bar",
+          "fast_food",
+          "pub"
+        ]
+      }
+    },
+    "servicos": {
+      "escritorio": {
+        "office": true
+      },
+      "ensino": {
+        "amenity": [
+          "school",
+          "university",
+          "college"
+        ]
+      },
+      "saude": {
+        "amenity": [
+          "hospital",
+          "clinic"
+        ]
+      },
+      "hotel": {
+        "tourism": [
+          "hotel",
+          "hostel",
+          "motel"
+        ]
+      }
+    }
+  },
+  "radius_control_km": 0.03,
+  "radii_km": [
+    0.25,
+    0.5
+  ],
+  "buffer_km": 0.5,
+  "counts_inside": {
+    "semaforo": 947,
+    "pare": 7432,
+    "preferencial": 76,
+    "faixa_pedestre": 14695,
+    "estacionamento": 1518,
+    "entrada_estacionamento": 121,
+    "meio_fio": 123,
+    "estacao_trilhos": 33,
+    "ponto_onibus": 964,
+    "comercio": 2389,
+    "alimentacao": 827,
+    "escritorio": 524,
+    "ensino": 140,
+    "saude": 64,
+    "hotel": 13
+  },
+  "attribution": "© colaboradores do OpenStreetMap, dados sob a licença ODbL (openstreetmap.org/copyright)"
+}

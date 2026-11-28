@@ -1,0 +1,35 @@
+{
+  "query": "The Bronx, Bronx County, New York, United States",
+  "osm_display_name": "The Bronx, Bronx County, New York, United States",
+  "area_km2": 148.869,
+  "centroid_km": [
+    6.7051,
+    5.6712
+  ],
+  "created_at": "2026-11-28T13:48:30Z",
+  "software": {
+    "osmnx": "2.2.0",
+    "networkx": "3.7",
+    "numpy": "2.5.5"
+  },
+  "crs": "EPSG:32618",
+  "origin_utm_km": [
+    589.9617562779775,
+    4516.968735249961
+  ],
+  "cleaning": {
+    "network_type": "drive",
+    "largest_strong_component": true,
+    "consolidate_intersections_m": 15.0,
+    "speeds": "osmnx add_edge_speeds (maxspeed ou padrão do tipo de via)",
+    "parallel_edges": "o mais rápido"
+  },
+  "centroid_lonlat": null,
+  "place": "nyc-bronx",
+  "id": "30195b3a47a5",
+  "sha256": "30195b3a47a5858e62d5b57fe217c8b173be31254db92639d412fb95432634a0",
+  "n_nodes": 6081,
+  "n_edges": 16150,
+  "km_total": 2143.547,
+  "attribution": "© colaboradores do OpenStreetMap, dados sob a licença ODbL (openstreetmap.org/copyright)"
+}
