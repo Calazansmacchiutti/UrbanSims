@@ -2008,3 +2008,297 @@ Decisões do usuário:
 - Derrow-Pinion, A. et al. (2021). ETA prediction with graph neural networks in Google Maps. *CIKM*.
   [arXiv:2108.11482](https://arxiv.org/abs/2108.11482) · Huang, J. et al. (2022). DuETA. *KDD*.
   [arXiv:2208.06979](https://arxiv.org/abs/2208.06979)
+
+## 25. Separar o tempo fixo do custo do semáforo: etapas a–d e pipeline (E44n–E44q; PROPOSTA de 28/11/2026, espera aprovação)
+
+### 25.1 Por que
+
+O §23 falhou por um motivo preciso. O modelo 3d reduziu o viés das viagens curtas nas três dobras, mas repartiu
+o efeito da atividade de um jeito diferente em cada uma:
+
+- nas dobras de Brooklyn e Queens, cresceu o **tempo fixo**;
+- na dobra de Manhattan, cresceu o **semáforo**.
+
+Os dois termos andam juntos nos dados: zonas ativas têm mais semáforos por km e viagens mais curtas. Isso tem
+nome na literatura: **não identificação prática**. Enquanto ela durar, nenhum modelo com atividade transfere com
+segurança, porque a divisão que serve em Nova York pode não servir em Chicago.
+
+Este § organiza quatro etapas:
+
+| Etapa | Pergunta |
+| --- | --- |
+| a | Quanto da divisão os dados de fato determinam? |
+| b | Uma informação que já temos, a distância de cada viagem, separa os dois termos? |
+| c | O modelo que sair de a e b transfere para distritos que nunca foram olhados? |
+| d | Se a rota única for o problema, uma rota probabilística resolve? (só se for acionada) |
+
+**Regras que continuam valendo:**
+
+- Só camadas 1 e 2. Nenhuma viagem de Chicago antes do E47.
+- Os critérios abaixo ficam fixados antes de rodar.
+- Brooklyn e Queens já foram usados como teste no §23. Por isso **a, b e d são etapas de desenvolvimento**, com
+  resultado só reportado. **A decisão sai de c**, em distritos novos (Bronx e Staten Island), com o modelo
+  congelado antes de abrir as viagens deles.
+
+### 25.2 Etapa a (E44n): perfil de verossimilhança e diagnóstico de rota
+
+**Método.** Para medir se um parâmetro é determinado pelos dados:
+
+1. fixá-lo num valor;
+2. reajustar todos os outros;
+3. anotar o erro de treino;
+4. repetir numa grade de valores.
+
+A curva resultante é o **perfil**.
+
+- **Perfil fundo,** com o erro subindo rápido dos dois lados do ótimo: o parâmetro está identificado.
+- **Perfil raso:** o parâmetro não está identificado. Os outros parâmetros compensam a mudança.
+
+O perfil é preferível à matriz de informação (Fisher), que olha só a curvatura no ótimo e pode enganar com
+termos quase colineares (Wieland et al., 2021).
+
+**Como fica barato.** Com as rotas fixas, o modelo é linear nos parâmetros. O passo caro, o ponto fixo de
+rotas, não é refeito:
+
+- para cada dobra e cada período, uma única rota é calculada com os coeficientes finais do §23;
+- dela sai a matriz de desenho do treino;
+- sobre essa matriz, cada ponto do perfil é um BVLS com um parâmetro preso. Leva segundos.
+
+**Grade:**
+
+| Parâmetro | Faixa | Passo |
+| --- | --- | --- |
+| Fixo a₁ (em u = 1) | 0 a 6 min | 0,25 min |
+| Fixo a₀ (em u = 0) | −1 a 4 min | 0,25 min |
+| Semáforo s₁ (em u = 1) | 0 a 60 s | 2,5 s |
+| Semáforo s₀ (em u = 0) | 0 a 60 s | 2,5 s |
+
+**Saídas:**
+
+1. **Faixa de 1%.** É o intervalo onde o erro de treino (MSE ponderado) fica a até 1% do mínimo. Com centenas
+   de milhares de viagens, um intervalo de confiança clássico seria estreito demais, porque os erros não são
+   independentes. Por isso a regra é prática.
+2. **Crista.** É a combinação de (s, a) que os dados determinam: o autovetor de menor autovalor do bloco (s₀,
+   s₁, a₀, a₁) de XᵀWX, com o resto reajustado. Se for perto de "n_sem·s + a" por viagem, o que se transfere é a
+   soma, e não cada termo.
+3. **Efeito no destino** (só reportado). Ao longo da crista, quanto muda o erro no distrito deixado de fora? Se
+   o treino fica igual e o destino muda muito, os dados de Nova York não decidem a transferência sem informação
+   de fora.
+4. **Diagnóstico de rota.** Em cada célula, compara-se a distância mediana declarada pela TLC (`trip_miles`)
+   com a distância da rota do modelo. Isso dá a razão de desvio. Reporta-se essa razão por faixa de ū (terços).
+
+**Critérios (registrados agora):**
+
+- **Não identificado.** Um parâmetro é dito não identificado se a faixa de 1% cobre mais da metade da faixa
+  plausível: s entre 10 e 40 s, e a entre 0 e 5 min. Basta isso numa das três dobras.
+- **Gatilho da etapa d.** A etapa d é acionada se a razão de desvio mediana do terço mais ativo diferir da do
+  terço menos ativo em mais de 0,10, em pelo menos 2 das 3 dobras. Nesse caso, a rota única está empurrando tempo
+  para o termo errado.
+
+**Custo:** 15 rotas (3 dobras × 5 períodos), cerca de 10 a 20 min de CPU cada, e a grade em segundos.
+
+### 25.3 Etapa b (E44o): separar o fixo pela distância de cada viagem
+
+**Ideia.** A TLC informa, para cada viagem, a distância percorrida (`trip_miles`) e a duração (`trip_time`). Os
+dois termos reagem de forma diferente à distância:
+
+- o **tempo fixo** não depende da distância: é embarcar, desembarcar e procurar meio-fio;
+- o **semáforo** cresce com os cruzamentos atravessados, ou seja, com a distância.
+
+Dentro de uma mesma célula (mesmo par de zonas e mesmo período), as viagens variam de distância por desvios,
+pequenas variações de rota e pontos de embarque diferentes. A reta "duração contra distância" dentro da célula
+tem:
+
+- uma **inclinação** que mistura o ritmo e o semáforo;
+- um **intercepto** que carrega o tempo fixo.
+
+**Método em dois estágios:**
+
+1. **Estágio 1, tempo fixo por zona.**
+   - Em cada célula com pelo menos 50 viagens e intervalo interquartil de distância de pelo menos 0,3 km,
+     ajusta-se a reta mediana, robusta a viagens atípicas: regressão quantílica em τ = 0,5.
+   - Tempo fixo da célula: o intercepto, corrigido para os cruzamentos da rota do modelo.
+   - Tempo fixo da zona: a média, ponderada pelo número de viagens, das células em que ela é origem ou destino,
+     com metade para cada ponta.
+   - Por fim ajusta-se a(u) = a₀(1 − u) + a₁u pelas zonas dos distritos de treino.
+2. **Estágio 2, o resto com o fixo preso.**
+   - O §23 é refeito com a(ū) fixado pelo estágio 1.
+   - Só ritmo, semáforo, cruzamento e conversão são ajustados.
+   - O ajuste continua sendo BVLS com ponto fixo de rotas.
+
+**Riscos e defesas:**
+
+- **Desvio para fugir do trânsito** (mais km com ritmo mais rápido). Isso achata a inclinação e infla o
+  intercepto. Defesas: a regressão mediana, e a comparação, em dados sintéticos gerados pelo próprio modelo, do
+  intercepto com o valor verdadeiro.
+- **Erro de hodômetro e GPS na distância.** O ruído na variável explicativa atenua a inclinação e infla o
+  intercepto. Defesa: um limite de quanto isso pesa, estimado pela variação entre os dias pares e ímpares da
+  mesma célula.
+
+**Testes de código (antes de rodar em dados reais):**
+
+- Com viagens sintéticas de a, s e ritmo conhecidos, com ruído na distância e na duração, o estágio 1 recupera
+  a₀ e a₁ com erro de até 0,3 min.
+- O estágio 2 recupera s com erro de até 3 s.
+
+**Critério de desenvolvimento** (decide se b segue para c como "modelo 3e", só com Manhattan, Brooklyn e
+Queens). Tem duas partes, e as duas precisam ser cumpridas:
+
+1. **Consistência entre dobras.** O sinal de a₁ − a₀ é o mesmo nas três dobras, a diferença entre o maior e o
+   menor a₁ é de até 1 min, e s(u) fica entre 10 e 40 s nas três dobras em pelo menos 4 dos 5 períodos. A
+   falha do §23 foi justamente a forma mudar de dobra para dobra.
+2. **Não piorar.** Em Brooklyn e Queens, o erro mediano do 3e não passa o do 3d em mais de 1 ponto percentual
+   em mais de 1 período. Isso é reportado, mas não substitui o teste de c.
+
+Se b falhar, segue para c o 3d com priors de engenharia, sem o estágio 1 (variante c′ abaixo).
+
+**Custo:** uma leitura das viagens, que é rápida, mais um ajuste do porte do §23: 15 trabalhos, cerca de 1,5 a
+3,5 h de CPU cada, 8 em paralelo, numa noite.
+
+### 25.4 Etapa d (E44q, condicional): rota probabilística
+
+**Só roda se o gatilho da etapa a disparar,** e sempre antes de c.
+
+**Método.** Segue Zhan et al. (2013) e Zhan e Ukkusuri (2015).
+
+1. **Rotas candidatas.** Em cada célula, até K = 5 rotas, todas as k mais curtas com custo de no máximo 1,3 ×
+   o da melhor.
+2. **Peso de cada rota.** Combina duas coisas:
+   - **escolha da rota,** um logit no custo com escala θ;
+   - **compatibilidade com a distância declarada:** a verossimilhança da distância mediana da TLC dada a
+     extensão da rota, normal com desvio de 8%.
+3. **Ajuste em alternância.** Os pesos dão uma matriz de desenho média. O BVLS ajusta os parâmetros sobre ela,
+   e os pesos são recalculados. São até 8 voltas, como no ponto fixo atual. θ é escolhido numa grade de 5
+   valores pelo erro de treino.
+
+**Critério de desenvolvimento:** a razão de desvio deixa de depender de ū, com diferença entre os terços de até
+0,05, e o critério 1 da etapa b continua valendo. Se a etapa d passar, o modelo levado a c é o de b com rota
+probabilística.
+
+**Custo:** cerca de 5 × o de b. É o mais caro, e por isso é condicional.
+
+### 25.5 Etapa c (E44p): modelo hierárquico com priors de engenharia, em distritos novos (a decisão)
+
+**Por que distritos novos.** Toda escolha feita em a, b e d usou Manhattan, Brooklyn e Queens. Testar de novo
+neles seria escolher o modelo olhando o teste. Bronx e Staten Island nunca foram abertos.
+
+**Dados novos (camada 1):** redes e feições do E42 do Bronx e de Staten Island, baixadas e congeladas como as
+outras, com índice de atividade e contagem de semáforos (tag do OSM). As viagens da TLC desses dois distritos
+(camada 2) ficam fechadas até o modelo ser congelado.
+
+**Modelo.** Cada distrito de treino b tem parâmetros θ_b (ritmo por classe, s₀, s₁, p, conversão, a₀, a₁).
+
+- **Puxados para uma média comum,** por um termo normal θ_b ~ N(μ, τ²). Isso é o *partial pooling*.
+- **Priors de engenharia em μ:**
+  - semáforo com mediana de 22 s e 95% entre 10 e 45 s, lognormal, que é a faixa das fórmulas clássicas de
+    atraso em semáforo;
+  - conversão com a faixa do §21.3;
+  - fixo centrado no estágio 1 da etapa b, com desvio de 0,5 min. Se b falhar, centrado em 1,5 min com desvio
+    de 1,5 min (variante c′).
+- **Estimação.** Com as rotas fixas, o modelo é gaussiano linear. A estimativa mais provável (MAP) é um BVLS
+  aumentado: cada prior e cada laço θ_b ~ μ entram como "pseudo-observações". τ é escolhido por validação
+  deixando um dos três distritos de treino de fora, sem viagens do Bronx nem de Staten Island.
+- **Incerteza.** Vem da aproximação de Laplace, a curvatura no ótimo, e dá uma faixa de 80% para cada célula.
+- **Previsão num distrito novo.** Usa só μ, o ū do distrito tirado da camada 1, e a rota com os custos no ū
+  médio dele. Nenhuma viagem do destino entra.
+
+**Treino:** Manhattan, Brooklyn e Queens juntos, dias ímpares, por período.
+**Teste:** dias pares do Bronx (decide) e de Staten Island (decide se tiver pelo menos 300 células por período
+com 20 ou mais viagens; se não tiver, só reportado).
+
+**Controles,** os mesmos do §23, agora com três distritos:
+
+| Papel | Modelo |
+| --- | --- |
+| Modelo | hierárquico (3e, 3e com rota probabilística, ou c′) |
+| Controle 1 | 3f conjunto nos três distritos. É o candidato atual do E47 e precisa ser batido |
+| Controle 2 | fator único do treino |
+| Teto (só reportado) | fator recalibrado no destino |
+
+**Critério, por distrito de teste:** em pelo menos 4 dos 5 períodos, o modelo precisa ter:
+
+- erro mediano ≤ 15%;
+- viés nas curtas (< 2 km) dentro de ±10%;
+- erro mediano menor que o dos dois controles;
+- semáforo e fixo dentro das faixas plausíveis em μ.
+
+A cobertura da faixa de 80% é reportada e precisa ficar entre 70% e 90% para a incerteza ser levada ao E47.
+
+**Decisão:**
+
+- **Passa** (Bronx, e Staten Island quando decide): o modelo hierárquico substitui o 3f conjunto como candidato
+  do E47. A atividade de Chicago vem do Overture, pelo T6 (§24.2).
+- **Falha:** o 3f conjunto continua como candidato. A atividade fica fora do E47, e o registro diz que, com os
+  dados de Nova York, não se sabe dividir o custo urbano entre o tempo fixo e o semáforo.
+- **Em qualquer caso, o 3f conjunto é refeito com cinco distritos** para o E47. Treinar em mais lugares foi o
+  ganho mais firme do §23.
+
+**Custo:** baixar e preparar as duas redes leva minutos. Rotear os três distritos de treino e os dois de teste
+nos 5 períodos leva cerca de uma noite com 8 processos.
+
+### 25.6 Pipeline de execução
+
+```mermaid
+flowchart TD
+  A0["E44n · etapa a<br/>rotas finais do §23<br/>(15 rotas, sem ponto fixo)"] --> A1["perfil de a₀ a₁ s₀ s₁<br/>faixa de 1% · crista"]
+  A0 --> A2["razão de desvio<br/>trip_miles / rota, por terço de ū"]
+  A1 --> R1["relatório a<br/>(só reportado)"]
+  A2 --> G{"terços diferem<br/>mais de 0,10 em<br/>2 de 3 dobras?"}
+  B0["E44o · etapa b<br/>testes sintéticos"] --> B1["estágio 1: intercepto<br/>mediano por célula → a(u)"]
+  B1 --> B2["estágio 2: §23 com<br/>a(ū) preso"]
+  B2 --> GB{"forma igual<br/>nas 3 dobras?"}
+  G -- "sim" --> D["E44q · etapa d<br/>rota probabilística"]
+  GB -- "sim" --> M3e["modelo 3e"]
+  GB -- "não" --> Mc["variante c′<br/>3d com priors"]
+  D --> M3e
+  M3e --> FZ["CONGELAR modelo,<br/>priors e critério"]
+  Mc --> FZ
+  N["Bronx e Staten Island<br/>camada 1 (redes, feições)"] --> FZ
+  FZ --> C["E44p · etapa c<br/>hierárquico em M+B+Q<br/>abrir viagens do Bronx e SI"]
+  C --> GC{"4 de 5 períodos:<br/>≤ 15%, curtas ±10%,<br/>bate os 2 controles"}
+  GC -- "passa" --> E47a["candidato do E47:<br/>hierárquico + Overture"]
+  GC -- "falha" --> E47b["candidato do E47:<br/>3f conjunto em 5 distritos"]
+```
+
+**Ordem e paralelismo:**
+
+| Ordem | Fase | Entrada | Saída | Custo | Usa viagens de Chicago? |
+| --- | --- | --- | --- | --- | --- |
+| 1 | E44n, etapa a | coeficientes do §23 | perfis, crista, razão de desvio, gatilho de d | ~3 h de CPU | não |
+| 1 (junto com a) | Bronx e Staten Island, camada 1 | OSM e feições do E42 | duas redes congeladas, ū, semáforos | minutos | não |
+| 2 | E44o, etapa b | viagens de M, B e Q | 3e ou c′ | uma noite | não |
+| 3 (se acionada) | E44q, etapa d | gatilho de a e modelo de b | 3e com rota probabilística | ~5 noites | não |
+| 4 | congelamento | o modelo escolhido | commit com o modelo, os priors e o critério, antes de abrir as viagens novas | — | não |
+| 5 | E44p, etapa c | M, B e Q (treino), Bronx e SI (teste) | veredito e candidato do E47 | uma noite | não |
+| 6 | E44j | tudo acima | relatório, aba Friction, decisão do E45 | — | não |
+
+As etapas a e b podem começar juntas: o estágio 1 de b não depende de a. Mas b só é julgada depois de a, para que
+a crista de a ajude a ler os parâmetros de b. O passo B do §22.2 (Mapillary), quando houver token, entra como
+mais um conferidor da contagem de semáforos, e não muda a ordem.
+
+**Decisões do usuário:**
+
+1. Aprovar este §.
+2. Abrir as viagens do Bronx e de Staten Island só na etapa c. A proposta é sim, como se faz com Chicago.
+3. Aceitar o custo da etapa d, se for acionada: cerca de 5 noites de CPU.
+
+### 25.7 Referências
+
+- Bertsimas, D., Delarue, A., Jaillet, P. e Martin, S. (2019). Travel time estimation in the age of big data.
+  *Operations Research* 67(2), 498–515. [PDF](https://www.mit.edu/~jaillet/general/travel-time-18.pdf)
+- Zhan, X., Hasan, S., Ukkusuri, S. V. e Kamga, C. (2013). Urban link travel time estimation using large-scale
+  taxi data with partial information. *Transportation Research Part C* 33, 37–49.
+  [PDF](https://www.cecs.ucf.edu/shasan/wp-content/uploads/2020/09/2013_Zhan_Urban_link_travel_time_estimation.pdf)
+- Zhan, X. e Ukkusuri, S. V. (2015). Probabilistic urban link travel time estimation model using large-scale
+  taxi trip data. *TRB*. [TRID](https://trid.trb.org/view/1338399)
+- Jenelius, E. e Koutsopoulos, H. N. (2013). Travel time estimation for urban road networks using low frequency
+  probe vehicle data. *Transportation Research Part B* 53, 64–81.
+  [IDEAS](https://ideas.repec.org/a/eee/transb/v53y2013icp64-81.html)
+- Wieland, F.-G. et al. (2021). On structural and practical
+  identifiability. *Current Opinion in Systems Biology*. [arXiv:2102.05100](https://arxiv.org/abs/2102.05100)
+- Ban, X., Herring, R., Hao, P. e Bayen, A. (2009). Delay pattern estimation for signalized intersections using
+  sampled travel times. *Transportation Research Record*.
+  [ITS Berkeley](https://its.berkeley.edu/publications/delay-pattern-estimation-signalized-intersections-using-sampled-travel-times)
+- Westgate, B. S., Woodard, D. B., Matteson, D. S. e Henderson, S. G. (2013). Travel time estimation for
+  ambulances using Bayesian data augmentation. *Annals of Applied Statistics*.
+  [arXiv:1312.1873](https://arxiv.org/abs/1312.1873)
