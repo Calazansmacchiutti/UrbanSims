@@ -2083,8 +2083,240 @@
       }
      ],
      "seconds": 17839.3
+    },
+    {
+     "period": "noite",
+     "n_test_cells": 2806,
+     "n_train_cells": 2912,
+     "f_train": 0.4669,
+     "f_dest": 0.3726,
+     "3d": {
+      "tmean": {
+       "median_abs_rel_err": 0.1128,
+       "short_bias": -0.0552,
+       "n_cells": 2806,
+       "n_short_cells": 319
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1254,
+       "short_bias": -0.0153,
+       "n_cells": 2806,
+       "n_short_cells": 319
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.1105,
+       "short_bias": -0.0518,
+       "n_cells": 2806,
+       "n_short_cells": 319
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1207,
+       "short_bias": -0.0162,
+       "n_cells": 2806,
+       "n_short_cells": 319
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.2458,
+       "short_bias": -0.4182,
+       "n_cells": 2806,
+       "n_short_cells": 319
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.2328,
+       "short_bias": -0.3996,
+       "n_cells": 2806,
+       "n_short_cells": 319
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1829,
+       "short_bias": -0.271,
+       "n_cells": 2806,
+       "n_short_cells": 319
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.184,
+       "short_bias": -0.2477,
+       "n_cells": 2806,
+       "n_short_cells": 319
+      }
+     },
+     "3d_params": {
+      "v_expressa_kmh": 38.1,
+      "v_arterial_kmh": 70.0,
+      "v_coletora_kmh": 120.0,
+      "v_local_kmh": 53.0,
+      "semaforo_s_u0": 16.7,
+      "semaforo_s_u1": 23.9,
+      "cruz_s_u0": 0.0,
+      "cruz_s_u1": 2.3,
+      "conv_s": 36.7,
+      "fixo_min_u0": 2.13,
+      "fixo_min_u1": 1.45,
+      "plausibility": {
+       "semaforo_u0": 1.0,
+       "semaforo_u1": 1.0,
+       "cruz_u0": 1.0,
+       "cruz_u1": 1.0,
+       "conv": 0.0,
+       "v_expressa": 1.0,
+       "v_arterial": 0.0,
+       "v_coletora": 0.0,
+       "v_local": 1.0,
+       "all_ok": false
+      },
+      "train_mse": 4.6713
+     },
+     "3f_conjunto_params": {
+      "v_expressa_kmh": 36.1,
+      "v_arterial_kmh": 83.5,
+      "v_coletora_kmh": 120.0,
+      "v_local_kmh": 52.6,
+      "semaforo_s_u0": 23.4,
+      "semaforo_s_u1": 23.4,
+      "cruz_s_u0": 0.0,
+      "cruz_s_u1": 0.0,
+      "conv_s": 33.9,
+      "fixo_min_u0": 1.9,
+      "fixo_min_u1": 1.9,
+      "train_mse": 4.8657
+     },
+     "coef_3d": [
+      1.574065881104721,
+      0.8572428011446969,
+      0.5,
+      1.1318632876845245,
+      0.2790580120635004,
+      0.3977200019408683,
+      0.0,
+      0.03759937585805839,
+      0.6124287769825999,
+      2.1273155737473997,
+      1.4455453039786716
+     ],
+     "coef_3f_conjunto": [
+      1.660923705494634,
+      0.7184769075538958,
+      0.5,
+      1.1403220188737444,
+      0.38957353296999053,
+      0.38957353296999053,
+      4.336808689942018e-19,
+      4.336808689942018e-19,
+      0.5646495008413566,
+      1.9011264111004604,
+      1.9011264111004604
+     ],
+     "history_3d": [
+      {
+       "start": "osm",
+       "iter": 1,
+       "max_rel_change": 2341.0279
+      },
+      {
+       "start": "osm",
+       "iter": 2,
+       "max_rel_change": 0.7377
+      },
+      {
+       "start": "osm",
+       "iter": 3,
+       "max_rel_change": 1.0997
+      },
+      {
+       "start": "osm",
+       "iter": 4,
+       "max_rel_change": 0.2759
+      },
+      {
+       "start": "osm",
+       "iter": 5,
+       "max_rel_change": 0.1058
+      },
+      {
+       "start": "osm",
+       "iter": 6,
+       "max_rel_change": 0.046
+      },
+      {
+       "start": "osm",
+       "iter": 7,
+       "max_rel_change": 0.0515
+      },
+      {
+       "start": "osm",
+       "iter": 8,
+       "max_rel_change": 0.0428
+      },
+      {
+       "start": "osm",
+       "final_mse": 4.6713
+      },
+      {
+       "start": "meio",
+       "iter": 1,
+       "max_rel_change": 1736.7809
+      },
+      {
+       "start": "meio",
+       "iter": 2,
+       "max_rel_change": 10.4909
+      },
+      {
+       "start": "meio",
+       "iter": 3,
+       "max_rel_change": 0.619
+      },
+      {
+       "start": "meio",
+       "iter": 4,
+       "max_rel_change": 0.4448
+      },
+      {
+       "start": "meio",
+       "iter": 5,
+       "max_rel_change": 0.155
+      },
+      {
+       "start": "meio",
+       "iter": 6,
+       "max_rel_change": 0.0187
+      },
+      {
+       "start": "meio",
+       "iter": 7,
+       "max_rel_change": 0.0119
+      },
+      {
+       "start": "meio",
+       "iter": 8,
+       "max_rel_change": 0.0144
+      },
+      {
+       "start": "meio",
+       "final_mse": 4.6734
+      }
+     ],
+     "seconds": 10996.0
     }
-   ]
+   ],
+   "verdict": {
+    "periods_ok": 0,
+    "by_period": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "pass": false
+   },
+   "decides": false
   },
   "Queens": {
    "train": [

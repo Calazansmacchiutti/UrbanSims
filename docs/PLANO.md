@@ -1969,7 +1969,7 @@ zonas vizinhas), e isso vira proposta para o E39. É uma checagem de modelo, nã
 
 | Fase | Entrega | Depende de | Usa viagens de Chicago? |
 | --- | --- | --- | --- |
-| E44k | §23, já rodando | — | não |
+| E44k | §23, rodado (falha) | — | não |
 | E44l | passo E, Overture e T6 | resultado do §23; aprovação deste § | não |
 | E44i | passo B, Mapillary (§22.2) | **token do usuário** | não |
 | E44m | passo F, detector e T5c | passo B; cobertura < 70% em algum destino | não |
