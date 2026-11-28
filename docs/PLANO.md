@@ -2009,7 +2009,7 @@ Decisões do usuário:
   [arXiv:2108.11482](https://arxiv.org/abs/2108.11482) · Huang, J. et al. (2022). DuETA. *KDD*.
   [arXiv:2208.06979](https://arxiv.org/abs/2208.06979)
 
-## 25. Separar o tempo fixo do custo do semáforo: etapas a–d e pipeline (E44n–E44q; PROPOSTA de 28/11/2026, espera aprovação)
+## 25. Separar o tempo fixo do custo do semáforo: etapas a–d e pipeline (E44n–E44q; APROVADO em 28/11/2026)
 
 ### 25.1 Por que
 
@@ -2094,6 +2094,16 @@ rotas, não é refeito:
 - **Gatilho da etapa d.** A etapa d é acionada se a razão de desvio mediana do terço mais ativo diferir da do
   terço menos ativo em mais de 0,10, em pelo menos 2 das 3 dobras. Nesse caso, a rota única está empurrando tempo
   para o termo errado.
+
+**Detalhes fixados em 28/11/2026, antes de rodar:**
+
+- **Agregação nos períodos.** Numa dobra, um parâmetro conta como não identificado se a faixa de 1% passar da
+  metade da faixa plausível em pelo menos 3 dos 5 períodos.
+- **Treino.** O perfil usa só o treino da dobra (dias ímpares dos dois distritos de treino), com as rotas
+  calculadas nos coeficientes finais do 3d daquela dobra e período.
+- **Razão de desvio.** Usa as células de treino da dobra, juntando os 5 períodos. Os terços são do ū da célula,
+  e a razão de cada célula é a distância mediana da TLC dividida pela distância média da rota do modelo nos 20 ×
+  20 pares de cruzamentos amostrados.
 
 **Custo:** 15 rotas (3 dobras × 5 períodos), cerca de 10 a 20 min de CPU cada, e a grade em segundos.
 
