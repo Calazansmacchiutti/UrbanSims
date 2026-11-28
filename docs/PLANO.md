@@ -2128,9 +2128,7 @@ tem:
    - Em cada célula com pelo menos 50 viagens e intervalo interquartil de distância de pelo menos 0,3 km,
      ajusta-se a reta mediana, robusta a viagens atípicas: regressão quantílica em τ = 0,5.
    - Tempo fixo da célula: o intercepto, corrigido para os cruzamentos da rota do modelo.
-   - Tempo fixo da zona: a média, ponderada pelo número de viagens, das células em que ela é origem ou destino,
-     com metade para cada ponta.
-   - Por fim ajusta-se a(u) = a₀(1 − u) + a₁u pelas zonas dos distritos de treino.
+   - Por fim ajusta-se a(ū) = a₀(1 − ū) + a₁ū nas células dos distritos de treino (ver os detalhes abaixo).
 2. **Estágio 2, o resto com o fixo preso.**
    - O §23 é refeito com a(ū) fixado pelo estágio 1.
    - Só ritmo, semáforo, cruzamento e conversão são ajustados.
@@ -2174,9 +2172,12 @@ Se b falhar, segue para c o 3d com priors de engenharia, sem o estágio 1 (varia
   a média da célula, e não o ruído de cada viagem. Fica no lugar dela o limite clássico de erro na variável: a
   regressão inversa (distância contra duração) dá a inclinação do outro extremo. O intercepto é reportado pelos
   dois lados. Só o da regressão direta entra no estágio 2.
-- **Fixo por zona e a(u).** Cada zona precisa de pelo menos 3 células válidas. a₀ e a₁ saem de mínimos
-  quadrados ponderados pelo número de viagens, fixo da zona contra u da zona, só nas zonas dos dois distritos de
-  treino.
+- **a(ū) direto nas células (mudado em 28/11/2026, antes de rodar com dados reais).** O plano previa tirar
+  um fixo por zona e ajustar a reta nas zonas. O teste sintético mostrou que isso é viesado. O fixo de uma célula
+  depende do ū médio da origem e do destino, e a média por zona mistura o u das zonas parceiras. A reta fica
+  achatada: com a₀ = 1,0 e a₁ = 3,0 verdadeiros, o a₀ saiu 1,56. Por isso, a₀ e a₁ saem de mínimos quadrados
+  ponderados pelas viagens, intercepto corrigido da célula contra o ū da célula, só nas células dos dois
+  distritos de treino. É a forma que o próprio modelo usa.
 
 **Custo:** uma leitura das viagens, que é rápida, mais um ajuste do porte do §23: 15 trabalhos, cerca de 1,5 a
 3,5 h de CPU cada, 8 em paralelo, numa noite.
