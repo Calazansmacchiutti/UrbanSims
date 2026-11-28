@@ -69,7 +69,7 @@ def load_city(borough: str) -> dict:
         designs["clf"] = F.PairDesign(P.turn_graph_for(net, fv, p), sampled, pairs)
     zfeat = D.zone_means(fv.arrays, zmap, RESID_COLS)
     return {"net": net, "fv": fv, "cells": cells, "designs": designs, "zfeat": zfeat,
-            "theta_osm": F.osm_speed_theta(net), "place": place}
+            "theta_osm": F.osm_speed_theta(net), "place": place, "zmap": zmap}
 
 
 def design_for(city: dict, level: int) -> F.PairDesign:

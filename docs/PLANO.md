@@ -1754,7 +1754,7 @@ O ciclo é o mesmo do E44: código, teste unitário, execução e verificação,
 - Department for Transport, Average speed and delay on local "A" roads (CGN05).
   [gov.uk](https://www.gov.uk/government/statistical-data-sets/average-speed-and-delay-on-local-a-roads-cgn05)
 
-## 23. Atrito que depende da densidade da zona, testado deixando um distrito de fora (E44k; APROVADO em 27/11/2026)
+## 23. Atrito que depende da densidade da zona, testado deixando um distrito de fora (E44k; APROVADO em 27/11/2026; rodado: Queens passa, Brooklyn falha, **falha**; resultados no fim de `docs/resultados/e44/relatorio.md`)
 
 ### 23.1 Por que
 
