@@ -2009,7 +2009,7 @@ Decisões do usuário:
   [arXiv:2108.11482](https://arxiv.org/abs/2108.11482) · Huang, J. et al. (2022). DuETA. *KDD*.
   [arXiv:2208.06979](https://arxiv.org/abs/2208.06979)
 
-## 25. Separar o tempo fixo do custo do semáforo: etapas a–d e pipeline (E44n–E44q; APROVADO em 28/11/2026; etapa a rodada: nada passa da regra de não identificado, d não é acionada)
+## 25. Separar o tempo fixo do custo do semáforo: etapas a–d e pipeline (E44n–E44q; APROVADO em 28/11/2026; etapa a rodada: nada passa da regra de não identificado, d não é acionada; etapa b falha)
 
 ### 25.1 Por que
 
@@ -2228,6 +2228,54 @@ outras, com índice de atividade e contagem de semáforos (tag do OSM). As viage
 - **Incerteza.** Vem da aproximação de Laplace, a curvatura no ótimo, e dá uma faixa de 80% para cada célula.
 - **Previsão num distrito novo.** Usa só μ, o ū do distrito tirado da camada 1, e a rota com os custos no ū
   médio dele. Nenhuma viagem do destino entra.
+
+**Detalhes da estimação, fixados em 28/11/2026, antes de abrir as viagens do Bronx e de Staten Island:**
+
+- **A etapa b falhou, então segue a variante c′.** O modelo é o 3d do §23, com o fixo a(ū) livre e prior
+  N(1,5 min; 1,5 min).
+- **Estimação em dois níveis (Bayes empírico), no lugar do BVLS aumentado.**
+  1. **Ajuste separado de cada distrito.** Em cada um dos três distritos de treino, o 3d é ajustado sozinho
+     (ponto fixo de rotas + BVLS, como no §23), com a mesma escala u para os três: p10 e p90 das zonas dos três.
+     Isso dá θ_b.
+  2. **Média comum, parâmetro a parâmetro.** A média comum μ_k combina os três θ_bk com o prior, sob o modelo
+     θ_bk ~ N(μ_k, τ_k²). A posterior de μ_k é calculada numa grade de 2.001 pontos, dentro dos limites do
+     parâmetro. A estimativa é a moda e a incerteza é o desvio da posterior.
+
+  O motivo da troca: as células não são viagens independentes, e o peso de até 500 por célula daria aos dados
+  uma precisão falsa. Assim o termo de dados dominaria qualquer prior. A etapa a já mostrou que cada distrito
+  determina bem os seus próprios parâmetros. O que falta saber é quanto eles variam entre distritos, e isso é τ.
+- **Priors em μ:**
+
+  | Parâmetro | Prior |
+  | --- | --- |
+  | Semáforo s₀ e s₁ | lognormal com mediana de 22 s e desvio log de 0,384 (95% entre 10 e 45 s) |
+  | Cruzamento p₀ e p₁ | uniforme em 0–20 s |
+  | Conversão | uniforme em 0–30 s, a faixa do §21.3 |
+  | Ritmo por classe | uniforme entre 8 e 60 km/h |
+  | Fixo a₀ e a₁ | N(1,5; 1,5²) min |
+
+- **τ.** τ_k = λ × largura plausível do parâmetro k. As larguras são 30 s para o semáforo, 20 s para o
+  cruzamento, 30 s para a conversão, 5 min para o fixo e, para o ritmo, a diferença entre os ritmos de 8 e de 60
+  km/h. λ sai da grade {0,05; 0,1; 0,2; 0,4; 0,8} por validação dentro do treino:
+  - para cada distrito de treino deixado de fora, μ é calculado com os outros dois;
+  - prevê-se o treino (dias ímpares) do distrito deixado de fora, com as rotas do próprio θ_b dele (aproximação
+    que evita rotear de novo para cada λ);
+  - vence o λ de menor erro mediano médio.
+- **Previsão do distrito novo.** O ponto é μ, roteado no ū médio do distrito. A faixa de 80% é feita assim:
+  1. sorteiam-se 400 vetores θ ~ N(μ, τ² + var(μ)), cortados nos limites dos parâmetros;
+  2. calcula-se o tempo de cada célula com as rotas de μ;
+  3. a faixa vai dos quantis 10% a 90%.
+- **Controles, como no §23, agora com três distritos.**
+  - **Controle 1:** 3f conjunto nos três distritos de treino.
+  - **Controle 2:** fator único com f das células de treino dos três.
+  - **Teto:** fator recalibrado nos dias ímpares do destino. O único uso das viagens ímpares do destino é este,
+    e ele só é reportado.
+- **Staten Island decide** só se tiver pelo menos 300 células com 20 ou mais viagens, por período, nos dias
+  pares. Se não tiver, é só reportado.
+- **Ordem.**
+  1. Os ajustes separados e o 3f conjunto rodam só com Manhattan, Brooklyn e Queens.
+  2. O commit de congelamento grava os θ_b, os μ, os λ e este critério.
+  3. Só depois as viagens do Bronx e de Staten Island são lidas.
 
 **Treino:** Manhattan, Brooklyn e Queens juntos, dias ímpares, por período.
 **Teste:** dias pares do Bronx (decide) e de Staten Island (decide se tiver pelo menos 300 células por período
