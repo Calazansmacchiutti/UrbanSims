@@ -478,3 +478,75 @@ Os parâmetros aprendidos (3d, por dobra):
 Cada período custa de 1,6 a 3,8 h de CPU, porque o ponto fixo de rotas roda nos dois distritos de treino, para
 dois modelos e dois pontos de partida. As 15 execuções rodaram em paralelo. O lançador foi encerrado duas vezes
 pelo Claude Code por falta de memória, e os processos já iniciados continuaram.
+
+---
+
+# PLANO §24.2, passo E: o índice de atividade do OSM transfere? (T6, 27/11/2026)
+
+**Método.** O Overture Places junta lugares da Meta, da Microsoft e da Foursquare, sem dados do OSM. Por isso
+serve de régua independente da completude do OSM. Em cada cidade, os lugares das três categorias do índice
+(tabela fixada no §24.2 antes de contar) foram contados a até 250 m de cada cruzamento, como já se faz com o
+OSM, e as duas contagens foram comparadas.
+
+- **Correlação.** Pergunta se o OSM ordena bem as zonas de Nova York, das mais às menos ativas.
+- **Razão k.** É a mediana de OSM / Overture por cruzamento. Pergunta se o OSM de outra cidade é tão completo
+  quanto o de Nova York.
+
+Release 2026-11-18.0, com confiança ≥ 0,5 e só lugares abertos. Nenhuma viagem foi lida.
+
+| Cidade | Lugares do Overture no retângulo | Mediana por cruzamento, OSM / Overture | k | k / k_NY | Veredito |
+| --- | --- | --- | --- | --- | --- |
+| Manhattan | 323.590 | 42 / 170 | 0,190 | | correlação nas zonas 0,889 |
+| Brooklyn | 216.787 | 8 / 41 | 0,231 | | correlação 0,800 |
+| Queens | 197.108 | 3 / 13 | 0,310 | | correlação 0,859 |
+| **Nova York (juntos)** | | | **0,255** | 1 | **correlação 0,897: passa (≥ 0,8)** |
+| Chicago | 249.289 | 2 / 10 | 0,185 | **0,73** | **falha** (fora de ±25%) |
+| Westminster | 162.648 | 67 / 247 | 0,243 | 0,95 | **passa** |
+| Cachoeirinha | 8.538 | 0 / 15 | 0,000 | 0,00 | **falha** |
+
+O k por categoria (mesma regra, cruzamentos com pelo menos 10 lugares da categoria no Overture):
+
+| Cidade | comércio | alimentação | escritório |
+| --- | --- | --- | --- |
+| Manhattan | 0,31 | 0,34 | 0,012 |
+| Brooklyn | 0,36 | 0,39 | 0,042 |
+| Queens | 0,50 | 0,39 | 0,040 |
+| Chicago | 0,26 | 0,40 | 0,008 |
+| Westminster | 0,43 | 0,47 | 0,063 |
+| Cachoeirinha | 0 | 0 | 0 |
+
+## Leitura
+
+1. **Em Nova York o índice do OSM ordena bem as zonas.** A correlação com o Overture é de 0,90 nos três
+   distritos juntos. O §23 não foi enganado por um índice ruim dentro de Nova York.
+2. **O OSM de Chicago é menos completo que o de Nova York.** O k sai 27% abaixo, logo além do limite de 25%.
+   O problema está no comércio (0,26 contra 0,31–0,50 em Nova York). A alimentação está igual (0,40). A
+   comparação justa é com Queens, que tem densidade parecida (mediana de 13 lugares do Overture por cruzamento,
+   contra 10 em Chicago): lá o k é 0,31, então Chicago fica cerca de 40% abaixo. Era o risco escrito no §21 e no
+   §23. Com o índice do OSM, Chicago pareceria menos ativa do que é, e um modelo com atividade preveria viagens
+   rápidas demais.
+3. **Westminster passa.** Lá o OSM é tão completo quanto em Nova York.
+4. **Em Cachoeirinha, o OSM quase não tem POIs** (mediana zero por cruzamento). Qualquer índice tirado dele vale
+   zero lá. O Overture tem 8,5 mil lugares na cidade e é a única fonte usável.
+5. **O componente "escritório" do OSM é quase vazio em toda parte** (k de 0,01 a 0,06). No Overture,
+   "serviços profissionais" inclui muitos negócios sem sala comercial. Na prática, o índice do §23 foi feito de
+   comércio e alimentação.
+6. **O k varia dentro de Nova York com a densidade** (0,19 em Manhattan, 0,31 em Queens). A régua não é
+   perfeitamente proporcional, então um k único por cidade é uma aproximação. Isso pesa a favor da saída (a)
+   do §24.2.
+
+## O que isso decide
+
+- **O T6 passa em Nova York e em Westminster, e falha em Chicago e Cachoeirinha.**
+- **Pela regra do §24.2:** se um índice de atividade for usado fora de Nova York, ele tem de vir do Overture em
+  todas as cidades (saída a), não do OSM corrigido por k (saída b). O item 6 mostra que um k único não basta, e
+  Cachoeirinha não tem o que corrigir.
+- **Para o candidato atual do E47, o 3f ajustado em vários distritos (§23), o T6 não pesa.** Esse modelo não usa
+  índice de atividade. O T6 só volta a importar se uma variante com atividade for registrada e testada num
+  distrito novo, e aí já com o índice do Overture.
+- **Também vale para o classificador de semáforo** (E44, nível 4): ele usa as contagens de POIs do OSM como
+  variáveis. O baixo k de Chicago é mais um motivo para a correção estatística ter falhado (passo C), e reforça
+  o Mapillary (passo B).
+
+Atribuição: Overture Maps Foundation, Places 2026-11-18.0 (CDLA-Permissive-2.0 / Apache-2.0). O projeto guarda
+só contagens agregadas.

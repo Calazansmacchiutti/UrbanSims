@@ -1,0 +1,273 @@
+{
+ "release": "2026-11-18.0",
+ "attribution": "Overture Maps Foundation, Places 2026-11-18.0 (CDLA-Permissive-2.0 / Apache-2.0)",
+ "cities": {
+  "nyc-manhattan": {
+   "n_places_bbox": 323590,
+   "n_places_kept": {
+    "comercio": 35769,
+    "alimentacao": 29510,
+    "escritorio": 70631
+   },
+   "n_nodes": 3664,
+   "median_per_node_r250": {
+    "osm": {
+     "comercio": 19.0,
+     "alimentacao": 17.0,
+     "escritorio": 1.0,
+     "total": 42.0
+    },
+    "overture": {
+     "comercio": 58.0,
+     "alimentacao": 50.0,
+     "escritorio": 52.0,
+     "total": 170.0
+    }
+   },
+   "k": {
+    "k": 0.19035594035594033,
+    "n_nodes": 3486
+   },
+   "k_by_category": {
+    "comercio": {
+     "k": 0.3088235294117647,
+     "n_nodes": 3163
+    },
+    "alimentacao": {
+     "k": 0.3380281690140845,
+     "n_nodes": 3173
+    },
+    "escritorio": {
+     "k": 0.012048192771084338,
+     "n_nodes": 3248
+    }
+   },
+   "zone_corr": 0.889,
+   "n_zones": 65
+  },
+  "nyc-brooklyn": {
+   "n_places_bbox": 216787,
+   "n_places_kept": {
+    "comercio": 30663,
+    "alimentacao": 24590,
+    "escritorio": 39533
+   },
+   "n_nodes": 10046,
+   "median_per_node_r250": {
+    "osm": {
+     "comercio": 5.0,
+     "alimentacao": 2.0,
+     "escritorio": 0.0,
+     "total": 8.0
+    },
+    "overture": {
+     "comercio": 17.0,
+     "alimentacao": 9.0,
+     "escritorio": 12.0,
+     "total": 41.0
+    }
+   },
+   "k": {
+    "k": 0.23076923076923078,
+    "n_nodes": 8542
+   },
+   "k_by_category": {
+    "comercio": {
+     "k": 0.3584905660377358,
+     "n_nodes": 6795
+    },
+    "alimentacao": {
+     "k": 0.38461538461538464,
+     "n_nodes": 4940
+    },
+    "escritorio": {
+     "k": 0.04225352112676056,
+     "n_nodes": 5712
+    }
+   },
+   "zone_corr": 0.8,
+   "n_zones": 61
+  },
+  "nyc-queens": {
+   "n_places_bbox": 197108,
+   "n_places_kept": {
+    "comercio": 30363,
+    "alimentacao": 21442,
+    "escritorio": 27460
+   },
+   "n_nodes": 17009,
+   "median_per_node_r250": {
+    "osm": {
+     "comercio": 2.0,
+     "alimentacao": 1.0,
+     "escritorio": 0.0,
+     "total": 3.0
+    },
+    "overture": {
+     "comercio": 5.0,
+     "alimentacao": 3.0,
+     "escritorio": 4.0,
+     "total": 13.0
+    }
+   },
+   "k": {
+    "k": 0.3103448275862069,
+    "n_nodes": 9485
+   },
+   "k_by_category": {
+    "comercio": {
+     "k": 0.5,
+     "n_nodes": 6025
+    },
+    "alimentacao": {
+     "k": 0.38461538461538464,
+     "n_nodes": 4852
+    },
+    "escritorio": {
+     "k": 0.04,
+     "n_nodes": 5233
+    }
+   },
+   "zone_corr": 0.859,
+   "n_zones": 69
+  },
+  "chicago-il": {
+   "n_places_bbox": 249289,
+   "n_places_kept": {
+    "comercio": 24934,
+    "alimentacao": 18624,
+    "escritorio": 41445
+   },
+   "n_nodes": 24516,
+   "median_per_node_r250": {
+    "osm": {
+     "comercio": 1.0,
+     "alimentacao": 0.0,
+     "escritorio": 0.0,
+     "total": 2.0
+    },
+    "overture": {
+     "comercio": 4.0,
+     "alimentacao": 2.0,
+     "escritorio": 3.0,
+     "total": 10.0
+    }
+   },
+   "k": {
+    "k": 0.18518518518518517,
+    "n_nodes": 12685
+   },
+   "k_by_category": {
+    "comercio": {
+     "k": 0.2631578947368421,
+     "n_nodes": 6814
+    },
+    "alimentacao": {
+     "k": 0.4,
+     "n_nodes": 5042
+    },
+    "escritorio": {
+     "k": 0.008288639687957094,
+     "n_nodes": 6713
+    }
+   },
+   "k_over_k_ny": 0.726,
+   "pass": false
+  },
+  "london-westminster": {
+   "n_places_bbox": 162648,
+   "n_places_kept": {
+    "comercio": 22191,
+    "alimentacao": 14936,
+    "escritorio": 48835
+   },
+   "n_nodes": 2041,
+   "median_per_node_r250": {
+    "osm": {
+     "comercio": 30.0,
+     "alimentacao": 21.0,
+     "escritorio": 10.0,
+     "total": 67.0
+    },
+    "overture": {
+     "comercio": 68.0,
+     "alimentacao": 48.0,
+     "escritorio": 118.0,
+     "total": 247.0
+    }
+   },
+   "k": {
+    "k": 0.24298448819521618,
+    "n_nodes": 2038
+   },
+   "k_by_category": {
+    "comercio": {
+     "k": 0.42857142857142855,
+     "n_nodes": 1910
+    },
+    "alimentacao": {
+     "k": 0.4666666666666667,
+     "n_nodes": 1809
+    },
+    "escritorio": {
+     "k": 0.06293706293706294,
+     "n_nodes": 2013
+    }
+   },
+   "k_over_k_ny": 0.953,
+   "pass": true
+  },
+  "cachoeirinha-rs": {
+   "n_places_bbox": 8538,
+   "n_places_kept": {
+    "comercio": 2111,
+    "alimentacao": 592,
+    "escritorio": 880
+   },
+   "n_nodes": 2065,
+   "median_per_node_r250": {
+    "osm": {
+     "comercio": 0.0,
+     "alimentacao": 0.0,
+     "escritorio": 0.0,
+     "total": 0.0
+    },
+    "overture": {
+     "comercio": 9.0,
+     "alimentacao": 3.0,
+     "escritorio": 3.0,
+     "total": 15.0
+    }
+   },
+   "k": {
+    "k": 0.0,
+    "n_nodes": 1429
+   },
+   "k_by_category": {
+    "comercio": {
+     "k": 0.0,
+     "n_nodes": 984
+    },
+    "alimentacao": {
+     "k": 0.0,
+     "n_nodes": 210
+    },
+    "escritorio": {
+     "k": 0.0,
+     "n_nodes": 206
+    }
+   },
+   "k_over_k_ny": 0.0,
+   "pass": false
+  }
+ },
+ "nyc": {
+  "zone_corr_pooled": 0.897,
+  "n_zones": 195,
+  "k": {
+   "k": 0.2549019607843137,
+   "n_nodes": 21513
+  },
+  "corr_ok": true
+ }
+}
