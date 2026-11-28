@@ -376,10 +376,9 @@ Erro mediano, com o viés nas curtas entre parênteses:
 
 # PLANO §23: atrito dependente da atividade da zona (E44k, 27/11/2026)
 
-O critério foi registrado no §23 antes de rodar. **Resultado parcial.** Brooklyn tem 4 de 5 períodos prontos
-(falta a manhã) e Queens está completa. A dobra de Manhattan está rodando, mas não decide, porque é
-extrapolação. O veredito já está fechado: Brooklyn falhou em todos os 4 períodos prontos e não chega mais a 4 de
-5. Nenhuma viagem de Chicago foi usada.
+O critério foi registrado no §23 antes de rodar. Brooklyn e Queens estão completas. A dobra de Manhattan
+tem 4 de 5 períodos (a noite ainda roda) e não decide, porque é extrapolação. Nenhuma viagem de Chicago foi
+usada.
 
 ## O método, em uma frase
 
@@ -399,7 +398,7 @@ critério: erro ≤ 15%, curtas a ±10% e erro menor que os dois controles.
 | Deixado de fora · período | 3d | Controle 1: 3f conjunto | Controle 2: fator do treino | Referência: 3f só de Manhattan | Teto: fator recalibrado no destino |
 | --- | --- | --- | --- | --- | --- |
 | Brooklyn · madrugada | 11,8 (+7) | 10,9 (+8) | 10,4 (−15) | 9,6 (+17) | 10,4 (−14) |
-| Brooklyn · manhã | rodando | | | | |
+| Brooklyn · manhã | 18,7 (+0) | 13,5 (+11) | 13,4 (−17) | 14,1 (+16) | 12,9 (−13) |
 | Brooklyn · meio-dia | 15,8 (+6) | 11,7 (+16) | 13,9 (−19) | 15,4 (+19) | 13,6 (−17) |
 | Brooklyn · tarde | 19,5 (−4) | 11,8 (+13) | 13,5 (−13) | 14,7 (+17) | 13,5 (−12) |
 | Brooklyn · noite | 13,0 (+11) | 10,2 (+18) | 10,8 (−14) | 18,2 (+26) | 10,7 (−13) |
@@ -410,7 +409,7 @@ critério: erro ≤ 15%, curtas a ±10% e erro menor que os dois controles.
 | Queens · noite | 10,4 (+3) | 10,1 (+8) | 31,7 (+12) | 22,8 (+35) | 11,7 (−14) |
 
 - **Queens passa**, com 4 de 5 períodos. Na noite, o 3d perde para o controle 1 por 0,3 ponto.
-- **Brooklyn falha**, com 0 de 4.
+- **Brooklyn falha**, com 0 de 5.
 - **O E44k falha**: o §23.4 pede os dois distritos.
 
 Os parâmetros aprendidos (3d, por dobra):
@@ -421,46 +420,56 @@ Os parâmetros aprendidos (3d, por dobra):
 | Brooklyn fora · meio-dia | 4,4 → 23,2 | 0,78 → 5,67 | 29,5 e 3,60 |
 | Brooklyn fora · tarde | 3,1 → 15,0 | 0,79 → 4,80 | 21,9 e 3,37 |
 | Brooklyn fora · noite | 4,0 → 13,5 | 1,23 → 4,10 | 17,5 e 3,34 |
+| Brooklyn fora · manhã | 2,0 → 11,8 | 1,02 → 4,74 | 17,0 e 3,62 |
 | Queens fora · madrugada | 9,5 → 5,4 | 0,38 → 2,75 | 7,4 e 1,84 |
 | Queens fora · manhã | 14,6 → 8,2 | −1,23 → 4,43 | 13,8 e 2,04 |
 | Queens fora · meio-dia | 15,3 → 18,4 | −0,99 → 4,82 | 22,6 e 2,18 |
 | Queens fora · tarde | 14,0 → 12,9 | −0,92 → 4,21 | 17,9 e 2,36 |
 | Queens fora · noite | 11,3 → 10,2 | −0,32 → 3,66 | 13,2 e 2,38 |
 
+**Dobra de Manhattan** (só reportada; treino em Brooklyn e Queens, Manhattan com ū = 1,04, fora da faixa):
+
+| Período | 3d | Controle 1: 3f conjunto | Controle 2: fator do treino | Teto | semáforo u = 0 → u = 1 (s) | fixo u = 0 → u = 1 (min) |
+| --- | --- | --- | --- | --- | --- | --- |
+| madrugada | 13,4 (−7) | 12,0 (−1) | 17,2 (−34) | 14,9 (−25) | 12,0 → 17,8 | 2,54 → 1,02 |
+| manhã | 14,4 (−2) | 13,1 (−2) | 23,2 (−38) | 16,5 (−23) | 19,0 → 33,1 | 1,63 → 0,07 |
+| meio-dia | 14,3 (−10) | 15,5 (−15) | 33,3 (−50) | 23,1 (−28) | 24,1 → 33,6 | 1,30 → 1,13 |
+| tarde | 12,7 (−3) | 12,1 (−6) | 24,3 (−41) | 18,1 (−25) | 23,2 → 30,7 | 0,94 → 1,06 |
+| noite | rodando | | | | | |
+
 ## Leitura
 
-1. **O tempo fixo cresce com a atividade nas duas dobras e em todos os períodos.** Vai de perto de 1 min numa
-   zona pouco ativa a 4–5 min numa muito ativa. Essa parte da hipótese se confirma, e com estabilidade. É o que
-   faz o viés das curtas cair: em Brooklyn, de +13–18% (controle 1) para −4 a +11%; em Queens, para perto de
-   zero.
-2. **O custo do semáforo não é estável.** Na dobra de Brooklyn (treino em Manhattan e Queens), ele sobe com a
-   atividade (de 3–4 s para 13–23 s). Na de Queens (treino em Manhattan e Brooklyn), fica parado ou cai. Um
-   efeito físico teria o mesmo sinal nas duas dobras. A conclusão é que o semáforo e o fixo dividem a mesma
-   informação: em zonas ativas há mais semáforos por km, e o ajuste reparte o tempo entre os dois termos de
-   jeitos diferentes conforme os distritos de treino.
-3. **Por que Brooklyn falha.** Treinado em Manhattan (muito ativa) e Queens (pouco ativa), o modelo põe quase
-   todo o efeito em semáforo caro nas zonas ativas. Brooklyn está no meio da escala (ū = 0,43), mas tem muitos
-   semáforos. Assim, as viagens médias e longas de Brooklyn somam semáforo demais e o erro mediano sobe, mesmo
-   com as curtas corrigidas (por exemplo, à tarde: viés −4%, mas erro de 19,5%).
-4. **O fixo negativo da dobra de Queens** (−1,2 a −0,3 min em u = 0) não tem sentido físico. Ele aparece porque
-   Queens fica perto do fim da escala, com ū médio de 0,09. O modelo acerta Queens com um fixo efetivo de cerca
-   de 0 a 0,6 min, mas o extremo u = 0 é extrapolação da reta.
-5. **Treinar em dois distritos já ajuda, mesmo sem densidade.** O controle 1 bate o 3f só de Manhattan em 8 dos
-   9 períodos, e em Brooklyn fica perto do teto, que é o fator recalibrado com as viagens do próprio destino.
-   Esse é o resultado mais robusto do §23: **o que transfere melhor é o modelo ajustado em vários distritos**,
-   não o de um distrito só.
-6. **O controle 2** (fator único sem viagens do destino) vai mal em Queens (21–42%) porque o fator vem de
-   Manhattan e Brooklyn, mais lentos. É o mesmo problema da escala única do passo A.
+1. **A atividade explica o viés das viagens curtas.** Nas três dobras, o 3d deixa o viés das curtas perto de
+   zero ou menor que o do controle 1: Brooklyn de +11–18% para −4 a +11%, Queens para −4 a +9%, Manhattan para
+   −2 a −10%. Essa parte da hipótese se confirma.
+2. **Mas o modelo não sabe onde pôr o efeito.** Nas dobras de Brooklyn e Queens, o que cresce com a atividade é
+   o **tempo fixo**, de cerca de 1 min para 4–5 min. Na dobra de Manhattan, o fixo fica parado ou cai, e quem
+   cresce é o **semáforo**, de 12–24 s para 18–34 s. Na dobra de Brooklyn os dois crescem juntos. Um efeito
+   físico teria a mesma forma em todas as dobras. A conclusão é que fixo e semáforo carregam a mesma informação
+   (zonas ativas têm mais semáforos por km e viagens mais curtas), e o ajuste reparte o tempo entre os dois
+   conforme os distritos de treino. **Os parâmetros não são identificados separadamente.**
+3. **Por que Brooklyn falha.** Treinado em Manhattan (muito ativa) e Queens (pouco ativa), o modelo põe parte
+   do efeito em semáforo caro nas zonas ativas. Brooklyn tem muitos semáforos e está no meio da escala (ū =
+   0,43). Assim, as viagens médias e longas somam semáforo demais e o erro mediano sobe, mesmo com as curtas
+   corrigidas (à tarde: viés −4%, mas erro de 19,5%).
+4. **O fixo negativo da dobra de Queens** (−1,2 a −0,3 min em u = 0) não tem sentido físico. Queens fica perto
+   do fim da escala (ū médio de 0,09), e o extremo u = 0 é extrapolação da reta. O fixo efetivo em Queens fica
+   entre 0 e 0,6 min.
+5. **Treinar em dois distritos já ajuda, mesmo sem densidade.** O controle 1 bate o 3f só de Manhattan em 9 dos
+   10 períodos de Brooklyn e Queens. Em Brooklyn, fica perto do teto, o fator recalibrado com as viagens do
+   próprio destino. Na dobra de Manhattan, ele faz 12–15,5% sem ter visto Manhattan. Esse é o resultado mais
+   robusto do §23: **o que transfere melhor é o modelo ajustado em vários distritos**, não o de um só.
+6. **O controle 2** (fator único sem viagens do destino) vai mal fora do treino (21–42% em Queens, 17–33% em
+   Manhattan). É o mesmo problema da escala única do passo A.
 
 ## O que isso decide
 
 - **O 3d, como registrado, não vai para o E47.**
-- **O fixo dependente da atividade é a parte que se sustenta.** Uma variante só com o fixo variando, e o
-  semáforo único, tiraria a confusão do item 2. É a próxima pergunta natural, mas **não foi registrada**: o
-  resultado acima já a sugere, então ela precisa de outro teste para não ser ajustada aos mesmos dados. O teste
-  limpo seria um quarto distrito (o Bronx, cuja rede ainda não foi baixada) ou Chicago no E47.
+- **Uma variante só com o fixo variando não está justificada.** A dobra de Manhattan mostra que o efeito também
+  pode ir para o semáforo. Escolher o fixo agora seria ajustar a forma aos mesmos dados. Qualquer variante
+  precisa de um distrito novo para o teste (o Bronx, cuja rede ainda não foi baixada) e de registro antes.
 - **O controle 1 (3f conjunto) é o melhor candidato transferível hoje.** Ele não muda o modelo, só treina em
-  mais lugares.
+  mais lugares. Para o E47, a proposta natural é treinar o 3f nos três distritos juntos.
 - **O risco do índice continua** (§24.2, passo E): se o OSM de Chicago tem menos POIs, ū sai baixo. Isso vale
   para qualquer variante que use a atividade.
 
