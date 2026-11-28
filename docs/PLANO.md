@@ -1849,7 +1849,7 @@ flowchart LR
 | --- | --- | --- |
 | E44k | índice de atividade, nível 3d, três dobras, controles, relatório | não |
 
-## 24. Ferramentas novas: pesquisa no Hugging Face e onde cada uma entra (PROPOSTA, aguarda aprovação; pesquisa de 27/11/2026)
+## 24. Ferramentas novas: pesquisa no Hugging Face e onde cada uma entra (APROVADO em 27/11/2026; pesquisa de 27/11/2026)
 
 ### 24.1 O que se procurou e o que se achou
 
@@ -1901,6 +1901,29 @@ Nenhuma viagem de Chicago é usada. O Overture não tem dado de viagem, então f
 
 **Depende de:** o resultado do §23. Se o 3d falhar, o T6 ainda vale como diagnóstico da camada 1 para o E47,
 mas perde urgência.
+
+**Detalhes do T6, fixados em 27/11/2026 antes de qualquer contagem.** Só se olharam os nomes da taxonomia do
+Overture, não as contagens.
+
+- **Versão e filtros.** Overture Places `2026-11-18.0`. Entram só os lugares com `confidence ≥ 0,5` e
+  `operating_status` igual a `open` ou vazio. A área é o retângulo dos cruzamentos da rede com folga de 0,5 km,
+  a mesma das feições do OSM.
+- **Tabela de categorias** (`taxonomy.hierarchy`, nível 1 / nível 2), espelhando as tags do E42:
+
+  | Índice | OSM (E42) | Overture |
+  | --- | --- | --- |
+  | comércio | `shop=*` | `shopping` (todos os subníveis) + `lifestyle_services / personal_or_beauty_service` (no OSM, cabeleireiro e salão são `shop`) |
+  | alimentação | `amenity` = restaurant, cafe, bar, fast_food, pub | `food_and_drink` (todos: restaurant, casual_eatery, alcoholic_beverage_venue, non_alcoholic_beverage_venue) |
+  | escritório | `office=*` | `services_and_business` com subnível corporate_or_business_office, financial_service, legal_service, professional_service, real_estate_service, media_service, design_service, technical_service, b2b_service ou telecommunications_service, mais o nível 1 `real_estate_service` |
+
+- **Contagem.** É a mesma do índice: lugares das três categorias num raio de 250 m de cada cruzamento.
+- **Correlação.** É a de Pearson entre z_OSM e z_Overture nas zonas da TLC dos três distritos juntos (195
+  zonas), com z = log(1 + média da contagem nos cruzamentos da zona). Também se reporta por distrito.
+- **Razão de completude k,** no nível do cruzamento, para não depender de zonas que só Nova York tem:
+  k = mediana, nos cruzamentos com pelo menos 10 lugares do Overture em 250 m, de (contagem OSM / contagem
+  Overture). O k de Nova York junta os três distritos. Passa a cidade de destino com |k_cidade / k_NY − 1| ≤ 0,25.
+- **Destinos:** Chicago, Westminster e Cachoeirinha. Cada um é julgado à parte, e o T6 passa no destino que
+  passar.
 
 ### 24.3 Passo F (E44m): detector de semáforo em imagem de rua, só onde o Mapillary não cobre
 
