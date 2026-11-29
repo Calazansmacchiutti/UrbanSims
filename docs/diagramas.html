@@ -264,6 +264,140 @@ flowchart TD
     B --&gt; R[&quot;N* por comportamento&quot;]
     R --&gt; A[&quot;Preço da anarquia =&lt;br/&gt;N* motorista autônomo / N* plataforma&quot;]
 </pre>
+<h2>PERCURSO.md · 1. A pergunta e as quatro fases</h2>
+<pre class="mermaid">
+flowchart TD
+    Q([&quot;Qual a menor frota N* que atende&lt;br/&gt;um cenário, com IC?&quot;])
+    Q --&gt; A[&quot;Fase A · cidade sintética&lt;br/&gt;E0–E27, §1–§13&quot;]:::ok
+    A --&gt; B[&quot;Fase B · rede real e&lt;br/&gt;Manhattan, 1ª rodada&lt;br/&gt;E28–E38, §14–§17&quot;]:::fail
+    B --&gt; C[&quot;Fase C · aprender o atrito&lt;br/&gt;da cidade no grafo&lt;br/&gt;E42–E44, §20–§26&quot;]:::mid
+    C --&gt; D[&quot;Fase D · o motor recebe&lt;br/&gt;o atrito: E45, §27&quot;]:::mid
+    D --&gt; E[&quot;E46 Manhattan, 2ª rodada&lt;br/&gt;E47 Chicago, teste lacrado&lt;br/&gt;E48 demanda por máxima entropia&quot;]:::todo
+    A -. &quot;lateral&quot; .-&gt; L[&quot;E39 Cox na demanda ✓&lt;br/&gt;E41 painel ✓&lt;br/&gt;E40 quântico: só radar&quot;]:::ok
+
+    classDef ok fill:#d8f0dd,stroke:#2f9e57
+    classDef mid fill:#fdf0d5,stroke:#c9871f
+    classDef fail fill:#f8d7d7,stroke:#d23c3c
+    classDef todo fill:#eeeeee,stroke:#999999
+</pre>
+<h2>PERCURSO.md · 2. Fase A: a cidade sintética (§1–§13)</h2>
+<pre class="mermaid">
+flowchart TD
+    A0[&quot;E0–E10 motor, réplicas, verificação V1–V5&lt;br/&gt;N* = 113 [111, 116] no base&quot;]:::ok
+    A0 --&gt; A1[&quot;E11–E15 motorista como agente&lt;br/&gt;reposicionar corta 29% da frota&lt;br/&gt;(111 → 79)&quot;]:::ok
+    A1 --&gt; A2[&quot;E16–E19 plataforma mais esperta&lt;br/&gt;v2 = 75, motorista + histórico = 75&quot;]:::ok
+    A2 --&gt; A3[&quot;E20–E23 A/B pareado com controle&lt;br/&gt;embaralhado, 4 desenhos&quot;]:::ok
+    A3 --&gt; Q1[&quot;v2 ganha da E15?&lt;br/&gt;passa em 3 de 4&quot;]:::ok
+    A3 --&gt; Q2[&quot;previsão rende?&lt;br/&gt;só para a plataforma no base&quot;]:::mid
+    A3 --&gt; Q3[&quot;coordenar rende?&lt;br/&gt;inconclusivo, IC 0 a +2,7%&quot;]:::mid
+    A3 --&gt; A4[&quot;E24–E27 previsão que esquece&lt;br/&gt;e motorista que recusa&quot;]
+    A4 --&gt; R1[&quot;recente corrige a demanda que anda&lt;br/&gt;mas não passa a não inferioridade&quot;]:::mid
+    A4 --&gt; R2[&quot;recusar buscas longas&lt;br/&gt;REDUZ a frota (sentido oposto)&lt;br/&gt;achado a confirmar&quot;]:::mid
+
+    classDef ok fill:#d8f0dd,stroke:#2f9e57
+    classDef mid fill:#fdf0d5,stroke:#c9871f
+    classDef fail fill:#f8d7d7,stroke:#d23c3c
+    classDef todo fill:#eeeeee,stroke:#999999
+</pre>
+<h2>PERCURSO.md · 3. Fase B: a primeira cidade real e Manhattan, 1ª rodada (§14–§17)</h2>
+<pre class="mermaid">
+flowchart TD
+    B0[&quot;E28–E32 rede OSM versionada por hash&lt;br/&gt;Cachoeirinha: N* 17 → 14–15&quot;]:::ok
+    B0 --&gt; B0a[&quot;frota pequena: efeito mínimo de 1%&lt;br/&gt;não discrimina nada&quot;]:::mid
+    B0 --&gt; B1[&quot;E33–E38 validação em Manhattan&lt;br/&gt;contra a TLC (Uber e Lyft)&quot;]
+    B1 --&gt; BC[&quot;C tempo de viagem: 16,2%&lt;br/&gt;(critério 10%)&quot;]:::fail
+    B1 --&gt; BA[&quot;A padrão espacial: Spearman −0,36&lt;br/&gt;(critério 0,7)&quot;]:::fail
+    B1 --&gt; BB[&quot;B forma p90/mediana: 1,42 vs 2,33&quot;]:::fail
+    B1 --&gt; BD[&quot;D Lei de Little: passa, trivial&lt;br/&gt;(todos os carros ocupados)&quot;]:::mid
+    B1 --&gt; BX[&quot;fora da amostra: 47,7 min vs 4,0 min&quot;]:::fail
+    BC &amp; BA &amp; BB &amp; BX --&gt; DG{{&quot;Diagnóstico (§17)&quot;}}
+    DG --&gt; D1[&quot;1 · calibração na beira&lt;br/&gt;da saturação&quot;]
+    DG --&gt; D2[&quot;2 · faltam peças na espera:&lt;br/&gt;aceite, embarque&quot;]
+    DG --&gt; D3[&quot;3 · viagens curtas 42% rápidas:&lt;br/&gt;falta custo fixo e de cruzamento&quot;]
+    DG --&gt; D4[&quot;4 · Manhattan não é fechada:&lt;br/&gt;3.082 carros entram, 4.601 saem&quot;]
+
+    classDef ok fill:#d8f0dd,stroke:#2f9e57
+    classDef mid fill:#fdf0d5,stroke:#c9871f
+    classDef fail fill:#f8d7d7,stroke:#d23c3c
+    classDef todo fill:#eeeeee,stroke:#999999
+</pre>
+<h2>PERCURSO.md · 4. Fase C: aprender o atrito (§20–§26)</h2>
+<pre class="mermaid">
+flowchart TD
+    C0[&quot;E42 feições do OSM por cruzamento&lt;br/&gt;E43 decomposição da TLC&quot;]:::ok
+    C0 --&gt; C1[&quot;E44 · 3f: ritmo por via + semáforo&lt;br/&gt;+ cruzamento + conversão + fixo&quot;]
+    C1 --&gt; T1[&quot;T1 Manhattan: 10,1% linear&lt;br/&gt;5,4% com resíduo&quot;]:::ok
+    C1 --&gt; T2[&quot;T2 → Brooklyn e Queens&lt;br/&gt;curtas +16% a +35%&quot;]:::fail
+    C1 --&gt; T4[&quot;T4 embarque por local&lt;br/&gt;perde para o p90 global&quot;]:::fail
+    C1 --&gt; T5[&quot;T5 classificador de semáforo&lt;br/&gt;precisão 0,62&quot;]:::fail
+
+    T2 --&gt; PA[&quot;Passo A · escala pela&lt;br/&gt;velocidade oficial: 1 de 5&quot;]:::fail
+    T2 --&gt; K[&quot;§23 · atrito pela atividade&lt;br/&gt;da zona (3d): Queens ok, Brooklyn não&quot;]:::fail
+    K --&gt; E6[&quot;§24 · índice de atividade:&lt;br/&gt;T6 OSM vs Overture&lt;br/&gt;NY e Londres ok, Chicago não&quot;]:::mid
+    K --&gt; S25[&quot;§25 · separar fixo de semáforo&quot;]
+    S25 --&gt; S25a[&quot;a · perfil: dobras discordam&quot;]:::mid
+    S25 --&gt; S25b[&quot;b · fixo pela distância&quot;]:::fail
+    S25 --&gt; S25c[&quot;c · hierárquico, Bronx 1 de 5&quot;]:::fail
+    S25 --&gt; S25d[&quot;d · rota probabilística&lt;br/&gt;não acionada&quot;]:::todo
+    K --&gt; CJ[&quot;controle 1 · 3f conjunto&lt;br/&gt;treinado em vários distritos&quot;]:::ok
+    CJ --&gt; R[&quot;§26 · 3f conjunto, 5 distritos&lt;br/&gt;erro 8–15% em cada um&quot;]:::ok
+
+    T4 --&gt; PD[&quot;Passo D · por empresa:&lt;br/&gt;Uber p90 é censura em 2 min&lt;br/&gt;Lyft p50 transfere&quot;]:::mid
+    PD --&gt; BL[&quot;embarque = mediana local&lt;br/&gt;+ forma da Lyft&quot;]:::ok
+
+    T5 --&gt; PC[&quot;Passo C · taxa de base (EM)&lt;br/&gt;falha: muda o conceito&quot;]:::fail
+    T5 --&gt; PB[&quot;Passo B · Mapillary&lt;br/&gt;espera o token&quot;]:::todo
+    PB --&gt; PF[&quot;Passo F · detector em imagem&quot;]:::todo
+
+    classDef ok fill:#d8f0dd,stroke:#2f9e57
+    classDef mid fill:#fdf0d5,stroke:#c9871f
+    classDef fail fill:#f8d7d7,stroke:#d23c3c
+    classDef todo fill:#eeeeee,stroke:#999999
+</pre>
+<h2>PERCURSO.md · 5. Fase D: o motor recebe as peças (§27)</h2>
+<pre class="mermaid">
+flowchart TD
+    D0[&quot;E45a · atrito 3f no motor&lt;br/&gt;(grafo de conversões)&quot;]:::ok
+    D0 --&gt; D0r[&quot;corridas por faixa: −1% a −4%&lt;br/&gt;contra a TLC: passa&quot;]:::ok
+    D0 --&gt; D1[&quot;E45b · embarque e desembarque&quot;]:::ok
+    D1 --&gt; D1r[&quot;p50 0,63 vs 0,63 · p90 2,94 vs 3,00&lt;br/&gt;passa&quot;]:::ok
+    D1 --&gt; W1[&quot;⚠ frota do §16 (4.531):&lt;br/&gt;espera 4,1 → 13,6 → 18,6 min&quot;]:::mid
+    W1 --&gt; D2[&quot;E45c · atraso de aceite&lt;br/&gt;p10 TLC − p10 simulado, com N₀ fixo&quot;]
+    D2 --&gt; D2e[&quot;N₀ = 4.900, d = 0,98 min&lt;br/&gt;dominado pela frota&quot;]:::mid
+    D2e --&gt; D2r[&quot;conferência: erro do p10 0,78 min&lt;br/&gt;(critério 0,2); espera 4,4 → 32 min&quot;]:::fail
+    D2r --&gt; D3[&quot;E45d · portões&lt;br/&gt;sem desenho ainda&quot;]:::todo
+    D3 --&gt; D4[&quot;refazer a validação do §16&lt;br/&gt;com o motor completo&quot;]:::todo
+
+    classDef ok fill:#d8f0dd,stroke:#2f9e57
+    classDef mid fill:#fdf0d5,stroke:#c9871f
+    classDef fail fill:#f8d7d7,stroke:#d23c3c
+    classDef todo fill:#eeeeee,stroke:#999999
+</pre>
+<h2>PERCURSO.md · 6. O padrão que se repete: o penhasco de saturação</h2>
+<pre class="mermaid">
+flowchart LR
+    S1[&quot;§17 · calibra N pela espera média&lt;br/&gt;N = 4.531 → 4,1 min&lt;br/&gt;4.500 → 7,5 min&lt;br/&gt;dia seguinte: 48 min&quot;]:::fail
+    S2[&quot;E45b · liga o embarque&lt;br/&gt;com a mesma frota&lt;br/&gt;4,1 → 18,6 min&quot;]:::mid
+    S3[&quot;E45c · liga o aceite&lt;br/&gt;com N₀ recalibrado&lt;br/&gt;4,4 → 32 min&quot;]:::fail
+    S1 --&gt; S2 --&gt; S3
+    S3 --&gt; X{{&quot;A espera média como alvo de&lt;br/&gt;calibração é mal condicionada:&lt;br/&gt;perto da meta, poucos carros&lt;br/&gt;mudam tudo&quot;}}
+
+    classDef mid fill:#fdf0d5,stroke:#c9871f
+    classDef fail fill:#f8d7d7,stroke:#d23c3c
+</pre>
+<h2>PERCURSO.md · 8. Pontos de decisão para retomar</h2>
+<pre class="mermaid">
+flowchart TD
+    N([&quot;Onde estamos: E45c reprovado&quot;]) --&gt; O1[&quot;Opção 1 · seguir em frente&lt;br/&gt;E45c conjunto (d, N), depois E45d&quot;]
+    N --&gt; O2[&quot;Opção 2 · inverter a ordem&lt;br/&gt;E45d portões primeiro, depois&lt;br/&gt;calibrar a frota no regime com folga,&lt;br/&gt;depois estimar o aceite&quot;]
+    N --&gt; O3[&quot;Opção 3 · subir um nível&lt;br/&gt;congelar o motor como está e&lt;br/&gt;aceitar que a espera em Manhattan&lt;br/&gt;não fecha; voltar ao N* por cenário&quot;]
+    O1 --&gt; R1[&quot;risco: estimar o aceite com a ilha&lt;br/&gt;fechada; os 3.082 carros que&lt;br/&gt;entram viram &#x27;aceite&#x27; na conta&quot;]:::mid
+    O2 --&gt; R2[&quot;ataca a causa comum do §17;&lt;br/&gt;falta definir como medir a fração&lt;br/&gt;de livres na TLC (não há o dado direto)&quot;]:::ok
+    O3 --&gt; R3[&quot;mais rápido; a validação real&lt;br/&gt;fica como limitação declarada&quot;]:::mid
+
+    classDef ok fill:#d8f0dd,stroke:#2f9e57
+    classDef mid fill:#fdf0d5,stroke:#c9871f
+</pre>
 <h2>PESQUISA_LACUNAS.md · 1. Mapa</h2>
 <pre class="mermaid">
 flowchart LR
@@ -302,6 +436,39 @@ flowchart LR
     K --&gt; W[&quot;Cenário de Westminster&lt;br/&gt;calibrado em parte&quot;]
     V --&gt; W
     W --&gt; D[&quot;Declarar: velocidade validada;&lt;br/&gt;espera transferida, não validada&quot;]
+</pre>
+<h2>PESQUISA_QUANTICA.md · 3. Como o problema vira um problema quântico</h2>
+<pre class="mermaid">
+flowchart LR
+    P[&quot;Problema com restrições&lt;br/&gt;CVRP / VRPTW + carga&quot;] --&gt; F{&quot;Formulação binária&quot;}
+    F --&gt;|&quot;nó-posição&lt;br/&gt;x[v,i,t]&quot;| Q1[&quot;QUBO&lt;br/&gt;~ n²·K variáveis&quot;]
+    F --&gt;|&quot;arco&lt;br/&gt;x[i,j,v]&quot;| Q2[&quot;QUBO&lt;br/&gt;precisa corrigir subciclos&quot;]
+    F --&gt;|&quot;rota (set partitioning)&lt;br/&gt;y[r]&quot;| Q3[&quot;QUBO pequena,&lt;br/&gt;rotas geradas antes&quot;]
+    Q1 --&gt; PEN[&quot;Restrições viram penalidades&lt;br/&gt;A·(Σx − 1)²&quot;]
+    Q2 --&gt; PEN
+    Q3 --&gt; PEN
+    PEN --&gt; S{&quot;Solver&quot;}
+    S --&gt; QAOA[&quot;QAOA / VQE&lt;br/&gt;porta lógica (IBM, Qiskit)&quot;]
+    S --&gt; QA[&quot;Recozimento quântico&lt;br/&gt;(D-Wave)&quot;]
+    S --&gt; CL[&quot;Clássicos sobre a mesma QUBO&lt;br/&gt;recozimento simulado, tabu&quot;]
+    QAOA --&gt; POS[&quot;Pós-processamento:&lt;br/&gt;reparar soluções inviáveis&quot;]
+    QA --&gt; POS
+    CL --&gt; POS
+</pre>
+<h2>PESQUISA_QUANTICA.md · 6. Onde a inspiração entra de verdade</h2>
+<pre class="mermaid">
+flowchart TB
+    R[&quot;Rede real versionada&lt;br/&gt;(já existe)&quot;] --&gt; I[&quot;Gerador de instâncias&lt;br/&gt;clientes, pesos, janelas&quot;]
+    D[&quot;Gerador de demanda&lt;br/&gt;Poisson / Cox (já existe)&quot;] --&gt; I
+    I --&gt; C1[&quot;Exato clássico&lt;br/&gt;MILP, instâncias pequenas: o ótimo&quot;]
+    I --&gt; C2[&quot;Heurística clássica forte&lt;br/&gt;OR-Tools / HGS&quot;]
+    I --&gt; Q[&quot;QUBO do mesmo problema&quot;]
+    Q --&gt; Q1[&quot;QAOA no simulador Qiskit&lt;br/&gt;≤ ~25 qubits&quot;]
+    Q --&gt; Q2[&quot;Recozimento simulado&lt;br/&gt;(baseline sobre a QUBO)&quot;]
+    C1 --&gt; M[&quot;Mesmas métricas:&lt;br/&gt;gap ao ótimo, % viável, tempo, qubits&quot;]
+    C2 --&gt; M
+    Q1 --&gt; M
+    Q2 --&gt; M
 </pre>
 <h2>PLANO.md · 1. Sequência</h2>
 <pre class="mermaid">
@@ -438,6 +605,106 @@ flowchart TD
     VAL --&gt; B[&quot;B · forma da distribuição:&lt;br/&gt;p90 / mediana&quot;]
     VAL --&gt; E[&quot;C · tempo de viagem nos dias&lt;br/&gt;de validação&quot;]
     VAL --&gt; L[&quot;D · frota ocupada pela&lt;br/&gt;Lei de Little no dado × simulada&quot;]
+</pre>
+<h2>PLANO.md · 19. Painel do projeto em inglês, no estilo do portfólio (E41)</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph Dados[&quot;Resultados já gravados (docs/resultados)&quot;]
+        R1[&quot;resultado.json&lt;br/&gt;N*, IC, curvas&quot;]
+        R2[&quot;pareado.json&lt;br/&gt;gates do A/B&quot;]
+        R3[&quot;verificacao/resultado.json&lt;br/&gt;V1–V6 (novo: verify --json)&quot;]
+        R4[&quot;nyc_validacao + tlc_dispersao&lt;br/&gt;dado real&quot;]
+        R5[&quot;replay_*.html&lt;br/&gt;EventLogs&quot;]
+        R6[&quot;networks/&lt;br/&gt;ruas versionadas&quot;]
+    end
+    Dados --&gt; B[&quot;urbansim site&lt;br/&gt;(monta e traduz)&quot;]
+    T[&quot;Template do projeto&lt;br/&gt;theme.css + charts.js&quot;] --&gt; B
+    B --&gt; S[&quot;site/index.html&lt;br/&gt;8 abas&quot;]
+    B --&gt; RP[&quot;site/replays/&lt;br/&gt;replays no novo tema&quot;]
+    S --&gt; GH[&quot;GitHub Pages&quot;]
+</pre>
+<h2>PLANO.md · Metodologia: três camadas de dados que não se misturam</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph C1[&quot;Camada 1: entrada, em qualquer cidade&quot;]
+        O[&quot;OSM: ruas, semáforos, pare,&lt;br/&gt;estacionamento, estações,&lt;br/&gt;comércio, escolas, fronteira&quot;]
+    end
+    subgraph Tr[&quot;Treino: Nova York&quot;]
+        G1[&quot;grafo + feições&quot;]
+        L[&quot;Camada 2: TLC&lt;br/&gt;(rótulos)&quot;]
+        M[&quot;Modelo aprendido&lt;br/&gt;feições → comportamento&quot;]
+    end
+    subgraph Te[&quot;Teste: Chicago&quot;]
+        G2[&quot;grafo + feições&lt;br/&gt;(só camada 1)&quot;]
+        S[&quot;Simulação&quot;]
+        P[&quot;Medidas simuladas&quot;]
+        V[&quot;Camada 3: dado oficial&lt;br/&gt;(lacrado até aqui)&quot;]
+        R{&quot;Comparação&lt;br/&gt;critérios registrados&quot;}
+    end
+    O --&gt; G1
+    O --&gt; G2
+    G1 --&gt; M
+    L --&gt; M
+    M --&gt; S
+    G2 --&gt; S
+    S --&gt; P --&gt; R
+    V --&gt; R
+</pre>
+<h2>PLANO.md · A ideia em uma frase</h2>
+<pre class="mermaid">
+flowchart LR
+    subgraph G[&quot;Grafo de Manhattan (OSM, versionado)&quot;]
+        E[&quot;arestas: km, tipo de via,&lt;br/&gt;faixas, mão única, maxspeed&quot;]
+        N[&quot;nós: semáforo, pare, faixa de&lt;br/&gt;pedestre, grau, conversões&quot;]
+        B[&quot;fronteira: pontes e túneis&lt;br/&gt;(portões da ilha)&quot;]
+        P[&quot;meio-fio: estacionamento,&lt;br/&gt;proibido parar, densidade de POI&quot;]
+    end
+    subgraph T[&quot;TLC (viagens reais)&quot;]
+        T1[&quot;pedido → carro chega&lt;br/&gt;(aceite + aproximação)&quot;]
+        T2[&quot;carro chega → embarque&lt;br/&gt;(parar e embarcar)&quot;]
+        T3[&quot;embarque → desembarque&lt;br/&gt;(trip_time, trip_miles)&quot;]
+        T4[&quot;viagens que cruzam a fronteira&quot;]
+    end
+    G --&gt; M[&quot;Aprendizado&lt;br/&gt;1 tempo de via&lt;br/&gt;2 tempo de parada&lt;br/&gt;3 atraso de aceite&lt;br/&gt;4 fluxo nos portões&quot;]
+    T --&gt; M
+    M --&gt; V1[&quot;Validação em NY&lt;br/&gt;(Manhattan → Brooklyn/Queens)&quot;]
+    V1 --&gt; V2[&quot;Validação em outra cidade&lt;br/&gt;(Chicago, dado público de TNP)&quot;]
+    V2 --&gt; S[&quot;Motor: pesos do grafo,&lt;br/&gt;atrasos e portões aprendidos&quot;]
+    S --&gt; C[&quot;Manhattan 2ª rodada (A–D)&lt;br/&gt;e transferência: Westminster, Cachoeirinha&quot;]
+</pre>
+<h2>PLANO.md · 23.4 Controles e critério (registrados antes de rodar)</h2>
+<pre class="mermaid">
+flowchart LR
+  L1[&quot;camada 1: POIs do OSM&lt;br/&gt;por zona&quot;] --&gt; U[&quot;índice ū&lt;br/&gt;(escala do treino)&quot;]
+  T[&quot;viagens TLC, dias ímpares&lt;br/&gt;de 2 distritos&quot;] --&gt; FIT[&quot;ajuste 3d&lt;br/&gt;ponto fixo + BVLS&quot;]
+  U --&gt; FIT
+  FIT --&gt; PRED[&quot;previsão no distrito&lt;br/&gt;deixado de fora&quot;]
+  U --&gt; PRED
+  PRED --&gt; CMP{&quot;4 de 5 períodos:&lt;br/&gt;≤ 15%, curtas ±10%,&lt;br/&gt;bate os 2 controles&quot;}
+  C1[&quot;controle 1: 3f conjunto&quot;] --&gt; CMP
+  C2[&quot;controle 2: fator único&lt;br/&gt;do treino&quot;] --&gt; CMP
+</pre>
+<h2>PLANO.md · 25.6 Pipeline de execução</h2>
+<pre class="mermaid">
+flowchart TD
+  A0[&quot;E44n · etapa a&lt;br/&gt;rotas finais do §23&lt;br/&gt;(15 rotas, sem ponto fixo)&quot;] --&gt; A1[&quot;perfil de a₀ a₁ s₀ s₁&lt;br/&gt;faixa de 1% · crista&quot;]
+  A0 --&gt; A2[&quot;razão de desvio&lt;br/&gt;trip_miles / rota, por terço de ū&quot;]
+  A1 --&gt; R1[&quot;relatório a&lt;br/&gt;(só reportado)&quot;]
+  A2 --&gt; G{&quot;terços diferem&lt;br/&gt;mais de 0,10 em&lt;br/&gt;2 de 3 dobras?&quot;}
+  B0[&quot;E44o · etapa b&lt;br/&gt;testes sintéticos&quot;] --&gt; B1[&quot;estágio 1: intercepto&lt;br/&gt;mediano por célula → a(u)&quot;]
+  B1 --&gt; B2[&quot;estágio 2: §23 com&lt;br/&gt;a(ū) preso&quot;]
+  B2 --&gt; GB{&quot;forma igual&lt;br/&gt;nas 3 dobras?&quot;}
+  G -- &quot;sim&quot; --&gt; D[&quot;E44q · etapa d&lt;br/&gt;rota probabilística&quot;]
+  GB -- &quot;sim&quot; --&gt; M3e[&quot;modelo 3e&quot;]
+  GB -- &quot;não&quot; --&gt; Mc[&quot;variante c′&lt;br/&gt;3d com priors&quot;]
+  D --&gt; M3e
+  M3e --&gt; FZ[&quot;CONGELAR modelo,&lt;br/&gt;priors e critério&quot;]
+  Mc --&gt; FZ
+  N[&quot;Bronx e Staten Island&lt;br/&gt;camada 1 (redes, feições)&quot;] --&gt; FZ
+  FZ --&gt; C[&quot;E44p · etapa c&lt;br/&gt;hierárquico em M+B+Q&lt;br/&gt;abrir viagens do Bronx e SI&quot;]
+  C --&gt; GC{&quot;4 de 5 períodos:&lt;br/&gt;≤ 15%, curtas ±10%,&lt;br/&gt;bate os 2 controles&quot;}
+  GC -- &quot;passa&quot; --&gt; E47a[&quot;candidato do E47:&lt;br/&gt;hierárquico + Overture&quot;]
+  GC -- &quot;falha&quot; --&gt; E47b[&quot;candidato do E47:&lt;br/&gt;3f conjunto em 5 distritos&quot;]
 </pre>
 <h2>REQUISITOS.md · Resumo</h2>
 <pre class="mermaid">
