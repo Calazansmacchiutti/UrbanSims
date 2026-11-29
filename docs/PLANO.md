@@ -2558,3 +2558,58 @@ Lyft, dias ímpares de Manhattan, amostra de 60 mil, semente 0). Ele guarda os c
 
 Se a unidade de local falhar, o raio fica como está e o relatório diz quanto ele desvia. Não se procura o raio que
 passa.
+
+### 27.7 E45c em detalhe: atraso de aceite (registrado antes do código, 29/11/2026; troca a fonte do §27.1)
+
+**Por que a fonte muda.** O §27.1 dizia que o atraso viria da distribuição do piso da espera do E43 (o p10 da espera
+por zona e hora). Esse piso não serve direto:
+- **Ele mistura o aceite com o deslocamento.** É o p10 da espera inteira (`on_scene − request`), e essa espera
+  inclui a viagem do carro mais próximo. A mediana do piso, de 0,5 a 1,2 min conforme a hora, tem o tamanho de um
+  carro a 300 m.
+- **Tem valores negativos às 4h e às 5h** (−4,5 min), provavelmente corridas agendadas, em que o carro chega antes
+  do carimbo do pedido.
+- **A TLC não tem o carimbo da atribuição**, então não há medida direta do aceite.
+
+O usuário escolheu (29/11/2026) **descontar do piso da TLC o piso simulado sem atraso**.
+
+**O mecanismo no motor.**
+- Na atribuição, o carro fica reservado, como hoje. O processo da viagem espera o atraso d antes de o carro começar
+  a andar, num trecho parado novo, **`accepting`** (0 km), que conta como ocupado.
+- A espera do passageiro inclui esse trecho.
+- **Carro chamado durante o reposicionamento:** ele termina a quadra enquanto aceita. O atraso que falta é
+  max(0, d − tempo para terminar a quadra).
+- **Cenário:** `accept: {period: tarde}`, que lê o valor estimado, ou `accept: {delay_min: x}`, um valor de hipótese.
+  Sem `accept`, nada muda.
+- **d é constante por período.** Um deslocamento constante desloca o p10 da espera exatamente; uma distribuição
+  sairia de diferenças de p10, que não são atrasos individuais.
+
+**A estimativa (só a tarde, a janela da validação: 16h–20h).**
+1. **Pedidos:** o traço do 16/09, os mesmos pedidos reais, com hora e zona.
+2. **Motor:** atrito da tarde (E45a) e embarque da tarde (E45b), sem atraso.
+3. **Frota principal: N₀.** É a frota em que a espera média simulada entre 18h e 19h, sem atraso, iguala a da TLC
+   no mesmo dia e horário.
+   - Busca por bisseção, como no §16, com 1 semente, em passos de 50 carros.
+   - É a densidade de carros que o motor precisa para reproduzir a espera média. A diferença que resta no p10 é o
+     que o deslocamento não explica.
+4. **Por zona e hora**, com pelo menos 50 pedidos na TLC desse dia e 50 na simulação (3 sementes juntas):
+   d_zh = p10 da espera da TLC − p10 da espera simulada.
+5. **A espera da TLC entra filtrada:** entre 0 e 60 min.
+6. **d da tarde = mediana dos d_zh**, com piso em zero.
+7. **Sensibilidade (relatada):** a mesma conta com N₀ − 1.000 e N₀ + 1.000 carros.
+   - Se d mudar mais de 0,2 min entre essas frotas, a estimativa é dominada pela frota, e o relatório diz isso com
+     esse nome.
+   - O valor do cenário continua sendo o de N₀.
+
+**Saída:** `world/stops_models/accept.json`, com d por período (só a tarde nesta etapa), N₀ e a dispersão dos d_zh.
+
+### 27.8 Testes do E45c
+
+| Teste | Critério |
+| --- | --- |
+| Sem `accept` | toda a suíte passa, e os logs de referência ficam idênticos |
+| O motor (rede de mentira) | com o carro livre, o trecho `accepting` dura d e fica entre a atribuição e a busca; a espera de cada pedido é a de antes mais d, quando a fila não muda; no reposicionamento, o atraso total é max(d, tempo da quadra) |
+| Plausibilidade no motor | na tarde do 16/09, com N₀, atrito, embarque e atraso: a diferença absoluta mediana entre os p10 por zona e hora (simulado contra TLC) é ≤ 0,2 min e menor que a mesma conta sem o atraso |
+
+É uma checagem de montagem, e não de transferência: o atraso foi estimado nesses mesmos pedidos. A validação de
+Manhattan do §16 refeita com o motor completo (calibrar N e conferir fora da amostra, em outro dia) vem depois do
+E45d, com critério registrado antes.
