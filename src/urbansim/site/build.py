@@ -272,6 +272,71 @@ def collect_friction(e44: Path) -> dict | None:
     return out
 
 
+def _at_z(r: dict, key: str, scale: dict, z: float) -> float:
+    """Value of a u0→u1 parameter at activity z, on that fold's own scale."""
+    u = min(max((z - scale["lo"]) / (scale["hi"] - scale["lo"]), 0.0), 1.0)
+    return r[f"{key}_u0"] + (r[f"{key}_u1"] - r[f"{key}_u0"]) * u
+
+
+def collect_friction2(e44: Path) -> dict | None:
+    """E44, round two (PLANO §22–§26): what was tried to make friction transfer, and what the engine gets."""
+    dens, perf = _load(e44 / "densidade.json"), _load(e44 / "perfil.json")
+    hier, frozen, fixo = _load(e44 / "hier.json"), _load(e44 / "hier_congelado.json"), _load(e44 / "fixo.json")
+    if dens is None or hier is None:
+        return None
+    models = {"controle2_fator_treino": "single factor", "3d": "activity model (3d)",
+              "controle1_3f_conjunto": "pooled 3f", "teto_fator_destino": "ceiling: factor refit at destination"}
+    transfer = {}
+    for b in ("Brooklyn", "Queens", "Manhattan"):
+        rows = dens["folds"][b]["periods"]
+        transfer[b] = {"train": dens["folds"][b]["train"], "decides": dens["folds"][b]["decides"],
+                       "periods": [{"period": PERIODS[r["period"]], **{m: _err(r[m]) for m in models}} for r in rows]}
+    bronx = hier["boroughs"]["Bronx"]
+    out = {"models": models, "transfer": transfer, "bronx": [], "staten": []}
+    for b, key in (("Bronx", "bronx"), ("Staten Island", "staten")):
+        for r in hier["boroughs"][b]["periods"]:
+            out[key].append({"period": PERIODS[r["period"]], "cells": r["n_test_cells_20"],
+                             "coverage": r["coverage80"], "hier": _err(r["hier"]),
+                             **{m: _err(r[m]) for m in models if m != "3d" and m in r}})
+    out["bronx_verdict"] = bronx["verdict"]
+    if perf:
+        z = 2.5
+        out["folds_disagree"] = [
+            {"fold": f"trained {' + '.join(dens['folds'][b]['train'])}",
+             "points": [{"period": PERIODS[r["period"]],
+                         "signal_s": _at_z(r["readable_opt"], "semaforo_s", dens["folds"][b]["scale"], z),
+                         "fixed_min": _at_z(r["readable_opt"], "fixo_min", dens["folds"][b]["scale"], z)}
+                        for r in perf["folds"][b]["periods"]]}
+            for b in ("Brooklyn", "Manhattan", "Queens")]
+        out["ridge_cond"] = {b: [round(r["ridge"]["condition"], 1) for r in perf["folds"][b]["periods"]
+                                 if "condition" in r.get("ridge", {})] for b in perf["folds"]}
+    if fixo and "verdict" in fixo:
+        out["fixed_stage1"] = {b: [{"period": PERIODS[r["period"]], "a0": r["stage1"]["a0"], "a1": r["stage1"]["a1"],
+                                    "err": r["3e"]["tmean"]["median_abs_rel_err"],
+                                    "err3d": r["3d"]["tmean"]["median_abs_rel_err"]} for r in f["periods"]]
+                               for b, f in fixo["folds"].items()}
+    if frozen:
+        out["mu"] = [{"period": PERIODS[k], "lambda": v["lambda"], **{p: v["mu_readable"][p] for p in
+                      ("semaforo_s_u0", "semaforo_s_u1", "fixo_min_u0", "fixo_min_u1")}}
+                     for k, v in frozen["periods"].items()]
+    tb, t2b, t6 = _load(e44 / "taxa_base.json"), _load(e44 / "escala_t2b.json"), _load(e44 / "overture_t6.json")
+    if tb:
+        out["base_rate"] = {c: {k: r[k] for k in ("true_rate", "uncorrected_mean_prob", "em_rate")}
+                            for c, r in tb["cities"].items()}
+    if t2b:
+        out["t2b"] = {b: {src: v["verdict"] for src, v in d.items()} for b, d in t2b["destinations"].items()}
+    if t6:
+        out["t6"] = {"nyc_corr": t6["nyc"]["zone_corr_pooled"],
+                     "cities": {c: r["k_over_k_ny"] for c, r in t6["cities"].items() if "k_over_k_ny" in r}}
+    c5 = _load(e44 / "conjunto5.json")
+    if c5:
+        out["engine"] = {"boroughs": c5["boroughs"], "periods": [
+            {"period": PERIODS[k], "params": v["readable"], "plausible": v["plausibility"]["all_ok"],
+             "even_days": {b: _err(e["conjunto5"]) for b, e in v["even_days"].items()}}
+            for k, v in c5["periods"].items()]}
+    return out
+
+
 def _git_commit(root: Path) -> str | None:
     try:
         return subprocess.run(
@@ -316,6 +381,7 @@ def build_site(root: Path | str = ".", out: Path | str = "site", with_replays: b
         "nyc": _load(results / "nyc_validacao" / "resultado.json"),
         "tlc": _load(results / "tlc_dispersao.json"),
         "friction": collect_friction(results / "e44"),
+        "friction2": collect_friction2(results / "e44"),
         "cities": collect_cities(root / "networks", root / "scenarios"),
         "replays": collect_replays(results, out, profiles) if with_replays else [],
     }

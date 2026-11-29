@@ -2377,3 +2377,62 @@ mais um conferidor da contagem de semáforos, e não muda a ordem.
 - Westgate, B. S., Woodard, D. B., Matteson, D. S. e Henderson, S. G. (2013). Travel time estimation for
   ambulances using Bayesian data augmentation. *Annals of Applied Statistics*.
   [arXiv:1312.1873](https://arxiv.org/abs/1312.1873)
+
+## 26. E44j: síntese do E44 e o que o motor recebe no E45 (proposta de 28/11/2026)
+
+### 26.1 O que o E44 aprendeu e o que transfere
+
+| Modelo | Em Manhattan | Fora do treino | Vai para o motor? |
+| --- | --- | --- | --- |
+| 3f de um distrito (ritmo por classe de via, semáforo, cruzamento, conversão, fixo) | T1 na borda: 10,1% | T2 falha: superestima as curtas em 16–35% | não |
+| 3f com resíduo de boosting (nível 5) | T1 passa: 5,4% | depende das viagens do lugar | não: o resíduo é por par de zonas, não por aresta |
+| escala pela velocidade oficial (passo A, §22) | — | T2b falha (no máximo 1 de 5) | não |
+| 3d, atrito que muda com a atividade (§23) | — | Queens passa, Brooklyn falha | não |
+| hierárquico entre distritos (§25, etapa c) | — | Bronx 1 de 5 | não |
+| **3f conjunto, ajustado em vários distritos** | — | o melhor modelo sem viagens do destino na maioria das dobras: 9–16% no distrito de fora; no Bronx, 8,8–12,2% | **sim** |
+| classificador de semáforo (T5, passo C) | — | falha: mudança de conceito, não só de taxa | não; o motor usa a tag do OSM |
+| embarque por zona (T4b) | mediana passa | mediana transfere; p90 da Uber é censura em 2 min | sim, a mediana e a cauda da Lyft |
+
+### 26.2 Proposta para o E45
+
+1. **Pesos do grafo.**
+   - O custo de cada aresta é km × ritmo da classe de via, mais os custos por semáforo, por cruzamento sem
+     controle e por conversão cruzando o fluxo.
+   - Cada viagem ganha também um tempo fixo.
+   - Os coeficientes são os do 3f conjunto ajustado nos cinco distritos de Nova York (§26.3), um conjunto por
+     período do dia.
+   - Fica desligado por padrão, e os testes de teoria V1–V6 continuam passando com tudo desligado.
+2. **Semáforos.** Vêm da tag do OSM em todas as cidades. Onde a tag é fraca (Cachoeirinha), o cenário diz isso; a
+   conferência pelo Mapillary (passo B) entra quando houver token.
+3. **Parada no embarque.**
+   - A mediana vem do modelo por zona do T4b.
+   - A cauda vem da Lyft, que não é censurada: o p90 fica perto de 3,1 min.
+   - A regra de cobrança de espera da plataforma é parâmetro de cenário.
+   - O desembarque não tem carimbo na TLC, então fica como parâmetro de cenário com valor padrão.
+4. **O que fica de fora:** o 3d, o hierárquico, o resíduo e o classificador de semáforo. Nenhum transferiu num
+   teste registrado.
+5. **O que já não é teste cego:** Bronx e Staten Island foram abertos no §25. O único teste cego que resta é
+   Chicago (T3, no E47).
+
+### 26.3 O ajuste nos cinco distritos (E44r)
+
+- **Modelo.** O mesmo 3f conjunto do controle 1 do §25: um ponto fixo de rotas mais BVLS, com a escala de atividade
+  comum. Só que agora o treino junta os dias ímpares de Manhattan, Brooklyn, Queens, Bronx e Staten Island.
+- **Não há critério de aprovação.** É um ajuste final e não um teste. O teste é Chicago, no E47.
+- **Relatado apenas:**
+  - os coeficientes por período, lado a lado com o ajuste de três distritos;
+  - a checagem de plausibilidade;
+  - o erro e o viés de curtas de cada distrito nos dias pares. É erro dentro do distrito, em dias novos, e não
+    transferência.
+- **Saída:** `docs/resultados/e44/conjunto5.json`, que é o que o motor vai ler no E45.
+
+### 26.4 Aba Friction
+
+Ganha uma segunda parte: os passos C, D e A do §22, o 3d do §23, o T6 do §24 e as etapas a–c do §25. Fecha com
+uma tabela de "o que vai para o motor", que é a §26.1. O cartão do E44 na página inicial passa de "em andamento"
+para "concluído".
+
+### 26.5 Decisões do usuário
+
+1. Aprovar a proposta do §26.2 para o E45. A mudança no motor só começa com o E45 aprovado.
+2. Mapillary (passo B): continua esperando o token.
