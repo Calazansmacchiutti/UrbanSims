@@ -87,7 +87,7 @@ def run(arm: str, day: str, n: int, seed: int) -> dict:
     RUNS.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(res), "utf-8")
     print(f"  {arm} {day} N={n} s={seed}: espera por hora "
-          + " ".join(f"{res['wait_by_hour'][h]:.2f}" for h in HOURS)
+          + " ".join(f"{_wh(res, h):.2f}" for h in HOURS)
           + f" | 18h–19h {res['mean_wait_18_19']:.2f} | busca {res['mean_pickup_min_18_19']:.2f} | {res['secs']} s",
           flush=True)
     return res
