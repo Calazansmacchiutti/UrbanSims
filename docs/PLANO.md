@@ -2744,3 +2744,52 @@ borda ajuda, mas falta peça; aí se refaz o E45c, agora sobre essa base.
 **Decisões do usuário:**
 1. Aprovar o desenho e os critérios.
 2. Aprovar a mudança de ordem: o E45c volta depois do E45d.
+
+**Decididas em 29/11/2026, depois do E45d0:**
+- **Zona 265 ("Outside of NYC", 19% das saídas).** O portão é o mais rápido, pelo grafo com atrito a partir do
+  embarque, entre Holland, Lincoln, George Washington e Henry Hudson. Fica declarado como limitação.
+- **Portão das demais zonas.** É o de menor custo: o tempo no grafo dentro da ilha mais a distância do lado de fora.
+  Substitui o centróide mais perto em linha reta, que pôs o JFK na Williamsburg.
+- **Os vazios não se identificam, e isso não se resolve com esse dado.** A TLC só vê o saldo líquido (a "soma
+  zero"). A conservação fixa o total, e o perfil é uma hipótese, testada pelas consequências (T-d e T-e).
+- **Hipótese guardada para depois do E45d2:** o atrito cresce com o fluxo de borda da zona. Isso explicaria o viés
+  do E44 nas viagens curtas do Brooklyn. Vai ter seção própria, com critério registrado antes.
+
+### 28.8 O contrato de contorno: o que transfere para uma cidade sem dado
+
+> Pedido de 29/11/2026: o estudo de Manhattan é muito específico. O que importa é a metodologia que constrói as
+> estruturas que caracterizam uma cidade. As condições de contorno do simulador têm de ficar anotadas de forma que,
+> num mapa sem dado de viagem, se consiga ao menos montar a estrutura da cidade e gerar a simulação mais adequada
+> possível.
+
+**Princípio.** O motor nunca lê a TLC. Ele recebe uma condição de contorno genérica:
+- os **portões**;
+- os **nascimentos**: carros que aparecem livres num nó e numa hora, ocupados ao chegar ou vazios;
+- os **pedidos de saída**: pedidos cujo destino é um portão, depois dos quais o carro sai da frota.
+
+De onde vem cada peça depende da cidade. Em Nova York vem do dado (camada 2). Numa cidade sem viagens, vem da
+estrutura (camada 1) mais um modelo aprendido em Nova York.
+
+| Peça | O que é | Invariante ou aprendida? | Em Manhattan (treino) | Numa cidade sem viagens |
+| --- | --- | --- | --- | --- |
+| **Conservação** | estoque(t) = inicial + nascimentos − saídas; o saldo do dia fecha | **invariante**: vale em qualquer cidade, é física | conferida: saldo negativo em 30 de 30 dias, fechado pelos vazios | aplicada igual: fixa o fluxo latente a partir dos fluxos previstos |
+| **Portões** | onde as vias principais cruzam a divisa | **estrutura** (camada 1) | 19 portões pelo OSM (E45d0) | o mesmo código, só com o OSM |
+| **Classe do portão** | tipo de via, faixas, ponte, túnel, divisa seca | estrutura | do OSM | do OSM |
+| **Polos especiais** | aeroportos, rodoviárias, grandes estações (o "efeito Guarulhos") | estrutura | JFK, LaGuardia e Newark: 5% das saídas só para Newark | `aeroway=aerodrome` e estações do OSM |
+| **O que há do outro lado** | massa de atividade além de cada portão: população, empregos, pontos de interesse | estrutura (Overture e censo, como no §24) | as zonas da TLC fora da ilha | Overture e censo dos municípios vizinhos |
+| **Fluxo ocupado por portão e hora** | quantos entram e saem com passageiro | **aprendida** | medido na TLC | previsto por um modelo gravitacional: massa de dentro × massa de fora × e^(−β·custo), com β e o perfil horário aprendidos em NY (liga com o E48) |
+| **ρ e o atraso de retorno** | fração que volta vazia; corrida lá fora mais a volta | aprendida | ρ = 0,34; atrasos por destino (E45d0) | ρ levado de NY como parâmetro; o atraso pelo custo no grafo até o polo do outro lado |
+| **Estoque inicial** | carros dentro da região no começo da janela | calibrado | calibrado pela espera (T-d) | parâmetro de cenário, ou a variável de decisão: é o N\* do projeto |
+
+**Como testar a transferência sem abrir Chicago.** Nova York tem cinco distritos. Com o contrato acima, o Brooklyn
+pode virar uma "cidade sem dado de borda":
+1. aprender o modelo de fluxo de borda em Manhattan e no Queens;
+2. prever os fluxos dos portões do Brooklyn só com a estrutura;
+3. comparar com o saldo medido do Brooklyn.
+
+Esse teste fica registrado como proposta. Ele vem depois do E45d2 e precisa de critério próprio antes de rodar.
+
+**Consequência para o código do E45d1.**
+- O motor recebe a condição de contorno como um objeto próprio, ao lado dos pedidos e sem nada de Nova York.
+- A montagem a partir da TLC fica num módulo de validação separado.
+- Uma montagem futura a partir da estrutura entra no mesmo lugar, sem mexer no motor.

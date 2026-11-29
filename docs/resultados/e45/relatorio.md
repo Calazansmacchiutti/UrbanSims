@@ -301,3 +301,19 @@ Os dois perfis têm o mesmo total, 27.202 carros por dia, e por isso os dois fec
 3. **Vazios que saem da ilha não estão no saldo**, como já registrado no §28.6.
 
 Resultados: `docs/resultados/e45/e45d0.json`.
+
+## PLANO §28.7: a região aberta no motor (E45d1)
+
+O motor passa a aceitar uma condição de contorno própria, sem nada de Nova York (§28.8):
+- **nascimentos:** um carro aparece livre num nó e numa hora, marcado como chegado com passageiro ou vazio;
+- **pedidos de saída:** o carro busca e leva o passageiro até um portão e ali sai da frota. Esse trecho não ganha o
+  tempo fixo do 3f, porque o desembarque é do lado de fora.
+
+O log ganha a lista de nascimentos e saídas. A utilização passa a dividir pelo tempo em que cada carro esteve
+presente, e não pela frota inicial vezes a janela. O mediador dos motoristas não conta como "vai ficar livre aqui"
+um carro que vai sair.
+
+| Teste | Resultado |
+| --- | --- |
+| **T-a** sem a condição de contorno | a suíte inteira passa (326 testes), e os logs de referência ficam idênticos |
+| **T-b** conservação (grade sintética) | em 60 instantes, os carros com trecho aberto são exatamente inicial + nascidos − saídos; quem sai não tem trecho depois nem é chamado de novo; quem nasce começa a linha do tempo no nascimento e segue sem buracos até o horizonte; vale com e sem motoristas agentes |

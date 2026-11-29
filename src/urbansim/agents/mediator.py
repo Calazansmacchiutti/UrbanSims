@@ -234,6 +234,8 @@ class ZoneMediator:
             leg = sim._open.get(v.id)
             if leg is None or leg.state is not v.status:
                 continue  # acabou de ser chamado: o trecho de busca ainda não abriu
+            if leg.request_id is not None and leg.request_id in sim._exits:
+                continue  # vai sair pela borda: não fica livre na região
             if v.status in (S.OCCUPIED, S.ALIGHTING):
                 t_free, dest = leg.planned_end, leg.route[-1]
             elif v.status is S.ACCEPTING:

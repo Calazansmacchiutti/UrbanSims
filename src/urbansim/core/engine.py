@@ -56,6 +56,7 @@ class Simulation:
         policy: DispatchPolicy,
         requests: list[Request] | None = None,
         drivers: DriversConfig | None = None,
+        boundary=None,
     ) -> None:
         self.cfg = cfg
         self.policy = policy
@@ -101,6 +102,10 @@ class Simulation:
             ZoneMediator(self, drivers, behavior) if behavior is not None and behavior.active else None
         )
         self._repo_steps: dict[int, int] = {}  # passos já começados no reposicionamento de cada carro
+        # Região aberta (E45d): nascimentos e saídas pela borda. Desligado: frota fixa, nada novo no log.
+        self.boundary = boundary
+        self._exits = boundary.exit_requests if boundary is not None else frozenset()
+        self._boundary_log: dict | None = None if boundary is None else {"births": [], "exits": []}
         # Paradas (E45b): embarque sorteado por local; desembarque fixo. Desligado: nenhum trecho novo.
         self.boarding = None
         if getattr(cfg, "boarding_model", None) is not None:
@@ -120,6 +125,7 @@ class Simulation:
             lo, hi = drivers.reject_pickup_min
             rng = np.random.default_rng(np.random.SeedSequence(cfg.seed, spawn_key=(REJECT_STREAM,)))
             self._reject_limit = [float(rng.uniform(lo, hi)) for _ in range(cfg.n_vehicles)]
+            self._reject_draw = lambda: float(rng.uniform(lo, hi))  # nascidos na borda, na ordem de nascimento
 
     # --- trechos ---------------------------------------------------------------
 
@@ -175,7 +181,7 @@ class Simulation:
     def _monitor(self):
         while True:
             # Ocupado = buscando ou com passageiro (um carro chamado durante o reposicionamento já conta).
-            busy = sum(v.status not in AVAILABLE for v in self.vehicles)
+            busy = sum(v.status not in AVAILABLE and v.status is not VehicleStatus.EXITED for v in self.vehicles)
             self._samples.append((self.env.now, busy, len(self.pending)))
             yield self.env.timeout(SAMPLE_EVERY_MIN)
 
@@ -222,7 +228,8 @@ class Simulation:
         ride = (
             self.service_min[r.id]
             if test_mode
-            else net.travel_time(r.origin, r.destination) + getattr(net, "ride_overhead_min", 0.0)
+            else net.travel_time(r.origin, r.destination)
+            + (0.0 if r.id in self._exits else getattr(net, "ride_overhead_min", 0.0))
         )
         ride_route = (r.origin,) if test_mode else net.route(r.origin, r.destination)
         ride_km = 0.0 if test_mode else net.distance_km(r.origin, r.destination)
@@ -234,6 +241,12 @@ class Simulation:
         v.trips += 1
         r.status, r.dropoff_at = RequestStatus.COMPLETED, self.env.now
         self._event("dropoff", r, v)
+        if r.id in self._exits:
+            # Chegou ao portão com o passageiro: sai da região. O resto da corrida é lá fora.
+            self._close_leg(v)
+            v.status = VehicleStatus.EXITED
+            self._boundary_log["exits"].append([self.env.now, v.id, r.destination, r.id])
+            return
         if self.alighting_min > 0 and not test_mode:
             self._close_leg(v)
             self._start_leg(v, VehicleStatus.ALIGHTING, self.alighting_min, (r.destination,), 0.0, r.id)
@@ -244,6 +257,23 @@ class Simulation:
             self.mediator.flag(v)
 
         self.scheduler.notify()
+
+    # --- borda (E45d) ------------------------------------------------------------
+
+    def _births(self):
+        for b in self.boundary.births:
+            if b.t >= self.cfg.horizon_min:
+                return
+            yield self.env.timeout(b.t - self.env.now)
+            v = Vehicle(id=len(self.vehicles), location=b.node)
+            self.vehicles.append(v)
+            if self._reject_limit is not None:
+                self._reject_limit.append(self._reject_draw())
+            self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
+            self._boundary_log["births"].append([self.env.now, v.id, b.node, b.kind])
+            if self.mediator is not None:
+                self.mediator.flag(v)
+            self.scheduler.notify()
 
     # --- reposicionamento (agents/) ----------------------------------------------
 
@@ -347,12 +377,15 @@ class Simulation:
         self.env.process(self._monitor())
         if self.mediator is not None:
             self.env.process(self.mediator.process())
+        if self.boundary is not None:
+            self.env.process(self._births())
         self.env.run(until=self.cfg.horizon_min)
         for v in self.vehicles:
-            self._close_leg(v, truncate=True)
+            if v.id in self._open:
+                self._close_leg(v, truncate=True)
         log = EventLog(
             horizon=self.cfg.horizon_min,
-            n_vehicles=len(self.vehicles),
+            n_vehicles=len(self.vehicles) if self.boundary is None else self.cfg.n_vehicles,  # frota inicial
             policy=self.policy.name,
             config=_config_dict(self.cfg),
             legs=sorted(self._legs, key=lambda x: (x.vehicle_id, x.t_start)),
@@ -363,6 +396,7 @@ class Simulation:
             if self.mediator is None
             else {**self.drivers.as_dict(), "zones": self.mediator.zones.as_dict()},
             decisions=None if self.mediator is None else self.mediator.decisions,
+            boundary=self._boundary_log,
         )
         return SimulationResult(self.cfg, self.policy.name, self.requests, self.vehicles, log)
 

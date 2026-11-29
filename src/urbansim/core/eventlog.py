@@ -101,11 +101,21 @@ class EventLog:
     # hash continuam idênticos aos de antes da E11.
     agents: dict | None = None
     decisions: list[Decision] | None = None
+    # Só com a região aberta (E45d): nascimentos [t, veículo, nó, tipo] e saídas [t, veículo, portão, pedido].
+    boundary: dict | None = None
 
     # --- consultas -----------------------------------------------------------
 
     def legs_of(self, vehicle_id: int) -> list[Leg]:
         return [leg for leg in self.legs if leg.vehicle_id == vehicle_id]
+
+    def present(self, t: float) -> int:
+        """Carros dentro da região no instante t (frota fixa: sempre n_vehicles)."""
+        if self.boundary is None:
+            return self.n_vehicles
+        born = sum(b[0] <= t for b in self.boundary["births"])
+        out = sum(e[0] <= t for e in self.boundary["exits"])
+        return self.n_vehicles + born - out
 
     # --- serialização --------------------------------------------------------
 
@@ -123,7 +133,7 @@ class EventLog:
             {}
             if self.agents is None
             else {"agents": self.agents, "decisions": [asdict(x) for x in self.decisions or []]}
-        )
+        ) | ({} if self.boundary is None else {"boundary": self.boundary})
 
     @classmethod
     def from_dict(cls, d: dict) -> EventLog:
@@ -153,6 +163,7 @@ class EventLog:
                 )
                 for x in d["decisions"]
             ],
+            boundary=d.get("boundary"),
         )
 
     def to_json(self) -> str:

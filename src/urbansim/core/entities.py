@@ -22,6 +22,7 @@ class VehicleStatus(Enum):
     ACCEPTING = "accepting"  # reservado, parado, antes de começar a busca (E45c)
     BOARDING = "boarding"  # parado no ponto de embarque, depois da chegada (E45b)
     ALIGHTING = "alighting"  # parado no destino, depois do fim da corrida (E45b)
+    EXITED = "exited"  # saiu da região por um portão (E45d): não volta, não conta na frota presente
 
 
 # Veículos que o despachante pode chamar.

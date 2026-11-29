@@ -60,6 +60,8 @@ def compute_kpis(source, window: Window | None = None) -> KPIs:
         else:
             loaded += km
     capacity = log.n_vehicles * (t1 - t0)
+    if log.boundary is not None:  # região aberta: o tempo em que cada carro esteve presente na janela
+        capacity = sum(max(0.0, min(leg.t_end, t1) - max(leg.t_start, t0)) for leg in log.legs)
     return KPIs(
         n_requests=n,
         served_rate=len(waits) / n if n else 0.0,
