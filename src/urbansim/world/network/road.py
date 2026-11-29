@@ -54,7 +54,18 @@ class SquareZones:
 class RoadNetwork:
     kind = "osm"
 
+    ride_overhead_min = 0.0  # tempo fixo somado ao trecho com passageiro (só o atrito aprendido usa, E45a)
+
     def __init__(self, version: NetworkVersion, speed_factor: float = 1.0) -> None:
+        u, v, minutes = self._setup(version, speed_factor)
+        n = len(self.xy)
+        graph = csr_matrix((minutes, (u, v)), shape=(n, n))
+        self.T, self._pred = dijkstra(graph, directed=True, return_predecessors=True)
+        if not np.isfinite(self.T).all():
+            raise ValueError("a rede não é fortemente conexa: há pares sem caminho")
+
+    def _setup(self, version: NetworkVersion, speed_factor: float):
+        """Geometria, arestas e descrição; comum à rede com o fator único e à com atrito aprendido."""
         if speed_factor <= 0:
             raise ValueError("speed_factor precisa ser positivo")
         a = version.arrays
@@ -62,22 +73,18 @@ class RoadNetwork:
         self.place, self.version_id = version.place, version.id
         self.speed_factor = speed_factor
         self.xy = np.column_stack([a["node_x_km"], a["node_y_km"]])
-        n = len(self.xy)
-        self.nodes: list[int] = list(range(n))
+        self.nodes: list[int] = list(range(len(self.xy)))
         u, v = a["edge_u"].astype(int), a["edge_v"].astype(int)
         km = a["edge_km"].astype(float)
         minutes = km / (a["edge_speed_kmh"] * speed_factor) * 60.0
         self._edge = {
             (int(i), int(j)): (float(t), float(d)) for i, j, t, d in zip(u, v, minutes, km, strict=True)
         }
-        graph = csr_matrix((minutes, (u, v)), shape=(n, n))
-        self.T, self._pred = dijkstra(graph, directed=True, return_predecessors=True)
-        if not np.isfinite(self.T).all():
-            raise ValueError("a rede não é fortemente conexa: há pares sem caminho")
         self.speed_kmh = float(np.median(a["edge_speed_kmh"]) * speed_factor)  # só para descrever
         m = version.manifest
         self.area_km2 = float(m.get("area_km2") or _hull_area(self.xy))
         self.center_km = tuple(m.get("centroid_km") or self.xy.mean(axis=0))
+        return u, v, minutes
 
     # --- tempos, distâncias e rotas ----------------------------------------------------------
 
@@ -102,6 +109,10 @@ class RoadNetwork:
 
     def step_time(self, a: int, b: int) -> float:
         return self._edge[(a, b)][0]
+
+    def step_times(self, route) -> list[float]:
+        """Tempo (min) de cada passo da rota."""
+        return [self._edge[(a, b)][0] for a, b in zip(route, route[1:], strict=False)]
 
     def route_time(self, route) -> float:
         return float(sum(self._edge[(a, b)][0] for a, b in zip(route, route[1:], strict=False)))
@@ -147,6 +158,22 @@ def _hull_area(xy: np.ndarray) -> float:
 
 
 @functools.lru_cache(maxsize=8)
-def load_road_network(place: str, version: str, speed_factor: float = 1.0) -> RoadNetwork:
-    """Uma vez por processo: o Dijkstra de todos os nós leva alguns segundos e cerca de 50 MB."""
-    return RoadNetwork(load_version(place, version), speed_factor)
+def load_road_network(
+    place: str, version: str, speed_factor: float = 1.0, friction: str | None = None, period: str | None = None
+) -> RoadNetwork:
+    """Uma vez por processo: o Dijkstra de todos os nós leva alguns segundos e cerca de 50 MB.
+
+    Com ``friction`` (nome de um modelo em ``friction_models/``) e ``period``, os tempos saem do atrito aprendido
+    (E45a); nesse caso ``speed_factor`` tem de ser 1, porque o modelo já carrega a escala.
+    """
+    ver = load_version(place, version)
+    if friction is None:
+        return RoadNetwork(ver, speed_factor)
+    from urbansim.world.network import friction as Fr
+
+    if speed_factor != 1.0:
+        raise ValueError("com atrito aprendido, speed_factor tem de ser 1 (o modelo já carrega a escala)")
+    if period is None:
+        raise ValueError("o atrito aprendido precisa de um período")
+    theta, fixed = Fr.model_theta(friction, period)
+    return Fr.FrictionRoadNetwork(ver, theta, fixed, Fr.signal_tags(place, version), label=f"{friction}/{period}")

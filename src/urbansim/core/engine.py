@@ -193,7 +193,12 @@ class Simulation:
         v.location = r.origin
         r.status, r.pickup_at = RequestStatus.ONBOARD, self.env.now
         self._event("pickup", r, v)
-        ride = self.service_min[r.id] if test_mode else net.travel_time(r.origin, r.destination)
+        # Com atrito aprendido (E45a), o tempo fixo por viagem do 3f entra só aqui, no trecho com passageiro.
+        ride = (
+            self.service_min[r.id]
+            if test_mode
+            else net.travel_time(r.origin, r.destination) + getattr(net, "ride_overhead_min", 0.0)
+        )
         ride_route = (r.origin,) if test_mode else net.route(r.origin, r.destination)
         ride_km = 0.0 if test_mode else net.distance_km(r.origin, r.destination)
         self._close_leg(v)
@@ -230,11 +235,10 @@ class Simulation:
         self.env.process(self._reposition(v, route))
 
     def _reposition(self, v: Vehicle, route):
-        net = self.network
-        for prev, node in zip(route, route[1:], strict=False):
+        # Os tempos dos passos vêm da rota inteira: com atrito aprendido, um passo depende do anterior.
+        for node, dt in zip(route[1:], self.network.step_times(route), strict=True):
             if v.status is not VehicleStatus.REPOSITIONING:
                 return  # chamado pelo despachante: o processo da viagem fecha o trecho
-            dt = net.step_time(prev, node)
             v.location, v.free_at = node, self.env.now + dt
             self._repo_steps[v.id] += 1
             yield self.env.timeout(dt)
@@ -345,6 +349,9 @@ def _config_dict(cfg: SimConfig) -> dict:
             d.pop(k, None)
     if d.get("road_version") is None:
         for k in ("road_place", "road_version", "road_speed_factor"):
+            d.pop(k, None)
+    if d.get("road_friction") is None:
+        for k in ("road_friction", "road_friction_period"):
             d.pop(k, None)
     return d
 

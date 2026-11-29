@@ -35,6 +35,13 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
 
+class FrictionSpec(_Strict):
+    """Atrito aprendido no E44 (E45a, PLANO §27): o modelo e o período do dia."""
+
+    model: str = "conjunto5"
+    period: Literal["madrugada", "manha", "meio_dia", "tarde", "noite"]
+
+
 class NetworkSpec(_Strict):
     """Grade sintética, ou uma versão da rede real (``kind: osm``, PLANO §14): município e id da versão."""
 
@@ -45,11 +52,17 @@ class NetworkSpec(_Strict):
     place: str | None = None  # osm: município (slug em networks/)
     version: str | None = None  # osm: id da versão (12 dígitos do sha256 do conteúdo)
     speed_factor: float = Field(1.0, gt=0)  # osm: multiplica a velocidade do OSM (calibração, A4)
+    friction: FrictionSpec | None = None  # osm: atrito aprendido em vez do fator único (E45a)
 
     @model_validator(mode="after")
     def _osm_needs_version(self):
         if self.kind == "osm" and (self.place is None or self.version is None):
             raise ValueError("network.kind osm precisa de place e version (veja urbansim network list)")
+        if self.friction is not None:
+            if self.kind != "osm":
+                raise ValueError("network.friction só vale para a rede real (kind osm)")
+            if self.speed_factor != 1.0:
+                raise ValueError("com network.friction, speed_factor tem de ser 1: o modelo já carrega a escala")
         return self
 
 
@@ -227,6 +240,8 @@ class Scenario(_Strict):
             road_place=self.network.place if self.network.kind == "osm" else None,
             road_version=self.network.version if self.network.kind == "osm" else None,
             road_speed_factor=self.network.speed_factor,
+            road_friction=self.network.friction.model if self.network.friction else None,
+            road_friction_period=self.network.friction.period if self.network.friction else None,
             service_mean_min=self.service.mean_min,
             seed=self.seed if seed is None else seed,
         )

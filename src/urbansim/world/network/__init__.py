@@ -8,7 +8,13 @@ def make_network(cfg):
     if getattr(cfg, "road_version", None) is not None:
         from urbansim.world.network.road import load_road_network
 
-        return load_road_network(cfg.road_place, cfg.road_version, cfg.road_speed_factor)
+        return load_road_network(
+            cfg.road_place,
+            cfg.road_version,
+            cfg.road_speed_factor,
+            getattr(cfg, "road_friction", None),
+            getattr(cfg, "road_friction_period", None),
+        )
     return GridNetwork(cfg.grid_size, cfg.cell_km, cfg.speed_kmh)
 
 

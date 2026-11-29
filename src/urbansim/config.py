@@ -42,6 +42,9 @@ class SimConfig:
     road_place: str | None = None
     road_version: str | None = None
     road_speed_factor: float = 1.0
+    # Atrito aprendido (E45a, PLANO §27): modelo em world/network/friction_models/ e período. None = desligado.
+    road_friction: str | None = None
+    road_friction_period: str | None = None
 
     # Modo de teste (V1): se definido, a busca dura zero e a viagem dura Exp(média) minutos,
     # independentemente da rede. Transforma o sistema numa fila M/M/c.

@@ -2378,7 +2378,7 @@ mais um conferidor da contagem de semáforos, e não muda a ordem.
   ambulances using Bayesian data augmentation. *Annals of Applied Statistics*.
   [arXiv:1312.1873](https://arxiv.org/abs/1312.1873)
 
-## 26. E44j: síntese do E44 e o que o motor recebe no E45 (proposta de 28/11/2026)
+## 26. E44j: síntese do E44 e o que o motor recebe no E45 (APROVADO em 28/11/2026)
 
 ### 26.1 O que o E44 aprendeu e o que transfere
 
@@ -2436,3 +2436,63 @@ para "concluído".
 
 1. Aprovar a proposta do §26.2 para o E45. A mudança no motor só começa com o E45 aprovado.
 2. Mapillary (passo B): continua esperando o token.
+
+## 27. E45: o motor recebe o atrito aprendido (APROVADO em 28/11/2026, com o §26)
+
+O motor hoje calcula o tempo de cada aresta como km ÷ (velocidade do OSM × fator único) e roda um Dijkstra entre
+cruzamentos. O E45 troca isso, **quando o cenário pede**, pelo 3f conjunto dos cinco distritos (§26.3). Sem o
+pedido, nada muda: os logs de referência (test_golden) e os testes de teoria V1–V6 têm de sair idênticos.
+
+### 27.1 Etapas
+
+| Etapa | O que entra no motor | De onde vem |
+| --- | --- | --- |
+| **E45a** | pesos do grafo: ritmo por classe de via, semáforo, cruzamento sem controle, conversão cruzando o fluxo; tempo fixo por viagem com passageiro | `conjunto5.json`, um conjunto por período; semáforo pela tag do OSM |
+| **E45b** | parada no embarque e no desembarque | embarque: mediana por zona do T4b e cauda da Lyft; desembarque: parâmetro de cenário |
+| **E45c** | atraso de aceite: tempo entre a atribuição e o carro começar a andar | distribuição do piso da espera por zona e hora do E43 |
+| **E45d** | portões: carros que saem e entram pela fronteira | fluxo por portão e hora do E43 (desenho próprio, registrado antes do código) |
+
+Cada etapa é uma chave do cenário, desligada por padrão. A ordem é a da tabela, e cada uma fecha com o próprio teste
+antes da próxima.
+
+### 27.2 E45a em detalhe
+
+**Roteamento com conversões.** O custo de virar só existe no grafo de conversões do E44 (cada trecho dirigido
+vira um nó e cada conversão, uma aresta). Então:
+
+- o tempo entre dois cruzamentos é o caminho mínimo no grafo de conversões, da fonte do cruzamento de origem ao
+  sumidouro do de destino, com os custos `A · θ` do período;
+- a tabela de tempos entre todos os pares é calculada uma vez por processo, como hoje;
+- a rota é a sequência de cruzamentos desse caminho;
+- o tempo de cada passo da rota inclui o semáforo, o cruzamento e a conversão do cruzamento de chegada. O tempo de
+  um passo depende do passo anterior, por isso o motor passa a pedir os tempos da rota inteira de uma vez, e não
+  aresta por aresta.
+
+**Tempo fixo.** O tempo fixo do 3f entra só no trecho com passageiro, porque foi ajustado no `trip_time` da TLC,
+que vai do embarque ao desembarque. Não entra na busca nem no reposicionamento.
+
+**Período.** O cenário escolhe o período (`madrugada`, `manha`, `meio_dia`, `tarde`, `noite`). Uma simulação usa
+um período só, porque as janelas de medida do projeto cabem dentro de um período. A troca de período no meio da
+simulação fica para depois, se for preciso.
+
+**Cenário:** `network: {kind: osm, ..., friction: {model: conjunto5, period: tarde}}`. Com `friction`, o
+`speed_factor` tem de ser 1, porque o 3f já carrega a escala. O cenário que pedir os dois é recusado.
+
+### 27.3 Testes do E45a (registrados antes do código)
+
+| Teste | Critério |
+| --- | --- |
+| Sem `friction` | toda a suíte atual passa, e os logs de referência ficam idênticos |
+| Equivalência com o aprendizado | para 2.000 pares sorteados em Manhattan, o tempo do motor é igual a `X · θ`, com X as características do caminho calculadas por `learn.paths`; tolerância de 10⁻³ min (0,06 s) por par, porque o `learn.paths` soma 10⁻⁶ min em cada aresta para o scipy não descartar as de custo zero, e um caminho tem centenas de arestas |
+| Equivalência com o motor antigo | com todas as vias no mesmo ritmo e custos de evento zero, a tabela de tempos é igual à da rede atual montada com essa mesma velocidade em todas as arestas (10⁻⁶ min); o motor antigo usa a velocidade de cada aresta, e o 3f, uma por classe, então só esse caso é comparável |
+| Coerência da rota | a soma dos passos da rota é igual ao tempo da tabela, em todos os pares sorteados |
+| Plausibilidade no motor | numa simulação de Manhattan com o período da tarde, a duração mediana das viagens com passageiro por faixa de distância (0–2, 2–5, 5–10 km) fica a até 15% da mediana da TLC nos dias pares de Manhattan; o viés nas curtas fica a ±10%. É uma checagem de que a peça foi bem ligada, não um teste de transferência: Manhattan está no treino |
+
+Se a plausibilidade falhar com a equivalência passando, o problema está na demanda sintética (pares de origem e
+destino diferentes dos da TLC), e isso vai para o relatório, sem ajuste.
+
+### 27.4 Custo
+
+O grafo de conversões de Manhattan tem cerca de 17 mil nós. A tabela entre todos os cruzamentos sai de um
+Dijkstra por cruzamento de origem, em blocos, com a mesma memória da tabela de hoje (n² números). As rotas saem de
+um Dijkstra por origem pedida, guardado em cache.

@@ -23,6 +23,7 @@ import e44p_hier as Hs  # noqa: E402
 from urbansim.learn import data as D  # noqa: E402
 from urbansim.learn import density as Dn  # noqa: E402
 from urbansim.learn import friction as F  # noqa: E402
+from urbansim.learn import paths as P  # noqa: E402
 
 BOROUGHS = Hs.TRAIN + Hs.TEST
 WORK = Path("outputs/e44r")
@@ -56,10 +57,23 @@ def run(periods) -> None:
               + f" · {out['seconds']} s", flush=True)
 
 
+MODEL = Path("src/urbansim/world/network/friction_models/conjunto5.json")
+
+
 def merge() -> None:
     rows = {n: json.loads((WORK / f"conjunto5_{n}.json").read_text("utf-8")) for n in D.PERIOD_NAMES}
     OUT.write_text(json.dumps({"boroughs": list(BOROUGHS), "periods": rows}, indent=1, ensure_ascii=False,
                               default=float), encoding="utf-8")
+    # o que o motor lê (E45a): θ na ordem de paths.COLUMNS e o tempo fixo, por período
+    model = {"source": "PLANO §26.3 (E44r): 3f conjunto, dias ímpares de Manhattan, Brooklyn, Queens, Bronx e "
+                       "Staten Island, TLC FHVHV set/2026", "columns": list(P.COLUMNS), "units": "min/km e min",
+             "periods": {}}
+    for n, r in rows.items():
+        c = np.array(r["coef"], float)
+        model["periods"][n] = {"theta": [round(float(x), 6) for x in Dn.route_theta(c, 0.0)],
+                               "fixed_min": round(float(c[9]), 6), "readable": r["readable"]}
+    MODEL.parent.mkdir(parents=True, exist_ok=True)
+    MODEL.write_text(json.dumps(model, indent=1, ensure_ascii=False, default=float), encoding="utf-8")
 
 
 def main() -> None:

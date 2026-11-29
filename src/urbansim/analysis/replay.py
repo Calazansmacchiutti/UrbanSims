@@ -38,7 +38,8 @@ def _road(cfg: dict):
         return None
     from urbansim.world.network.road import load_road_network
 
-    return load_road_network(cfg["road_place"], cfg["road_version"], cfg.get("road_speed_factor", 1.0))
+    return load_road_network(cfg["road_place"], cfg["road_version"], cfg.get("road_speed_factor", 1.0),
+                             cfg.get("road_friction"), cfg.get("road_friction_period"))
 
 
 def _u(net, node) -> list[float]:
@@ -51,9 +52,7 @@ def road_points(net, leg: Leg, dt: float = ROAD_DT_MIN) -> list[float]:
     route = leg.route
     if len(route) == 1:
         return _u(net, route[0])
-    cum = np.concatenate(
-        [[0.0], np.cumsum([net.step_time(a, b) for a, b in zip(route, route[1:], strict=False)])]
-    )
+    cum = np.concatenate([[0.0], np.cumsum(net.step_times(route))])
     xy = np.array([net.xy[n] for n in route]) / ROAD_UNIT_KM
     dur = min(leg.t_end - leg.t_start, float(cum[-1]))
     ts = np.append(np.arange(0.0, dur, dt), dur)
@@ -69,7 +68,7 @@ def road_free_by_area(log: EventLog, t: float, net, zones, central: set[int]) ->
             continue
         node = leg.route[0]
         if len(leg.route) > 1:
-            cum = np.cumsum([net.step_time(a, b) for a, b in zip(leg.route, leg.route[1:], strict=False)])
+            cum = np.cumsum(net.step_times(leg.route))
             node = (
                 leg.route[int(np.searchsorted(cum, t - leg.t_start, side="right"))]
                 if cum[-1] > t - leg.t_start

@@ -28,6 +28,10 @@ class GridNetwork:
         """Tempo (min) de um passo da rota, de ``a`` ao nó seguinte ``b``."""
         return self.per_step_min
 
+    def step_times(self, route) -> list[float]:
+        """Tempo (min) de cada passo da rota."""
+        return [self.per_step_min] * (len(route) - 1)
+
     def zones(self, zone_km: float):
         from urbansim.agents.zones import ZoneGrid
 
