@@ -120,20 +120,24 @@ class EventLog:
     # --- serialização --------------------------------------------------------
 
     def to_dict(self) -> dict:
-        return {
-            "horizon": self.horizon,
-            "n_vehicles": self.n_vehicles,
-            "policy": self.policy,
-            "config": self.config,
-            "legs": [asdict(x) for x in self.legs],
-            "requests": [asdict(x) for x in self.requests],
-            "events": [asdict(x) for x in self.events],
-            "samples": [list(s) for s in self.samples],
-        } | (
-            {}
-            if self.agents is None
-            else {"agents": self.agents, "decisions": [asdict(x) for x in self.decisions or []]}
-        ) | ({} if self.boundary is None else {"boundary": self.boundary})
+        return (
+            {
+                "horizon": self.horizon,
+                "n_vehicles": self.n_vehicles,
+                "policy": self.policy,
+                "config": self.config,
+                "legs": [asdict(x) for x in self.legs],
+                "requests": [asdict(x) for x in self.requests],
+                "events": [asdict(x) for x in self.events],
+                "samples": [list(s) for s in self.samples],
+            }
+            | (
+                {}
+                if self.agents is None
+                else {"agents": self.agents, "decisions": [asdict(x) for x in self.decisions or []]}
+            )
+            | ({} if self.boundary is None else {"boundary": self.boundary})
+        )
 
     @classmethod
     def from_dict(cls, d: dict) -> EventLog:

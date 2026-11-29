@@ -154,13 +154,15 @@ class DispatchSpec(_Strict):
 
     @model_validator(mode="after")
     def _batch_fields(self) -> DispatchSpec:
-        if self.policy == "nearest" and (self.interval_min is not None or self.max_pickup_min is not None):
-            raise ValueError("interval_min e max_pickup_min só valem para a política 'batch'")
+        if self.policy == "nearest" and self.interval_min is not None:
+            raise ValueError("interval_min só vale para a política 'batch'")
         return self
 
     def factory(self):
         if self.policy == "nearest":
-            return NearestVehiclePolicy
+            if self.max_pickup_min is None:
+                return NearestVehiclePolicy
+            return lambda: NearestVehiclePolicy(max_pickup_min=self.max_pickup_min)
         interval = self.interval_min if self.interval_min is not None else 1.0
         return lambda: BatchHungarianPolicy(batch_interval=interval, max_pickup_min=self.max_pickup_min)
 

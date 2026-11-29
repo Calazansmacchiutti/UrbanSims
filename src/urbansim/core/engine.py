@@ -13,6 +13,7 @@ Tudo o que acontece é gravado no EventLog (core/eventlog.py), de onde saem os K
 Unidades: minutos e km.
 """
 
+from collections import deque
 from dataclasses import asdict, dataclass
 
 import numpy as np
@@ -28,6 +29,7 @@ from urbansim.world.demand import generate_requests
 from urbansim.world.network import Location, make_network
 
 SAMPLE_EVERY_MIN = 1.0
+SUPPLY_STREAM = 4647  # corrente própria da lei de oferta (E46); a montagem da borda da TLC usa 4646
 
 
 @dataclass
@@ -106,6 +108,16 @@ class Simulation:
         self.boundary = boundary
         self._exits = boundary.exit_requests if boundary is not None else frozenset()
         self._boundary_log: dict | None = None if boundary is None else {"births": [], "exits": []}
+        # Lei de oferta (E46): corrente aleatória própria, para não mexer nos sorteios de quem não a usa.
+        self.supply = None if boundary is None else boundary.supply
+        if self.supply is not None:
+            self._supply_rng = np.random.default_rng(
+                np.random.SeedSequence(cfg.seed, spawn_key=(SUPPLY_STREAM,))
+            )
+            self._recent_waits: deque = deque()  # (t do embarque, espera)
+            self._recent_origins: deque = deque()  # (t do pedido, origem)
+            self._w_bar = self.supply.w_ref_min
+            self._boundary_log["supply"] = {"law": self.supply.as_dict(), "w_bar": []}
         # Paradas (E45b): embarque sorteado por local; desembarque fixo. Desligado: nenhum trecho novo.
         self.boarding = None
         if getattr(cfg, "boarding_model", None) is not None:
@@ -125,7 +137,9 @@ class Simulation:
             lo, hi = drivers.reject_pickup_min
             rng = np.random.default_rng(np.random.SeedSequence(cfg.seed, spawn_key=(REJECT_STREAM,)))
             self._reject_limit = [float(rng.uniform(lo, hi)) for _ in range(cfg.n_vehicles)]
-            self._reject_draw = lambda: float(rng.uniform(lo, hi))  # nascidos na borda, na ordem de nascimento
+            self._reject_draw = lambda: float(
+                rng.uniform(lo, hi)
+            )  # nascidos na borda, na ordem de nascimento
 
     # --- trechos ---------------------------------------------------------------
 
@@ -167,6 +181,8 @@ class Simulation:
             self._event("request_created", r)
             if self.mediator is not None:
                 self.mediator.on_request(r.origin)
+            if self.supply is not None:
+                self._recent_origins.append((self.env.now, r.origin))
             if r.patience is not None:
                 self.env.process(self._patience(r))
             self.scheduler.notify()
@@ -181,7 +197,9 @@ class Simulation:
     def _monitor(self):
         while True:
             # Ocupado = buscando ou com passageiro (um carro chamado durante o reposicionamento já conta).
-            busy = sum(v.status not in AVAILABLE and v.status is not VehicleStatus.EXITED for v in self.vehicles)
+            busy = sum(
+                v.status not in AVAILABLE and v.status is not VehicleStatus.EXITED for v in self.vehicles
+            )
             self._samples.append((self.env.now, busy, len(self.pending)))
             yield self.env.timeout(SAMPLE_EVERY_MIN)
 
@@ -218,6 +236,8 @@ class Simulation:
         v.location = r.origin
         r.status, r.pickup_at = RequestStatus.ONBOARD, self.env.now
         self._event("pickup", r, v)
+        if self.supply is not None:
+            self._recent_waits.append((self.env.now, self.env.now - r.requested_at))
         if self.boarding is not None and not test_mode:
             dwell = self.boarding.draw(r.origin)
             if dwell > 0:
@@ -265,15 +285,64 @@ class Simulation:
             if b.t >= self.cfg.horizon_min:
                 return
             yield self.env.timeout(b.t - self.env.now)
-            v = Vehicle(id=len(self.vehicles), location=b.node)
-            self.vehicles.append(v)
-            if self._reject_limit is not None:
-                self._reject_limit.append(self._reject_draw())
-            self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
-            self._boundary_log["births"].append([self.env.now, v.id, b.node, b.kind])
-            if self.mediator is not None:
-                self.mediator.flag(v)
-            self.scheduler.notify()
+            self._new_vehicle(b.node, b.kind)
+
+    def _new_vehicle(self, node, kind: str) -> Vehicle:
+        v = Vehicle(id=len(self.vehicles), location=node)
+        self.vehicles.append(v)
+        if self._reject_limit is not None:
+            self._reject_limit.append(self._reject_draw())
+        self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
+        self._boundary_log["births"].append([self.env.now, v.id, node, kind])
+        if self.mediator is not None:
+            self.mediator.flag(v)
+        self.scheduler.notify()
+        return v
+
+    # --- lei de oferta (E46) -------------------------------------------------------
+
+    def _update_w_bar(self) -> None:
+        # Média dos embarques dos últimos τ_w minutos; sem embarque na janela, fica o último valor.
+        cut = self.env.now - self.supply.tau_w_min
+        while self._recent_waits and self._recent_waits[0][0] < cut:
+            self._recent_waits.popleft()
+        if self._recent_waits:
+            self._w_bar = float(np.mean([w for _, w in self._recent_waits]))
+
+    def _logon_node(self):
+        cut = self.env.now - self.supply.origin_window_min
+        while self._recent_origins and self._recent_origins[0][0] < cut:
+            self._recent_origins.popleft()
+        if not self._recent_origins:
+            return self.network.sample(self._supply_rng, 1)[0]
+        return self._recent_origins[int(self._supply_rng.integers(len(self._recent_origins)))][1]
+
+    def _supply_on(self):
+        law = self.supply
+        while True:
+            self._update_w_bar()
+            self._boundary_log["supply"]["w_bar"].append([self.env.now, self._w_bar])
+            for _ in range(int(self._supply_rng.poisson(law.rate(self._w_bar) * law.step_min))):
+                self._new_vehicle(self._logon_node(), "logon")
+            yield self.env.timeout(law.step_min)
+
+    def _supply_off(self):
+        # A cada passo, todo carro livre parado há mais de θ desliga com probabilidade 1 − e^(−μ·passo).
+        law = self.supply
+        p = 1.0 - float(np.exp(-law.logoff_hazard_per_min * law.step_min))
+        while True:
+            yield self.env.timeout(law.step_min)
+            now = self.env.now
+            for v in self.vehicles:
+                if v.status is not VehicleStatus.IDLE:
+                    continue
+                leg = self._open.get(v.id)
+                if leg is None or now - leg.t_start < law.idle_theta_min:
+                    continue
+                if self._supply_rng.random() < p:
+                    self._close_leg(v)
+                    v.status = VehicleStatus.EXITED
+                    self._boundary_log["exits"].append([now, v.id, v.location, None])
 
     # --- reposicionamento (agents/) ----------------------------------------------
 
@@ -379,6 +448,9 @@ class Simulation:
             self.env.process(self.mediator.process())
         if self.boundary is not None:
             self.env.process(self._births())
+        if self.supply is not None:
+            self.env.process(self._supply_on())
+            self.env.process(self._supply_off())
         self.env.run(until=self.cfg.horizon_min)
         for v in self.vehicles:
             if v.id in self._open:
