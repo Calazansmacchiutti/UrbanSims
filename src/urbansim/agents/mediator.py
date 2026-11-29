@@ -234,8 +234,12 @@ class ZoneMediator:
             leg = sim._open.get(v.id)
             if leg is None or leg.state is not v.status:
                 continue  # acabou de ser chamado: o trecho de busca ainda não abriu
-            if v.status is S.OCCUPIED:
+            if v.status in (S.OCCUPIED, S.ALIGHTING):
                 t_free, dest = leg.planned_end, leg.route[-1]
+            elif v.status is S.BOARDING:
+                r = self._by_id[leg.request_id]
+                t_free = leg.planned_end + sim.network.travel_time(r.origin, r.destination)
+                dest = r.destination
             elif v.status is S.TO_PICKUP:
                 r = self._by_id[leg.request_id]
                 t_free = leg.planned_end + sim.network.travel_time(r.origin, r.destination)

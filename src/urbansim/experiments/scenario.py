@@ -42,6 +42,20 @@ class FrictionSpec(_Strict):
     period: Literal["madrugada", "manha", "meio_dia", "tarde", "noite"]
 
 
+class BoardingSpec(_Strict):
+    """Embarque sorteado por local (E45b, PLANO §27.5)."""
+
+    model: str = "lyft_t4b"
+    period: Literal["madrugada", "manha", "meio_dia", "tarde", "noite"]
+
+
+class StopsSpec(_Strict):
+    """Paradas no embarque e no desembarque (E45b). O desembarque é hipótese de cenário: a TLC não o mede."""
+
+    boarding: BoardingSpec | None = None
+    alighting_min: float = Field(0.0, ge=0)
+
+
 class NetworkSpec(_Strict):
     """Grade sintética, ou uma versão da rede real (``kind: osm``, PLANO §14): município e id da versão."""
 
@@ -205,9 +219,12 @@ class Scenario(_Strict):
     dispatch: DispatchSpec = DispatchSpec()
     drivers: DriversSpec = DriversSpec()
     measurement: MeasurementSpec = MeasurementSpec()
+    stops: StopsSpec | None = None
 
     @model_validator(mode="after")
     def _window_inside_horizon(self) -> Scenario:
+        if self.stops is not None and self.service.mean_min is not None:
+            raise ValueError("stops não vale no modo de teste M/M/c (service.mean_min)")
         w = self.measurement.window
         if w is not None:
             start, end = hhmm_to_min(w.start), hhmm_to_min(w.end)
@@ -243,6 +260,9 @@ class Scenario(_Strict):
             road_friction=self.network.friction.model if self.network.friction else None,
             road_friction_period=self.network.friction.period if self.network.friction else None,
             service_mean_min=self.service.mean_min,
+            boarding_model=self.stops.boarding.model if self.stops and self.stops.boarding else None,
+            boarding_period=self.stops.boarding.period if self.stops and self.stops.boarding else None,
+            alighting_min=self.stops.alighting_min if self.stops else 0.0,
             seed=self.seed if seed is None else seed,
         )
 

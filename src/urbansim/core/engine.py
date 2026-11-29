@@ -101,6 +101,15 @@ class Simulation:
             ZoneMediator(self, drivers, behavior) if behavior is not None and behavior.active else None
         )
         self._repo_steps: dict[int, int] = {}  # passos já começados no reposicionamento de cada carro
+        # Paradas (E45b): embarque sorteado por local; desembarque fixo. Desligado: nenhum trecho novo.
+        self.boarding = None
+        if getattr(cfg, "boarding_model", None) is not None:
+            from urbansim.world.stops import BoardingModel
+
+            if cfg.boarding_period is None:
+                raise ValueError("o modelo de embarque precisa de um período")
+            self.boarding = BoardingModel(cfg.boarding_model, cfg.boarding_period, self.network, cfg.seed)
+        self.alighting_min = float(getattr(cfg, "alighting_min", 0.0) or 0.0)
         # D2: limite de busca de cada motorista, sorteado em ordem de id (a frota N+1 é a frota N mais um).
         self._forbidden: set[tuple[int, int]] = set()
         self._reject_limit = None
@@ -193,6 +202,12 @@ class Simulation:
         v.location = r.origin
         r.status, r.pickup_at = RequestStatus.ONBOARD, self.env.now
         self._event("pickup", r, v)
+        if self.boarding is not None and not test_mode:
+            dwell = self.boarding.draw(r.origin)
+            if dwell > 0:
+                self._close_leg(v)
+                self._start_leg(v, VehicleStatus.BOARDING, dwell, (r.origin,), 0.0, r.id)
+                yield self.env.timeout(dwell)
         # Com atrito aprendido (E45a), o tempo fixo por viagem do 3f entra só aqui, no trecho com passageiro.
         ride = (
             self.service_min[r.id]
@@ -209,6 +224,10 @@ class Simulation:
         v.trips += 1
         r.status, r.dropoff_at = RequestStatus.COMPLETED, self.env.now
         self._event("dropoff", r, v)
+        if self.alighting_min > 0 and not test_mode:
+            self._close_leg(v)
+            self._start_leg(v, VehicleStatus.ALIGHTING, self.alighting_min, (r.destination,), 0.0, r.id)
+            yield self.env.timeout(self.alighting_min)
         self._close_leg(v)
         self._start_leg(v, VehicleStatus.IDLE, float("inf"), (v.location,), 0.0, None)
         if self.mediator is not None:
@@ -353,6 +372,11 @@ def _config_dict(cfg: SimConfig) -> dict:
     if d.get("road_friction") is None:
         for k in ("road_friction", "road_friction_period"):
             d.pop(k, None)
+    if d.get("boarding_model") is None:
+        for k in ("boarding_model", "boarding_period"):
+            d.pop(k, None)
+    if not d.get("alighting_min"):
+        d.pop("alighting_min", None)
     return d
 
 

@@ -25,6 +25,8 @@ from urbansim.core.kpis import KPIs
 
 SCHEMA = 2
 STATES = ("idle", "to_pickup", "occupied", "repositioning")
+# Paradas (E45b): no visualizador, o carro parado com passageiro aparece como ocupado.
+VIEW_STATE = {"boarding": "occupied", "alighting": "occupied"}
 FREE_STATES = ("idle", "repositioning")
 
 # Rede real (PLANO §14.3): coordenadas em unidades de ROAD_UNIT_KM, e cada trecho reamostrado a cada
@@ -143,7 +145,7 @@ def replay_data(runs: list[ReplayRun], title: str, curve: list[dict] | None = No
             legs = [
                 [
                     leg.vehicle_id,
-                    STATES.index(leg.state),
+                    STATES.index(VIEW_STATE.get(leg.state, leg.state)),
                     round(leg.t_start, 4),
                     round(leg.t_end, 4),
                     [c for node in leg.route for c in node],
@@ -154,7 +156,7 @@ def replay_data(runs: list[ReplayRun], title: str, curve: list[dict] | None = No
             legs = [
                 [
                     leg.vehicle_id,
-                    STATES.index(leg.state),
+                    STATES.index(VIEW_STATE.get(leg.state, leg.state)),
                     round(leg.t_start, 4),
                     round(leg.t_end, 4),
                     road_points(net, leg),
