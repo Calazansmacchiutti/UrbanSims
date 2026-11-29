@@ -236,11 +236,16 @@ class ZoneMediator:
                 continue  # acabou de ser chamado: o trecho de busca ainda não abriu
             if v.status in (S.OCCUPIED, S.ALIGHTING):
                 t_free, dest = leg.planned_end, leg.route[-1]
-            elif v.status is S.BOARDING:
+            elif v.status is S.ACCEPTING:
                 r = self._by_id[leg.request_id]
-                t_free = leg.planned_end + sim.network.travel_time(r.origin, r.destination)
+                net = sim.network
+                t_free = (
+                    leg.planned_end
+                    + net.travel_time(leg.route[0], r.origin)
+                    + net.travel_time(r.origin, r.destination)
+                )
                 dest = r.destination
-            elif v.status is S.TO_PICKUP:
+            elif v.status in (S.TO_PICKUP, S.BOARDING):
                 r = self._by_id[leg.request_id]
                 t_free = leg.planned_end + sim.network.travel_time(r.origin, r.destination)
                 dest = r.destination

@@ -19,6 +19,7 @@ class VehicleStatus(Enum):
     TO_PICKUP = "to_pickup"
     OCCUPIED = "occupied"
     REPOSITIONING = "repositioning"  # livre, indo por conta própria para outra zona (agents/)
+    ACCEPTING = "accepting"  # reservado, parado, antes de começar a busca (E45c)
     BOARDING = "boarding"  # parado no ponto de embarque, depois da chegada (E45b)
     ALIGHTING = "alighting"  # parado no destino, depois do fim da corrida (E45b)
 

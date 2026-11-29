@@ -49,6 +49,8 @@ class SimConfig:
     boarding_model: str | None = None
     boarding_period: str | None = None
     alighting_min: float = 0.0
+    # Atraso de aceite (E45c, PLANO §27.7): minutos entre a atribuição e o carro começar a andar. 0 = desligado.
+    accept_delay_min: float = 0.0
 
     # Modo de teste (V1): se definido, a busca dura zero e a viagem dura Exp(média) minutos,
     # independentemente da rede. Transforma o sistema numa fila M/M/c.

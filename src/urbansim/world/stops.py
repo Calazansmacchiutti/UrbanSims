@@ -44,6 +44,14 @@ def local_design(version, radius_km: float, cols) -> np.ndarray:
     return np.column_stack([np.log1p((W @ F) / k[:, None]), (W @ art) / k])
 
 
+def accept_delay(period: str) -> float:
+    """Atraso de aceite estimado para o período (E45c, PLANO §27.7)."""
+    m = load_model("accept")
+    if period not in m["periods"]:
+        raise ValueError(f"sem atraso de aceite estimado para o período {period} (há: {', '.join(m['periods'])})")
+    return float(m["periods"][period]["delay_min"])
+
+
 class BoardingModel:
     """Sorteia a duração do embarque (min) num cruzamento da rede."""
 

@@ -56,6 +56,26 @@ class StopsSpec(_Strict):
     alighting_min: float = Field(0.0, ge=0)
 
 
+class AcceptSpec(_Strict):
+    """Atraso de aceite (E45c, PLANO §27.7): o valor estimado de um período, ou um valor de hipótese."""
+
+    period: Literal["madrugada", "manha", "meio_dia", "tarde", "noite"] | None = None
+    delay_min: float | None = Field(None, ge=0)
+
+    @model_validator(mode="after")
+    def _one_source(self):
+        if (self.period is None) == (self.delay_min is None):
+            raise ValueError("accept precisa de period (valor estimado) ou de delay_min (hipótese), não dos dois")
+        return self
+
+    def value(self) -> float:
+        if self.delay_min is not None:
+            return self.delay_min
+        from urbansim.world.stops import accept_delay
+
+        return accept_delay(self.period)
+
+
 class NetworkSpec(_Strict):
     """Grade sintética, ou uma versão da rede real (``kind: osm``, PLANO §14): município e id da versão."""
 
@@ -220,11 +240,12 @@ class Scenario(_Strict):
     drivers: DriversSpec = DriversSpec()
     measurement: MeasurementSpec = MeasurementSpec()
     stops: StopsSpec | None = None
+    accept: AcceptSpec | None = None
 
     @model_validator(mode="after")
     def _window_inside_horizon(self) -> Scenario:
-        if self.stops is not None and self.service.mean_min is not None:
-            raise ValueError("stops não vale no modo de teste M/M/c (service.mean_min)")
+        if (self.stops is not None or self.accept is not None) and self.service.mean_min is not None:
+            raise ValueError("stops e accept não valem no modo de teste M/M/c (service.mean_min)")
         w = self.measurement.window
         if w is not None:
             start, end = hhmm_to_min(w.start), hhmm_to_min(w.end)
@@ -263,6 +284,7 @@ class Scenario(_Strict):
             boarding_model=self.stops.boarding.model if self.stops and self.stops.boarding else None,
             boarding_period=self.stops.boarding.period if self.stops and self.stops.boarding else None,
             alighting_min=self.stops.alighting_min if self.stops else 0.0,
+            accept_delay_min=self.accept.value() if self.accept else 0.0,
             seed=self.seed if seed is None else seed,
         )
 

@@ -110,6 +110,7 @@ class Simulation:
                 raise ValueError("o modelo de embarque precisa de um período")
             self.boarding = BoardingModel(cfg.boarding_model, cfg.boarding_period, self.network, cfg.seed)
         self.alighting_min = float(getattr(cfg, "alighting_min", 0.0) or 0.0)
+        self.accept_delay_min = float(getattr(cfg, "accept_delay_min", 0.0) or 0.0)
         # D2: limite de busca de cada motorista, sorteado em ordem de id (a frota N+1 é a frota N mais um).
         self._forbidden: set[tuple[int, int]] = set()
         self._reject_limit = None
@@ -181,6 +182,8 @@ class Simulation:
     def _trip(self, v: Vehicle, r: Request):
         net = self.network
         test_mode = r.id in self.service_min
+        # Atraso de aceite (E45c): o carro só começa a andar em t_ready; terminar a quadra corre junto.
+        t_ready = self.env.now + (0.0 if test_mode else self.accept_delay_min)
 
         repositioned = v.free_at is not None
         if repositioned:
@@ -190,6 +193,13 @@ class Simulation:
             v.free_at = v.reposition_target = None
             self._close_reposition(v)
         v.reposition_target = None
+        if t_ready > self.env.now:
+            if not repositioned:
+                self._close_leg(v)
+            self._start_leg(v, VehicleStatus.ACCEPTING, t_ready - self.env.now, (v.location,), 0.0, r.id)
+            yield self.env.timeout(t_ready - self.env.now)
+            self._close_leg(v)
+            repositioned = True  # o trecho anterior já foi fechado
 
         to_pickup = 0.0 if test_mode else net.travel_time(v.location, r.origin)
         pickup_route = (v.location,) if test_mode else net.route(v.location, r.origin)
@@ -377,6 +387,8 @@ def _config_dict(cfg: SimConfig) -> dict:
             d.pop(k, None)
     if not d.get("alighting_min"):
         d.pop("alighting_min", None)
+    if not d.get("accept_delay_min"):
+        d.pop("accept_delay_min", None)
     return d
 
 

@@ -26,7 +26,7 @@ from urbansim.core.kpis import KPIs
 SCHEMA = 2
 STATES = ("idle", "to_pickup", "occupied", "repositioning")
 # Paradas (E45b): no visualizador, o carro parado com passageiro aparece como ocupado.
-VIEW_STATE = {"boarding": "occupied", "alighting": "occupied"}
+VIEW_STATE = {"boarding": "occupied", "alighting": "occupied", "accepting": "to_pickup"}
 FREE_STATES = ("idle", "repositioning")
 
 # Rede real (PLANO §14.3): coordenadas em unidades de ROAD_UNIT_KM, e cada trecho reamostrado a cada
