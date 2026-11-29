@@ -1,0 +1,710 @@
+{
+ "mu_plausible": {
+  "madrugada": true,
+  "manha": true,
+  "meio_dia": false,
+  "tarde": false,
+  "noite": false
+ },
+ "boroughs": {
+  "Bronx": {
+   "periods": [
+    {
+     "borough": "Bronx",
+     "period": "madrugada",
+     "n_test_cells": 861,
+     "n_test_cells_20": 861,
+     "u_route": 0.06390681992407775,
+     "f_dest": 0.5501029981102069,
+     "coverage80": 0.7166085946573751,
+     "hier": {
+      "tmean": {
+       "median_abs_rel_err": 0.0846,
+       "short_bias": -0.0125,
+       "n_cells": 861,
+       "n_short_cells": 92
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.0872,
+       "short_bias": 0.0073,
+       "n_cells": 861,
+       "n_short_cells": 92
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.0976,
+       "short_bias": 0.0268,
+       "n_cells": 861,
+       "n_short_cells": 92
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.0978,
+       "short_bias": 0.0568,
+       "n_cells": 861,
+       "n_short_cells": 92
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1508,
+       "short_bias": -0.1113,
+       "n_cells": 861,
+       "n_short_cells": 92
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1686,
+       "short_bias": -0.0746,
+       "n_cells": 861,
+       "n_short_cells": 92
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1393,
+       "short_bias": -0.1812,
+       "n_cells": 861,
+       "n_short_cells": 92
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1438,
+       "short_bias": -0.1473,
+       "n_cells": 861,
+       "n_short_cells": 92
+      }
+     }
+    },
+    {
+     "borough": "Bronx",
+     "period": "manha",
+     "n_test_cells": 1226,
+     "n_test_cells_20": 1226,
+     "u_route": 0.06390681992407775,
+     "f_dest": 0.4257040191766798,
+     "coverage80": 0.3376835236541599,
+     "hier": {
+      "tmean": {
+       "median_abs_rel_err": 0.1661,
+       "short_bias": -0.1412,
+       "n_cells": 1226,
+       "n_short_cells": 87
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1534,
+       "short_bias": -0.0993,
+       "n_cells": 1226,
+       "n_short_cells": 87
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.1217,
+       "short_bias": -0.0023,
+       "n_cells": 1226,
+       "n_short_cells": 87
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.115,
+       "short_bias": 0.0444,
+       "n_cells": 1226,
+       "n_short_cells": 87
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1426,
+       "short_bias": -0.1066,
+       "n_cells": 1226,
+       "n_short_cells": 87
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1473,
+       "short_bias": -0.0526,
+       "n_cells": 1226,
+       "n_short_cells": 87
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1449,
+       "short_bias": -0.1982,
+       "n_cells": 1226,
+       "n_short_cells": 87
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1424,
+       "short_bias": -0.1497,
+       "n_cells": 1226,
+       "n_short_cells": 87
+      }
+     }
+    },
+    {
+     "borough": "Bronx",
+     "period": "meio_dia",
+     "n_test_cells": 1289,
+     "n_test_cells_20": 1289,
+     "u_route": 0.06390681992407775,
+     "f_dest": 0.3991027924264092,
+     "coverage80": 0.3816912335143522,
+     "hier": {
+      "tmean": {
+       "median_abs_rel_err": 0.1474,
+       "short_bias": -0.2851,
+       "n_cells": 1289,
+       "n_short_cells": 94
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1361,
+       "short_bias": -0.2547,
+       "n_cells": 1289,
+       "n_short_cells": 94
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.1087,
+       "short_bias": 0.0302,
+       "n_cells": 1289,
+       "n_short_cells": 94
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1137,
+       "short_bias": 0.0747,
+       "n_cells": 1289,
+       "n_short_cells": 94
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1771,
+       "short_bias": -0.1031,
+       "n_cells": 1289,
+       "n_short_cells": 94
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1914,
+       "short_bias": -0.0727,
+       "n_cells": 1289,
+       "n_short_cells": 94
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1576,
+       "short_bias": -0.2032,
+       "n_cells": 1289,
+       "n_short_cells": 94
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1611,
+       "short_bias": -0.1762,
+       "n_cells": 1289,
+       "n_short_cells": 94
+      }
+     }
+    },
+    {
+     "borough": "Bronx",
+     "period": "tarde",
+     "n_test_cells": 1204,
+     "n_test_cells_20": 1204,
+     "u_route": 0.06390681992407775,
+     "f_dest": 0.383920081760744,
+     "coverage80": 0.3546511627906977,
+     "hier": {
+      "tmean": {
+       "median_abs_rel_err": 0.1379,
+       "short_bias": -0.1967,
+       "n_cells": 1204,
+       "n_short_cells": 88
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1277,
+       "short_bias": -0.157,
+       "n_cells": 1204,
+       "n_short_cells": 88
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.113,
+       "short_bias": 0.004,
+       "n_cells": 1204,
+       "n_short_cells": 88
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1103,
+       "short_bias": 0.0526,
+       "n_cells": 1204,
+       "n_short_cells": 88
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1696,
+       "short_bias": -0.0656,
+       "n_cells": 1204,
+       "n_short_cells": 88
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1837,
+       "short_bias": -0.0198,
+       "n_cells": 1204,
+       "n_short_cells": 88
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1433,
+       "short_bias": -0.1616,
+       "n_cells": 1204,
+       "n_short_cells": 88
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1465,
+       "short_bias": -0.1206,
+       "n_cells": 1204,
+       "n_short_cells": 88
+      }
+     }
+    },
+    {
+     "borough": "Bronx",
+     "period": "noite",
+     "n_test_cells": 1134,
+     "n_test_cells_20": 1134,
+     "u_route": 0.06390681992407775,
+     "f_dest": 0.4974268529693998,
+     "coverage80": 0.6216931216931217,
+     "hier": {
+      "tmean": {
+       "median_abs_rel_err": 0.1041,
+       "short_bias": -0.1297,
+       "n_cells": 1134,
+       "n_short_cells": 82
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1059,
+       "short_bias": -0.0959,
+       "n_cells": 1134,
+       "n_short_cells": 82
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.0881,
+       "short_bias": 0.0437,
+       "n_cells": 1134,
+       "n_short_cells": 82
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.0873,
+       "short_bias": 0.0754,
+       "n_cells": 1134,
+       "n_short_cells": 82
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1962,
+       "short_bias": -0.1091,
+       "n_cells": 1134,
+       "n_short_cells": 82
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.2099,
+       "short_bias": -0.0754,
+       "n_cells": 1134,
+       "n_short_cells": 82
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.143,
+       "short_bias": -0.2298,
+       "n_cells": 1134,
+       "n_short_cells": 82
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1442,
+       "short_bias": -0.2006,
+       "n_cells": 1134,
+       "n_short_cells": 82
+      }
+     }
+    }
+   ],
+   "verdict": {
+    "by_period": [
+     true,
+     false,
+     false,
+     false,
+     false
+    ],
+    "periods_ok": 1,
+    "pass": false
+   },
+   "decides": true,
+   "coverage80": [
+    0.7166085946573751,
+    0.3376835236541599,
+    0.3816912335143522,
+    0.3546511627906977,
+    0.6216931216931217
+   ],
+   "coverage_ok": false
+  },
+  "Staten Island": {
+   "periods": [
+    {
+     "borough": "Staten Island",
+     "period": "madrugada",
+     "n_test_cells": 87,
+     "n_test_cells_20": 87,
+     "u_route": 0.18045913372275194,
+     "f_dest": 0.6243635774736906,
+     "coverage80": 0.5287356321839081,
+     "hier": {
+      "tmean": {
+       "median_abs_rel_err": 0.13,
+       "short_bias": 0.2343,
+       "n_cells": 87,
+       "n_short_cells": 3
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1429,
+       "short_bias": 0.3559,
+       "n_cells": 87,
+       "n_short_cells": 3
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.1117,
+       "short_bias": 0.2536,
+       "n_cells": 87,
+       "n_short_cells": 3
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.11,
+       "short_bias": 0.3771,
+       "n_cells": 87,
+       "n_short_cells": 3
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.2249,
+       "short_bias": 0.2928,
+       "n_cells": 87,
+       "n_short_cells": 3
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.2562,
+       "short_bias": 0.4202,
+       "n_cells": 87,
+       "n_short_cells": 3
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1039,
+       "short_bias": 0.0495,
+       "n_cells": 87,
+       "n_short_cells": 3
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1122,
+       "short_bias": 0.1529,
+       "n_cells": 87,
+       "n_short_cells": 3
+      }
+     }
+    },
+    {
+     "borough": "Staten Island",
+     "period": "manha",
+     "n_test_cells": 187,
+     "n_test_cells_20": 187,
+     "u_route": 0.18045913372275194,
+     "f_dest": 0.5459771540891746,
+     "coverage80": 0.4919786096256685,
+     "hier": {
+      "tmean": {
+       "median_abs_rel_err": 0.1347,
+       "short_bias": 0.5232,
+       "n_cells": 187,
+       "n_short_cells": 2
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1558,
+       "short_bias": 0.5758,
+       "n_cells": 187,
+       "n_short_cells": 2
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.118,
+       "short_bias": 0.5048,
+       "n_cells": 187,
+       "n_short_cells": 2
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.125,
+       "short_bias": 0.5565,
+       "n_cells": 187,
+       "n_short_cells": 2
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.4151,
+       "short_bias": 1.0533,
+       "n_cells": 187,
+       "n_short_cells": 2
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.4638,
+       "short_bias": 1.1152,
+       "n_cells": 187,
+       "n_short_cells": 2
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1005,
+       "short_bias": 0.4369,
+       "n_cells": 187,
+       "n_short_cells": 2
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1081,
+       "short_bias": 0.4802,
+       "n_cells": 187,
+       "n_short_cells": 2
+      }
+     }
+    },
+    {
+     "borough": "Staten Island",
+     "period": "meio_dia",
+     "n_test_cells": 218,
+     "n_test_cells_20": 218,
+     "u_route": 0.18045913372275194,
+     "f_dest": 0.5166679740034273,
+     "coverage80": 0.46788990825688076,
+     "hier": {
+      "tmean": {
+       "median_abs_rel_err": 0.1363,
+       "short_bias": 0.2543,
+       "n_cells": 218,
+       "n_short_cells": 1
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1672,
+       "short_bias": 0.3024,
+       "n_cells": 218,
+       "n_short_cells": 1
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.1483,
+       "short_bias": 0.3247,
+       "n_cells": 218,
+       "n_short_cells": 1
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1511,
+       "short_bias": 0.3755,
+       "n_cells": 218,
+       "n_short_cells": 1
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.477,
+       "short_bias": 0.7511,
+       "n_cells": 218,
+       "n_short_cells": 1
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.5213,
+       "short_bias": 0.8182,
+       "n_cells": 218,
+       "n_short_cells": 1
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.1125,
+       "short_bias": 0.2017,
+       "n_cells": 218,
+       "n_short_cells": 1
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.111,
+       "short_bias": 0.2477,
+       "n_cells": 218,
+       "n_short_cells": 1
+      }
+     }
+    },
+    {
+     "borough": "Staten Island",
+     "period": "tarde",
+     "n_test_cells": 178,
+     "n_test_cells_20": 178,
+     "u_route": 0.18045913372275194,
+     "f_dest": 0.5065719467627682,
+     "coverage80": 0.4101123595505618,
+     "hier": {
+      "tmean": {
+       "median_abs_rel_err": 0.1553,
+       "short_bias": null,
+       "n_cells": 178,
+       "n_short_cells": 0
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1627,
+       "short_bias": null,
+       "n_cells": 178,
+       "n_short_cells": 0
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.1501,
+       "short_bias": null,
+       "n_cells": 178,
+       "n_short_cells": 0
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1625,
+       "short_bias": null,
+       "n_cells": 178,
+       "n_short_cells": 0
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.4867,
+       "short_bias": null,
+       "n_cells": 178,
+       "n_short_cells": 0
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.5271,
+       "short_bias": null,
+       "n_cells": 178,
+       "n_short_cells": 0
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.132,
+       "short_bias": null,
+       "n_cells": 178,
+       "n_short_cells": 0
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1413,
+       "short_bias": null,
+       "n_cells": 178,
+       "n_short_cells": 0
+      }
+     }
+    },
+    {
+     "borough": "Staten Island",
+     "period": "noite",
+     "n_test_cells": 149,
+     "n_test_cells_20": 149,
+     "u_route": 0.18045913372275194,
+     "f_dest": 0.6014756812392117,
+     "coverage80": 0.3422818791946309,
+     "hier": {
+      "tmean": {
+       "median_abs_rel_err": 0.1908,
+       "short_bias": 0.33,
+       "n_cells": 149,
+       "n_short_cells": 2
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.2018,
+       "short_bias": 0.496,
+       "n_cells": 149,
+       "n_short_cells": 2
+      }
+     },
+     "controle1_3f_conjunto": {
+      "tmean": {
+       "median_abs_rel_err": 0.1185,
+       "short_bias": 0.307,
+       "n_cells": 149,
+       "n_short_cells": 2
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.1272,
+       "short_bias": 0.4705,
+       "n_cells": 149,
+       "n_short_cells": 2
+      }
+     },
+     "controle2_fator_treino": {
+      "tmean": {
+       "median_abs_rel_err": 0.4323,
+       "short_bias": 0.6124,
+       "n_cells": 149,
+       "n_short_cells": 2
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.4464,
+       "short_bias": 0.814,
+       "n_cells": 149,
+       "n_short_cells": 2
+      }
+     },
+     "teto_fator_destino": {
+      "tmean": {
+       "median_abs_rel_err": 0.0976,
+       "short_bias": 0.1529,
+       "n_cells": 149,
+       "n_short_cells": 2
+      },
+      "tmed": {
+       "median_abs_rel_err": 0.105,
+       "short_bias": 0.297,
+       "n_cells": 149,
+       "n_short_cells": 2
+      }
+     }
+    }
+   ],
+   "verdict": {
+    "by_period": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "periods_ok": 0,
+    "pass": false
+   },
+   "decides": false,
+   "coverage80": [
+    0.5287356321839081,
+    0.4919786096256685,
+    0.46788990825688076,
+    0.4101123595505618,
+    0.3422818791946309
+   ],
+   "coverage_ok": false
+  }
+ },
+ "pass": false
+}

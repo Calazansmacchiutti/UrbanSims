@@ -698,3 +698,104 @@ O Controle 1 é o 3f conjunto. Manhattan não decide e aparece só como informa�
    melhor (GPS de trajeto ou tempo parado), o fixo só pode ser contido por um prior, que é a variante c′ da etapa c.
 
 Resultados por dobra e período: `docs/resultados/e44/fixo.json`.
+
+---
+
+# PLANO §25.5, etapa c (E44p): média comum entre distritos e previsão de um distrito novo (28/11/2026)
+
+**Método.** Bayes empírico em dois níveis, na variante c′, porque a etapa b falhou.
+
+1. **Nível 1.** O 3d do §23 é ajustado em cada distrito de treino sozinho (Manhattan, Brooklyn e Queens), em cada
+   período. Para o fixo, usa-se o prior a ~ N(1,5; 1,5²) min. Cada ajuste dá 11 parâmetros θ_b.
+2. **Nível 2.** Para cada parâmetro k, os três θ_bk são tratados como sorteios de N(μ_k, τ_k²).
+   - O prior de μ_k vem de engenharia:
+     - semáforo lognormal com mediana de 22 s;
+     - cruzamento entre 0 e 20 s e conversão entre 0 e 30 s;
+     - ritmo entre 8 e 60 km/h;
+     - fixo N(1,5; 1,5²).
+   - A posterior de μ_k é calculada numa grade, e o ponto usado é a moda.
+   - A dispersão entre distritos é τ_k = λ × largura plausível. λ é escolhido deixando um distrito de treino de fora
+     e prevendo-o com o μ dos outros dois.
+3. **Distrito novo.** A previsão pontual usa μ. A faixa de 80% sorteia 400 θ de N(μ, τ² + var μ).
+4. **Ordem.** μ, λ e os controles foram congelados num commit antes de ler qualquer viagem do Bronx ou de Staten Island.
+
+## O que foi congelado
+
+| Período | λ escolhido | Erro da validação no treino (λ = 0,05 → 0,8) | Semáforo de μ, u₀ / u₁ (s) | Fixo de μ, u₀ / u₁ (min) | μ plausível |
+| --- | --- | --- | --- | --- | --- |
+| madrugada | 0,05 | 19,9 → 29,9% | 14 / 14 | 0,94 / 1,16 | sim |
+| manhã | 0,05 | 16,8 → 18,7% | 15 / 26 | 0,46 / 0,78 | sim |
+| meio-dia | 0,05 | 17,4 → 22,3% | 26 / 25 | −1,85 / 2,23 | não (fixo < 0) |
+| tarde | 0,05 | 14,2 → 16,7% | 22 / 24 | −0,70 / 1,86 | não (fixo < 0) |
+| noite | 0,05 | 18,5 → 24,0% | 17 / 18 | −0,30 / 2,08 | não (fixo < 0) |
+
+λ ficou no menor valor da grade registrada em todos os períodos. A validação queria um λ ainda menor, mas a grade
+não foi estendida depois de ver o resultado.
+
+## Resultado no distrito novo (erro mediano, %; viés de viagens curtas entre parênteses)
+
+| Distrito | Período | Células | Hierárquico | Controle 1 (3f conjunto) | Controle 2 (fator do treino) | Teto (fator do destino) | Cobertura da faixa de 80% |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Bronx | madrugada | 861 | **8,5 (−1)** | 9,8 (+3) | 15,1 (−11) | 13,9 (−18) | 72% |
+| Bronx | manhã | 1.226 | 16,6 (−14) | 12,2 (0) | 14,3 (−11) | 14,5 (−20) | 34% |
+| Bronx | meio-dia | 1.289 | 14,7 (−29) | 10,9 (+3) | 17,7 (−10) | 15,8 (−20) | 38% |
+| Bronx | tarde | 1.204 | 13,8 (−20) | 11,3 (0) | 17,0 (−7) | 14,3 (−16) | 35% |
+| Bronx | noite | 1.134 | 10,4 (−13) | 8,8 (+4) | 19,6 (−11) | 14,3 (−23) | 62% |
+| Staten Island | madrugada | 87 | 13,0 (+23) | 11,2 (+25) | 22,5 (+29) | 10,4 (+5) | 53% |
+| Staten Island | manhã | 187 | 13,5 (+52) | 11,8 (+50) | 41,5 (+105) | 10,1 (+44) | 49% |
+| Staten Island | meio-dia | 218 | 13,6 (+25) | 14,8 (+32) | 47,7 (+75) | 11,2 (+20) | 47% |
+| Staten Island | tarde | 178 | 15,5 (–) | 15,0 (–) | 48,7 (–) | 13,2 (–) | 41% |
+| Staten Island | noite | 149 | 19,1 (+33) | 11,8 (+31) | 43,2 (+61) | 9,8 (+15) | 34% |
+
+"–": nenhuma célula curta. Staten Island tem menos de 300 células com 20 ou mais viagens em todos os períodos. Pela
+regra registrada, ela só é reportada e não decide.
+
+## Veredito pelo critério registrado
+
+Um período passa se cumprir tudo:
+- erro de até 15%;
+- viés de viagens curtas dentro de ±10%;
+- vencer o Controle 1 e o Controle 2;
+- μ plausível.
+
+O critério exige 4 de 5 períodos no Bronx.
+
+**O Bronx passa só na madrugada: 1 de 5. A etapa c falha.** Nos outros quatro períodos, o hierárquico perde para o
+3f conjunto e subestima as viagens curtas em 13% a 29%.
+
+## Leitura
+
+1. **O 3f conjunto, sem dependência da atividade, continua sendo o melhor modelo transferível.** No Bronx ele
+   vence o hierárquico em 4 de 5 períodos, com viés de curtas perto de zero. Em Staten Island ele também fica à
+   frente na maioria dos períodos.
+2. **A falha vem de extrapolação, não da hierarquia em si.**
+   - Cada distrito cobre só um trecho da escala de atividade:
+     - Manhattan fica perto de u = 1;
+     - Queens, perto de u = 0,2;
+     - o Bronx, em u = 0,06, abaixo de todos.
+   - O θ_b de Manhattan em u = 0 é extrapolação da sua reta, e por isso sai com fixo de −1,6 a −7,2 min. A média
+     comum herda esse valor: o fixo de μ em u₀ fica negativo em 3 períodos.
+   - O Bronx está justamente nessa ponta. Por isso o hierárquico erra para baixo nas viagens curtas, que são as que
+     mais pesam o fixo.
+   - Na madrugada, o fixo de μ ficou perto de 1 min nos dois extremos, e o hierárquico venceu todos os
+     controles. Na manhã, o fixo também é positivo, mas baixo (0,5 min), e o viés de curtas ainda chega a −14%.
+3. **A faixa de 80% é estreita demais.** A cobertura vai de 34% a 72%, contra 80% esperados. Com três distritos, a
+   validação escolhe a menor dispersão possível. Três distritos não bastam para estimar a variância entre eles.
+4. **Uma reta por distrito, mediada entre distritos, não é o mesmo que uma reta ajustada sobre todos.** O 3d
+   conjunto do §23 usava todos os distritos juntos para estimar a inclinação da atividade. Aqui, cada inclinação é
+   estimada só dentro de um trecho curto e depois tirada a média.
+
+## O que isso fecha no §25
+
+| Etapa | Resultado |
+| --- | --- |
+| a (perfil) | fixo e semáforo são bem determinados dentro de cada dobra; as dobras discordam entre si |
+| b (fixo pela distância) | falha: o erro na distância declarada infla o intercepto |
+| c (hierárquico, c′) | falha: 1 de 5 períodos no Bronx; extrapolação da reta de atividade |
+| d (rota) | não acionada |
+
+Nenhuma das quatro etapas produziu um modelo que dependa da atividade e transfira melhor que o 3f conjunto. Para o
+E45, o modelo transferível continua sendo o 3f conjunto: custos fixos por tipo de via e por evento, iguais em toda a
+cidade.
+
+Resultados: `docs/resultados/e44/hier_congelado.json` (congelado antes do teste) e `docs/resultados/e44/hier.json`.

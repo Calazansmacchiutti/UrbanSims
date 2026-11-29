@@ -2009,7 +2009,7 @@ Decisões do usuário:
   [arXiv:2108.11482](https://arxiv.org/abs/2108.11482) · Huang, J. et al. (2022). DuETA. *KDD*.
   [arXiv:2208.06979](https://arxiv.org/abs/2208.06979)
 
-## 25. Separar o tempo fixo do custo do semáforo: etapas a–d e pipeline (E44n–E44q; APROVADO em 28/11/2026; etapa a rodada: nada passa da regra de não identificado, d não é acionada; etapa b falha)
+## 25. Separar o tempo fixo do custo do semáforo: etapas a–d e pipeline (E44n–E44q; APROVADO em 28/11/2026; etapa a rodada: nada passa da regra de não identificado, d não é acionada; etapa b falha; etapa c falha: 1 de 5 períodos no Bronx, o 3f conjunto segue como modelo transferível)
 
 ### 25.1 Por que
 

@@ -127,6 +127,10 @@ def freeze() -> dict:
     return res
 
 
+def _fmt(x) -> str:
+    return "sem curtas" if x is None else f"{x:+.3f}"
+
+
 def test(periods) -> None:
     frozen = json.loads(FROZEN.read_text(encoding="utf-8"))
     scale = Dn.Scale(frozen["scale"]["lo"], frozen["scale"]["hi"])
@@ -154,7 +158,7 @@ def test(periods) -> None:
             tag = f"{b.replace(' ', '_')}_{name}"
             (WORK / f"test_{tag}.json").write_text(json.dumps(row, ensure_ascii=False, default=float), "utf-8")
             print(f"[{b} · {name}] " + " · ".join(
-                f"{k} {row[k]['tmean']['median_abs_rel_err']:.3f} ({row[k]['tmean']['short_bias']:+.3f})"
+                f"{k} {row[k]['tmean']['median_abs_rel_err']:.3f} ({_fmt(row[k]['tmean']['short_bias'])})"
                 for k in preds) + f" · cobertura 80% {row['coverage80']:.2f}", flush=True)
 
 
