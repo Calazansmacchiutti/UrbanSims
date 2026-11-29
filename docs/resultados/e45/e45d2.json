@@ -1,0 +1,211 @@
+{
+ "tc": {
+  "N0": 5100,
+  "day": "2026-09-09",
+  "hours": {
+   "16": {
+    "enter_sim": 2439.0,
+    "enter_tlc": 2448,
+    "enter_rel": -0.003676470588235281,
+    "leave_sim": 3714.3333333333335,
+    "leave_tlc": 3388,
+    "leave_rel": 0.09632034632034636
+   },
+   "17": {
+    "enter_sim": 2667.0,
+    "enter_tlc": 2676,
+    "enter_rel": -0.0033632286995515237,
+    "leave_sim": 3862.6666666666665,
+    "leave_tlc": 3957,
+    "leave_rel": -0.023839609131496964
+   },
+   "18": {
+    "enter_sim": 3063.0,
+    "enter_tlc": 3082,
+    "enter_rel": -0.006164828033744296,
+    "leave_sim": 3944.0,
+    "leave_tlc": 4380,
+    "leave_rel": -0.09954337899543375
+   },
+   "19": {
+    "enter_sim": 2846.0,
+    "enter_tlc": 2860,
+    "enter_rel": -0.004895104895104918,
+    "leave_sim": 3481.0,
+    "leave_tlc": 5233,
+    "leave_rel": -0.33479839480221674
+   }
+  },
+  "pass": false
+ },
+ "calibrate_return": {
+  "profile": "return",
+  "day": "2026-09-09",
+  "target_mean_wait_18_19": 4.333740334985822,
+  "bisection": [
+   [
+    9000,
+    0.5006384488568711
+   ],
+   [
+    1000,
+    93.65071506247511
+   ],
+   [
+    5000,
+    12.041598626168033
+   ],
+   [
+    7000,
+    0.6430541427016768
+   ],
+   [
+    6000,
+    1.083039560652097
+   ],
+   [
+    5500,
+    2.2260159129277035
+   ],
+   [
+    5250,
+    3.0376689635449536
+   ],
+   [
+    5100,
+    4.45673679815585
+   ],
+   [
+    5150,
+    3.7362819784488472
+   ]
+  ],
+  "N0": 5100
+ },
+ "td_return": {
+  "profile": "return",
+  "N0": 5100,
+  "wait_at_N0": 5.947009337652465,
+  "wait": {
+   "0.95": 27.92508313065915,
+   "1.05": 2.741331865775232
+  },
+  "rel": {
+   "0.95": 3.6956514686896993,
+   "1.05": -0.5390402620660166
+  },
+  "pass": false
+ },
+ "te_return": {
+  "profile": "return",
+  "N0": 5100,
+  "day": "2026-09-16",
+  "sim_mean_wait_18_19": 39.10952471802191,
+  "sim_mean_wait_18_19_intra": 38.931264663299196,
+  "tlc_mean_wait_18_19": 4.178992523593577,
+  "tlc_mean_wait_18_19_intra": 4.013550417255816,
+  "rel": 8.358601265070236,
+  "within_band": false
+ },
+ "calibrate_constant": {
+  "profile": "constant",
+  "day": "2026-09-09",
+  "target_mean_wait_18_19": 4.333740334985822,
+  "bisection": [
+   [
+    9000,
+    0.5370382510469455
+   ],
+   [
+    1000,
+    97.85669102138186
+   ],
+   [
+    5000,
+    23.94785381099842
+   ],
+   [
+    7000,
+    0.7170641007463869
+   ],
+   [
+    6000,
+    1.6006722215289775
+   ],
+   [
+    5500,
+    3.0318124988803192
+   ],
+   [
+    5250,
+    11.670195997556709
+   ],
+   [
+    5350,
+    5.1285977699829
+   ],
+   [
+    5400,
+    4.057884248336979
+   ]
+  ],
+  "N0": 5400
+ },
+ "td_constant": {
+  "profile": "constant",
+  "N0": 5400,
+  "wait_at_N0": 5.245581084584091,
+  "wait": {
+   "0.95": 18.562430234313616,
+   "1.05": 2.509055330925899
+  },
+  "rel": {
+   "0.95": 2.5386794970848086,
+   "1.05": -0.5216820995676524
+  },
+  "pass": false
+ },
+ "te_constant": {
+  "profile": "constant",
+  "N0": 5400,
+  "day": "2026-09-16",
+  "sim_mean_wait_18_19": 33.315726057730075,
+  "sim_mean_wait_18_19_intra": 33.095525205140355,
+  "tlc_mean_wait_18_19": 4.178992523593577,
+  "tlc_mean_wait_18_19_intra": 4.013550417255816,
+  "rel": 6.972190873670525,
+  "within_band": false
+ },
+ "build_info_cal_return": {
+  "day": "2026-09-09",
+  "profile": "return",
+  "rho": 0.3386,
+  "requests": 62064,
+  "exit_requests": 17391,
+  "births_occupied": 11015,
+  "births_empty": 5493,
+  "latent_expected": 5441.302,
+  "dropped": 191,
+  "v_out_kmh": 26.5,
+  "gate_share_exits": {
+   "Brooklyn–Battery Tunnel": 0.0435,
+   "Brooklyn Bridge": 0.0434,
+   "Manhattan Bridge": 0.0502,
+   "Williamsburg Bridge": 0.0613,
+   "Holland Tunnel": 0.1095,
+   "Queens–Midtown Tunnel": 0.2131,
+   "Queensboro Bridge": 0.0784,
+   "Lincoln Tunnel": 0.1806,
+   "Robert F. Kennedy Bridge": 0.0009,
+   "Willis Avenue Bridge": 0.0036,
+   "Third Avenue Bridge": 0.0509,
+   "Madison Avenue Bridge": 0.0156,
+   "145th Street Bridge": 0.0001,
+   "Macombs Dam Bridge": 0.0293,
+   "Alexander Hamilton Bridge": 0.0289,
+   "George Washington Bridge Lower Level": 0.0068,
+   "University Heights Bridge": 0.0212,
+   "Henry Hudson Parkway": 0.0252
+  }
+ }
+}

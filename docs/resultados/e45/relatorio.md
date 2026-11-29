@@ -317,3 +317,58 @@ um carro que vai sair.
 | --- | --- |
 | **T-a** sem a condição de contorno | a suíte inteira passa (326 testes), e os logs de referência ficam idênticos |
 | **T-b** conservação (grade sintética) | em 60 instantes, os carros com trecho aberto são exatamente inicial + nascidos − saídos; quem sai não tem trecho depois nem é chamado de novo; quem nasce começa a linha do tempo no nascimento e segue sem buracos até o horizonte; vale com e sem motoristas agentes |
+
+## PLANO §28.5: Manhattan aberta contra a TLC (E45d2)
+
+O que se testou: com a borda ligada (carros que chegam de fora, ocupados ou vazios, e corridas que terminam num
+portão), a espera simulada ainda despenca com uma pequena mudança da frota inicial? O critério registrado antes de
+rodar era que ±5% de frota mudassem a espera em no máximo ±50% (T-d). Atrito e embarque da tarde ligados, sem o
+atraso de aceite do E45c, 1 processo.
+
+### Calibração no 09/09 (alvo: 4,33 min de espera média entre 18h e 19h, saídas incluídas)
+
+| Frota inicial | 1000 | 5000 | 5100 | 5150 | 5250 | 5500 | 6000 | 7000 | 9000 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| retorno com atraso (min) | 93,7 | 12,0 | **4,46** | 3,74 | 3,04 | 2,23 | 1,08 | 0,64 | 0,50 |
+| constante, o controle (min) | 97,9 | 23,9 | – | – | 11,7 | 3,03 | 1,60 | 0,72 | 0,54 |
+
+A frota calibrada fica em 5.100 carros com o perfil de retorno e 5.400 com o constante (4,06 min).
+
+### Os testes
+
+| Teste | Retorno com atraso | Constante | Critério | Resultado |
+| --- | --- | --- | --- | --- |
+| **T-d** frota ×0,95 | 27,9 min (+370%) | 18,6 min (+254%) | ±50% | **falha** |
+| **T-d** frota ×1,05 | 2,74 min (−54%) | 2,51 min (−52%) | ±50% | **falha** |
+| espera na frota calibrada, 3 sementes | 4,46 / 5,81 / 7,58 | média 5,25 | – | a própria semente já tira do alvo |
+| **T-e** 16/09, mesma frota | 39,1 min (TLC 4,18) | 33,3 min | ±25% e melhor que o controle | **falha** (+836%; o controle fica menos longe) |
+| **T-c** entradas ocupadas por hora | erro abaixo de 1% | – | ±5% | passa, mas por construção: são dados de entrada |
+| **T-c** saídas atendidas por hora | +10%, −2%, −10%, **−33%** (16h a 19h) | – | ±5% | **falha** |
+
+**O penhasco continua.** Na ilha fechada (E45c, 16/09) a espera saltava de 3,9 para 15,5 min entre 4.900 e 4.850
+carros. Com a borda aberta, o salto é o mesmo e quase no mesmo lugar: de 4,5 min em 5.100 carros para 28 min em
+4.845. O 16/09 mostra o mesmo de outro jeito. Ele tem só 1% a mais de pedidos e 2% a menos de chegadas ocupadas que
+o 09/09, e isso basta para levar a espera de 4,5 para 39 min. Na TLC, os dois dias têm quase a mesma espera (4,33 e
+4,18 min).
+
+A falha do T-c nas saídas não é dos portões. É a fila: com espera longa, as corridas para fora são atendidas tarde,
+e às 19h faltam 33% delas. O estoque na ilha cresce durante a janela (5.100 → 6.400–7.800 no 09/09, → 9.200 no
+16/09), porque as chegadas seguem a agenda e as saídas esperam na fila. Mesmo assim a espera fica longa: o estoque
+cresce tarde demais para desfazer a fila que se formou antes das 18h.
+
+### O que isso diz
+
+Pelo critério registrado em §28.7, **a hipótese da borda cai**: abrir a região não remove a instabilidade da
+calibração. O motivo, olhando o desenho, é que a borda é aberta mas não responde. Os nascimentos seguem uma agenda
+fixa e não sabem se há fila dentro da ilha. Então o sistema continua sendo uma fila com oferta fixa, e uma fila com
+oferta fixa perto da saturação sempre tem esse penhasco: a espera explode quando a utilização encosta em 1.
+
+A TLC mostra o contrário: espera estável entre dias com cargas diferentes. Alguma coisa ajusta a oferta à demanda.
+Os candidatos são a entrada e a saída de motoristas do aplicativo conforme a espera ou o preço dinâmico, e o
+reposicionamento para onde há fila. Nenhum dos dois está no motor calibrado. Isso aponta para a mudança de alvo
+prevista: em vez de calibrar um número de carros (que é instável por natureza), calibrar uma **lei de oferta**, por
+exemplo a taxa com que motoristas entram ou saem em função da espera recente. Essa lei seria a parte aprendida e
+transferível da condição de contorno (§28.8), no lugar de N(t₀). Precisa de desenho próprio no PLANO antes de rodar.
+
+Os perfis de entrada ficam como estão: o de retorno com atraso fecha a conservação por hora (as entradas batem com a
+TLC por construção), e a comparação com o controle constante não é informativa enquanto os dois saturam.
