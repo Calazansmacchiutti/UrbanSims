@@ -1,0 +1,54 @@
+{
+ "local": {
+  "zones": 65,
+  "median_abs_rel_diff": 0.013157948196609537,
+  "max_abs_rel_diff": 0.0891757623912961,
+  "median_rel_diff": -0.0019692076125435998,
+  "pass": true,
+  "brooklyn": {
+   "zones": 59,
+   "vizinhanca_650m": {
+    "median_abs_rel_err": 0.12229336406478586,
+    "median_bias": 0.011034151156605665
+   },
+   "media_da_zona": {
+    "median_abs_rel_err": 0.12102515519448365,
+    "median_bias": 0.008251577663167309
+   },
+   "global_manhattan": {
+    "median_abs_rel_err": 0.12121818181818189,
+    "median_bias": 0.027783333333333493
+   }
+  }
+ },
+ "sim": {
+  "fleet": 4531,
+  "seeds": 3,
+  "day": "2026-09-16",
+  "lyft_even_days": {
+   "p50": 0.6333333333333333,
+   "p90": 3.0,
+   "n": 134997
+  },
+  "sim": {
+   "p50": 0.6327208460139673,
+   "p90": 2.9413244400717367,
+   "n": 91373
+  },
+  "rel": {
+   "p50": -0.0009670852411042263,
+   "p90": -0.019558519976087818
+  },
+  "pass": true,
+  "kpis_with_boarding": {
+   "mean_wait_min": 18.60917201541258,
+   "utilization": 0.8504530902871649,
+   "served_rate": 0.7067440007463258
+  },
+  "kpis_friction_only": {
+   "mean_wait_min": 13.64735660409687,
+   "utilization": 0.8280468251921388,
+   "served_rate": 0.7545917634371969
+  }
+ }
+}
