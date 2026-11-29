@@ -1,0 +1,11 @@
+{
+ "source": "PLANO §27.7 (E45c): p10 da espera da TLC menos o p10 simulado sem atraso, por zona e hora, Manhattan 2026-09-16 16h–20h, frota N₀ = 4900; atrito conjunto5 e embarque lyft_t4b da tarde",
+ "periods": {
+  "tarde": {
+   "delay_min": 0.9833,
+   "N0": 4900,
+   "d_zh_p10": 0.0336,
+   "d_zh_p90": 1.67
+  }
+ }
+}
