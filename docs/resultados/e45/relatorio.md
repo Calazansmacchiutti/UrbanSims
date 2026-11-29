@@ -152,3 +152,68 @@ Mesma tarde de Manhattan, mesma frota (4.531 carros), média de 3 sementes:
    motor completo melhora, e precisa de critério registrado antes.
 
 Resultados: `docs/resultados/e45/e45b.json`.
+
+## PLANO §27.7–27.8: o atraso de aceite (E45c)
+
+### O que se mede
+
+Na TLC, a espera do passageiro vai do pedido até o carro chegar. Ela tem duas partes: o tempo até um motorista
+aceitar a corrida e começar a andar, e a viagem até o passageiro. O motor só tinha a viagem. O E45c põe um atraso
+fixo `d` entre a atribuição e a partida do carro. Se o carro estava se reposicionando, o atraso corre junto com o
+fim da quadra em que ele está, e o total é o maior dos dois.
+
+### Como se estimou `d`
+
+O piso do E43 não serve direto, porque mistura o aceite com a viagem e fica negativo de madrugada. Então:
+
+1. **Frota de referência N₀.** Na tarde de 16/09 (16h–20h, pedidos reais, atrito e embarque da tarde ligados),
+   uma bisseção em passos de 50 carros, com 1 semente, procura a frota cuja espera média das 18h às 19h bate com a
+   TLC (4,01 min). Deu **N₀ = 4.900** (3,88 min).
+2. **Diferença por zona e hora.** Com N₀ e 3 sementes sem atraso, compara-se o p10 da espera da TLC com o p10 da
+   simulação em cada zona-hora com pelo menos 50 pedidos dos dois lados. O p10 é o piso: são os pedidos com carro
+   perto, nos quais quase toda a espera é aceite.
+3. **`d` = mediana dessas diferenças**, com piso em zero.
+
+| Frota | Espera média 18h–19h (3 sementes) | Zonas-hora | `d` mediano | p10 – p90 | Diferenças negativas |
+| --- | --- | --- | --- | --- | --- |
+| 3.900 | 81,6 min (saturada) | 164 | −5,68 min | −67,6 a 1,30 | 62% |
+| **4.900 (N₀)** | 4,4 min | 221 | **0,98 min** | 0,03 a 1,67 | 10% |
+| 5.900 | 0,7 min | 221 | 1,19 min | 0,72 a 1,82 | 0% |
+
+**Pela regra registrada, a estimativa é "dominada pela frota":** as medianas variam mais de 0,2 min entre
+N₀ − 1.000 e N₀ + 1.000. A variação vem toda do lado saturado. Do lado folgado, `d` fica estável, entre 0,98 e
+1,19 min, e é plausível para o tempo de um motorista ver e aceitar uma corrida.
+
+### Plausibilidade (§27.8): reprovada
+
+Critério: com N₀ e o atraso ligado (3 sementes), a mediana de |p10 simulado − p10 da TLC| por zona-hora tem de
+ficar em até 0,2 min, e menor do que sem o atraso.
+
+| Montagem, frota 4.900 | Mediana do erro absoluto do p10 | Espera média 18h–19h | Zonas-hora |
+| --- | --- | --- | --- |
+| Sem atraso | 0,98 min | 4,4 min | 191 |
+| Com atraso de 0,98 min | 0,78 min | 32,4 min | 191 |
+
+O atraso melhora o piso, mas o erro (0,78 min) fica muito acima de 0,2 min. **O E45c não passa.**
+
+### Por quê: o atraso empurra a frota para a saturação
+
+- N₀ está à beira do penhasco de saturação. Na bisseção, 4.900 carros davam 3,9 min de espera, e 4.850 já davam
+  15,5 min.
+- O atraso é tempo em que o carro está ocupado com o pedido sem andar. Somar quase 1 min a cada viagem equivale a
+  tirar algumas centenas de carros da frota, e isso basta para cair do penhasco: a espera média vai de 4,4 para
+  32,4 min.
+- Com fila, a espera de quase toda zona-hora sobe, inclusive o p10. Por isso o erro do piso não cai para perto
+  de zero.
+- O problema é o mesmo do E45b: a frota foi calibrada sem a peça nova, e qualquer tempo ocupado a mais a derruba.
+  Estimar `d` com a frota fixa e depois ligá-lo não é consistente, porque a frota que reproduz a espera da TLC
+  com o atraso ligado é maior que N₀.
+
+### O que isso implica para o desenho
+
+A estimativa sequencial (primeiro N₀, depois `d`, depois conferir com N₀) não fecha perto da saturação. Uma
+correção natural é estimar os dois juntos: para cada `d`, recalibrar N pela espera média e medir o erro do p10, e
+escolher o par que zera esse erro. Isso é um desenho novo e precisa ser registrado no PLANO antes de rodar. O
+valor 0,98 min continua no `accept.json` como estimativa do lado folgado, marcado como não validado.
+
+Resultados: `docs/resultados/e45/e45c.json`.

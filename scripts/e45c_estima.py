@@ -126,13 +126,13 @@ def estimate() -> dict:
     return res
 
 
-def check() -> dict:
+def check(workers: int = 2) -> dict:
     est = json.loads((WORK / "estimate.json").read_text("utf-8"))
     n0, d = est["N0"], est["delay_min"]
     h, z, w, _ = tlc_rows()
     t_p10 = p10_by_zh(h, z, w)
-    on = _many([(n0, s, d) for s in range(3)])
-    off = _many([(n0, s, 0.0) for s in range(3)])
+    on = _many([(n0, s, d) for s in range(3)], workers)
+    off = _many([(n0, s, 0.0) for s in range(3)], workers)
     e_on, e_off = np.abs(diffs(t_p10, sim_p10(on))), np.abs(diffs(t_p10, sim_p10(off)))
     res = {"N0": n0, "delay_min": d, "median_abs_diff_with_delay": float(np.median(e_on)),
            "median_abs_diff_without": float(np.median(e_off)), "zone_hours": int(len(e_on)),
@@ -149,12 +149,13 @@ def main() -> None:
     ap.add_argument("--estimate", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--merge", action="store_true")
+    ap.add_argument("--workers", type=int, default=2)
     a = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
     if a.estimate:
         (WORK / "estimate.json").write_text(json.dumps(estimate(), indent=1), "utf-8")
     if a.check:
-        (WORK / "check.json").write_text(json.dumps(check(), indent=1), "utf-8")
+        (WORK / "check.json").write_text(json.dumps(check(a.workers), indent=1), "utf-8")
     if a.merge:
         OUT.mkdir(parents=True, exist_ok=True)
         res = {k: json.loads((WORK / f"{k}.json").read_text("utf-8")) for k in ("estimate", "check")}
