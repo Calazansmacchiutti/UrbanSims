@@ -229,6 +229,9 @@ def tlc_targets(day: str) -> dict:
         out[name] = float(w[w["kind"].isin(kinds)]["wait_min"].mean())  # sem filtro, como o alvo do §16
     hours = range(nyc.H0, nyc.H1)
     t1 = pd.Timestamp(day) + pd.Timedelta(hours=nyc.H1)
+    # espera média por hora do pedido, dentro + saindo, sem filtro (alvo da calibração por hora, PLANO §29.4)
+    a = df[df["kind"].isin(["intra", "leave"]) & (df["request_datetime"] >= t0) & (df["request_datetime"] < t1)]
+    out["wait_by_hour"] = {h: float(a[a["request_datetime"].dt.hour == h]["wait_min"].mean()) for h in hours}
     ent = df[(df["kind"] == "enter") & (df["dropoff_datetime"] >= t0) & (df["dropoff_datetime"] < t1)]
     # saídas pedidas na janela, pela hora do embarque (o mesmo conjunto que a simulação recebe)
     lv = df[(df["kind"] == "leave") & (df["request_datetime"] >= t0) & (df["request_datetime"] < t1)]
