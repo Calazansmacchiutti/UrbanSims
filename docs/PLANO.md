@@ -2793,3 +2793,165 @@ Esse teste fica registrado como proposta. Ele vem depois do E45d2 e precisa de c
 - O motor recebe a condição de contorno como um objeto próprio, ao lado dos pedidos e sem nada de Nova York.
 - A montagem a partir da TLC fica num módulo de validação separado.
 - Uma montagem futura a partir da estrutura entra no mesmo lugar, sem mexer no motor.
+
+## 29. E46: a lei de oferta no lugar da frota fixa (PROPOSTO em 29/11/2026, aguarda aprovação)
+
+> Origem: o E45d2 falhou no T-d (frota ×0,95 → espera +370%) e no T-e (16/09: 39 contra 4,2 min). O penhasco
+> ficou no mesmo lugar com a borda aberta. Pela regra do §28.5, muda o alvo da calibração.
+
+### 29.1 O diagnóstico
+
+Três rodadas (§17, E45c e E45d2) mostraram o mesmo penhasco. Com a oferta fixa, a espera fica em 4 a 5 min até
+uma frota crítica perto de 5.000 carros, e abaixo dela vai para 15 a 40 min. Isso é a teoria de filas: com oferta
+fixa e utilização perto de 1, a espera explode. Calibrar o número de carros pela espera, perto desse ponto, é mal
+condicionado por natureza.
+
+A TLC mostra outra coisa. O 09/09 e o 16/09 têm cargas um pouco diferentes e quase a mesma espera (4,33 e 4,18 min).
+Algo no sistema real devolve a espera para perto do mesmo nível. O E45d2 abriu a borda, mas os nascimentos seguem
+uma agenda fixa e não sabem se há fila. Faltou a **realimentação**.
+
+Há dois mecanismos candidatos, e eles são diferentes:
+
+1. **A oferta responde à espera (ou ao preço dinâmico).** Motoristas entram no aplicativo quando há fila e saem
+   quando ficam muito tempo parados. Isso muda o número de carros presentes.
+2. **A "caça ao ganso selvagem" (*wild goose chase*).** Perto da saturação, o carro livre mais próximo está longe.
+   O carro gasta mais tempo indo buscar e menos tempo levando, e a capacidade efetiva cai justo quando a demanda
+   sobe. Isso cria um segundo equilíbrio ruim, com espera alta. Nosso despacho é o guloso "carro livre mais
+   próximo, a qualquer distância", que é exatamente o caso que produz esse efeito. As plataformas reais limitam o
+   raio de chamada.
+
+O penhasco pode vir de um, do outro ou dos dois. O desenho separa os dois.
+
+### 29.2 O que a literatura diz
+
+| Trabalho | O que diz | Uso aqui |
+| --- | --- | --- |
+| Castillo, Knoepfle & Weyl (2017), *Surge pricing solves the wild goose chase* | com despacho sem limite e oferta escassa, o tempo de busca cresce e a capacidade cai; há equilíbrios múltiplos, e o ruim tem espera alta | o mecanismo 2; o braço "raio limitado" |
+| Chen & Sheldon (2016), dados da Uber | motoristas trabalham mais horas quando há preço dinâmico: a oferta é elástica no curto prazo | a forma da lei de entrada |
+| Hall, Horton & Knoepfle (2019), *Pricing in designed markets* | a oferta de horas se ajusta ao ganho por hora; a utilização volta a um nível parecido depois de choques | o que transfere é a forma do ajuste, não o nível |
+| Zha, Yin & Yang (2016), *Economic analysis of ride-sourcing markets* | equilíbrio entre a espera do passageiro e o tempo parado do motorista; o modelo de encontro dá a espera em função dos carros livres | a variável que a lei observa |
+
+As referências ficam como estão citadas e devem ser conferidas antes de entrarem no relatório.
+
+### 29.3 A lei de oferta (genérica no motor, sem nada de Nova York)
+
+O motor passa a aceitar uma **lei de oferta** como parte da condição de contorno do §28.8. Ela tem duas metades.
+
+**Entrada (motorista que liga o aplicativo dentro da região).** O motor mantém uma média móvel da espera dos pedidos
+atendidos, W̄(t), com constante de tempo τ_w. A taxa de entrada de carros vazios é
+
+  λ_on(t) = λ₀ · exp(ε · (W̄(t) − W_ref) / W_ref)
+
+- ε é a **elasticidade**: quanto a oferta reage a uma espera acima da referência.
+- W_ref é a espera em que a entrada fica no nível de base λ₀.
+- O carro nasce num nó sorteado entre as origens dos pedidos da última hora. É a "fila que o motorista vê" e não
+  exige dado de fora.
+
+**Saída (motorista que desliga).** Um carro livre que fica parado mais que θ minutos sai com risco μ por minuto. O
+carro some como na saída pela borda (status EXITED), e a conservação do T-b continua valendo. Agora o estoque é
+inicial + nascimentos (agenda e lei) − saídas (portão e desligamento).
+
+**Parâmetros:**
+
+| Parâmetro | Tipo (§28.8) | Valor |
+| --- | --- | --- |
+| τ_w | estrutural, fixo | 10 min (o motorista olha o que aconteceu há pouco) |
+| θ | estrutural, fixo | 20 min parado |
+| μ | estrutural, fixo | 1/30 por minuto depois de θ |
+| λ₀ | **fechado pela conservação** | o fluxo que, com W̄ = W_ref, repõe os desligamentos esperados da frota inicial |
+| W_ref | **aprendido** | calibrado |
+| ε | **aprendido** | calibrado |
+
+Ficam dois números aprendidos, W_ref e ε. A frota inicial N(t₀) deixa de ser calibrada: ela vira um ponto de
+partida, e a lei leva o estoque ao nível que a demanda pede. Por isso o T-f abaixo testa se N(t₀) quase não importa.
+
+**Raio de chamada.** O despacho guloso ganha um limite opcional, max_pickup_min: um pedido só chama um carro a no
+máximo X minutos. Sem carro dentro do raio, o pedido espera o próximo ciclo. Isso já existe no despacho em lote e
+passa a existir no guloso. O valor fica fixo em X = 10 min, porque é estrutural (vem do produto da plataforma) e não
+deve ser ajustado para acertar a espera.
+
+### 29.4 Calibração e identificação
+
+Uma média de espera não identifica dois parâmetros: W_ref e ε se compensam. Então a calibração usa a **espera média
+por hora das 16h às 20h do 09/09** (quatro números da TLC). A demanda sobe ao longo da tarde, e a resposta da espera
+a essa subida separa o nível (W_ref) do ganho (ε).
+
+- Grade: ε ∈ {0; 0,5; 1; 2; 4}, W_ref em passos de 0,5 min entre 2 e 8 min. São 65 pontos com 1 semente, cerca de
+  3,5 h com 1 processo.
+- Escolha: o ponto com o menor erro médio absoluto nas quatro horas.
+- Os 3 melhores pontos são refeitos com 3 sementes, e fica o de menor erro médio.
+- ε = 0 é a oferta sem resposta, o controle, dentro da mesma grade.
+
+### 29.5 Os braços
+
+| Braço | Lei de oferta | Raio de chamada | O que isola |
+| --- | --- | --- | --- |
+| **A** controle | não | não | o E45d2 (já rodado; recalibrado por hora para comparar igual) |
+| **B** raio | não | 10 min | só o mecanismo 2 |
+| **C** lei | sim | não | só o mecanismo 1 |
+| **D** lei + raio | sim | 10 min | os dois |
+
+Todos usam a borda do E45d2 (retorno com atraso), atrito e embarque da tarde, sem o atraso de aceite. Nos braços A
+e B, que não têm a lei, o calibrado continua sendo N(t₀), agora pelas quatro horas.
+
+### 29.6 Testes (registrados antes do código)
+
+| Teste | O que mede | Critério |
+| --- | --- | --- |
+| **T-a** desligado | sem lei e sem raio | suíte e logs de referência idênticos |
+| **T-b'** conservação | estoque = inicial + nascidos (agenda e lei) − saídos (portão e desligamento), em cada instante, na rede de mentira | igualdade exata |
+| **T-f** bem condicionado (o penhasco sumiu?) | com os parâmetros calibrados, mudar N(t₀) para ×0,8 e ×1,2 | espera média 18h–19h dentro de ±25% da calibrada (mais exigente que o T-d: ±20% de frota, não ±5%) |
+| **T-g** fora da amostra | os mesmos parâmetros em 16/09 | espera média 18h–19h dentro de ±25% da TLC |
+| **T-h** vários dias | os mesmos parâmetros nos outros dias úteis de setembro (sem o 09/09 e o 16/09), 1 semente | em pelo menos 80% dos dias, espera 18h–19h dentro de ±25% da TLC; desvio-padrão entre dias, na simulação, no máximo o dobro do da TLC |
+| **T-c'** saídas pela borda | saídas atendidas por hora no 09/09 | dentro de ±10% em todas as horas (no E45d2: −33% às 19h) |
+| **Plausibilidade** (relatada, não é critério) | carros presentes por hora e horas ligadas por carro | comparadas com a ordem de grandeza dos relatórios agregados da TLC (veículos distintos por dia), que não separam Manhattan |
+
+**Como ler o resultado:**
+- **B passa, C não:** o penhasco é do despacho (caça ao ganso). A lei não é necessária para a espera, e o raio vira
+  peça estrutural do contrato.
+- **C passa, B não:** o penhasco é da oferta fixa. A lei é a peça aprendida que transfere.
+- **Só D passa:** os dois mecanismos contam.
+- **Nenhum passa no T-f:** a instabilidade vem de outro lugar (por exemplo, do atrito que cresce com o fluxo de
+  borda, a hipótese guardada no §28.7). Para tudo e volta ao PERCURSO antes de outra tentativa.
+- **Passa no T-f e falha no T-g ou no T-h:** a calibração ficou estável, mas falta peça. Só então se refaz o E45c
+  (atraso de aceite) sobre essa base.
+
+### 29.7 O que transfere (linhas novas no contrato do §28.8)
+
+| Peça | Invariante ou aprendida? | Em Manhattan (treino) | Numa cidade sem viagens |
+| --- | --- | --- | --- |
+| **Forma da lei de oferta** | invariante (é o modelo) | entrada exponencial na espera, saída por tempo parado | a mesma |
+| **τ_w, θ, μ e o raio** | estrutural, fixo | valores do §29.3 | os mesmos |
+| **ε (elasticidade)** | aprendida; hipótese: parecida entre cidades | calibrada | levada de NY |
+| **W_ref** | aprendida; hipótese: local (depende do mercado) | calibrada | parâmetro de cenário, com faixa de sensibilidade |
+
+Com a lei ligada, o N\* do projeto (a frota mínima) muda de sentido. Deixa de ser "quantos carros pôr" e passa a ser
+"quantos carros a lei põe no pico", ou o teto de frota que se impõe à lei. Isso fica para a decisão 3.
+
+### 29.8 Limites declarados
+
+- **Sem preço.** A lei responde à espera, que é o que o motor vê. Na realidade, o motorista vê o preço dinâmico, e o
+  preço segue a fila. Aqui a espera faz o papel do preço.
+- **A TLC não mostra os motoristas ligados.** A lei é identificada só pelas consequências na espera, nunca pela
+  oferta observada. Por isso a plausibilidade é só relatada.
+- **Dois parâmetros aprendidos com quatro números de um dia** é pouco. Por isso o T-h usa os outros dias úteis.
+- **O raio fixo em 10 min é uma escolha**, não uma medida. O relatório mostra a sensibilidade em 6 e 15 min, só no
+  braço que passar.
+
+### 29.9 Etapas e custo
+
+| Etapa | Entrega | Custo (1 processo) |
+| --- | --- | --- |
+| E46a | motor: lei de oferta e raio no despacho guloso, chaves desligadas por padrão; T-a e T-b' | código e testes |
+| E46b | braço B (só raio): calibração por hora no 09/09; T-f, T-g e T-c' | cerca de 1,5 h |
+| E46c | braços C e D: grade, 3 melhores com 3 sementes; T-f, T-g e T-c' | cerca de 8 h |
+| E46d | T-h no braço que passar no T-f e no T-g | cerca de 1 h por braço |
+
+O B roda primeiro, porque é o mais barato e já separa os mecanismos. Se ele passar no T-f, a lei pode não ser
+necessária, e o C e o D rodam só para comparação.
+
+**Decisões do usuário:**
+1. Aprovar o desenho, os quatro braços e os critérios (T-f a ±25% com ±20% de frota; T-g e T-h a ±25%).
+2. Aprovar os valores fixos (τ_w = 10 min, θ = 20 min, μ = 1/30 por minuto, raio = 10 min), ou trocar algum antes
+   de rodar.
+3. O sentido do N\* com a lei ligada: o pico que a lei produz, ou um teto de frota imposto à lei.
