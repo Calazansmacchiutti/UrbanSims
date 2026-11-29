@@ -2614,7 +2614,7 @@ O usuário escolheu (29/11/2026) **descontar do piso da TLC o piso simulado sem 
 Manhattan do §16 refeita com o motor completo (calibrar N e conferir fora da amostra, em outro dia) vem depois do
 E45d, com critério registrado antes.
 
-## 28. E45d: a fronteira como condição de contorno por conservação (PROPOSTA, 29/11/2026; precisa de aprovação antes de qualquer código)
+## 28. E45d: a fronteira como condição de contorno por conservação (APROVADO em 29/11/2026, com a nova ordem)
 
 > Pedido de 29/11/2026, depois da revisão do [PERCURSO.md](PERCURSO.md):
 > - tratar a borda da cidade como uma condição de contorno de conservação, no sentido da física;

@@ -1,0 +1,768 @@
+{
+ "gates": {
+  "query": "Manhattan, New York County, New York, United States",
+  "classes": [
+   "motorway",
+   "trunk",
+   "primary",
+   "secondary",
+   "motorway_link",
+   "trunk_link",
+   "primary_link"
+  ],
+  "merge_m": 400.0,
+  "snap_m_max": 2500.0,
+  "n_crossings": 48,
+  "osm_source": "[out:json];(way[\"highway\"~\"^(motorway|trunk|primary|secondary)(_link)?$\"][\"bridge\"](40.68,-74.06,40.89,-73.89);way[\"highway\"~\"^(motorway|trunk|primary|secondary)(_link)?$\"][\"tunnel\"](40.68,-74.06,40.89,-73.89););out geom tags;",
+  "gates": [
+   {
+    "node": 1571,
+    "x_km": 0.859,
+    "y_km": -1.627,
+    "snap_m": 1669.1,
+    "crossings": 2,
+    "kind": [
+     "tunnel"
+    ],
+    "names": [
+     "Brooklyn–Battery Tunnel"
+    ]
+   },
+   {
+    "node": 1861,
+    "x_km": 1.99,
+    "y_km": 0.322,
+    "snap_m": 563.8,
+    "crossings": 2,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Brooklyn Bridge"
+    ]
+   },
+   {
+    "node": 2886,
+    "x_km": 2.424,
+    "y_km": 0.416,
+    "snap_m": 559.4,
+    "crossings": 3,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Manhattan Bridge"
+    ]
+   },
+   {
+    "node": 165,
+    "x_km": 4.141,
+    "y_km": 1.272,
+    "snap_m": 676.0,
+    "crossings": 4,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Williamsburg Bridge"
+    ]
+   },
+   {
+    "node": 2923,
+    "x_km": -0.3,
+    "y_km": 2.88,
+    "snap_m": 888.5,
+    "crossings": 4,
+    "kind": [
+     "tunnel"
+    ],
+    "names": [
+     "Holland Tunnel"
+    ]
+   },
+   {
+    "node": 3509,
+    "x_km": 4.751,
+    "y_km": 4.664,
+    "snap_m": 786.3,
+    "crossings": 4,
+    "kind": [
+     "tunnel"
+    ],
+    "names": [
+     "Queens–Midtown Tunnel"
+    ]
+   },
+   {
+    "node": 3513,
+    "x_km": 5.619,
+    "y_km": 6.025,
+    "snap_m": 762.8,
+    "crossings": 4,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Queensboro Bridge"
+    ]
+   },
+   {
+    "node": 3464,
+    "x_km": 0.607,
+    "y_km": 6.822,
+    "snap_m": 708.6,
+    "crossings": 3,
+    "kind": [
+     "tunnel"
+    ],
+    "names": [
+     "Lincoln Tunnel"
+    ]
+   },
+   {
+    "node": 3582,
+    "x_km": 7.691,
+    "y_km": 8.64,
+    "snap_m": 776.3,
+    "crossings": 2,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Robert F. Kennedy Bridge"
+    ]
+   },
+   {
+    "node": 3473,
+    "x_km": 8.248,
+    "y_km": 10.908,
+    "snap_m": 179.9,
+    "crossings": 2,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Robert F. Kennedy Bridge"
+    ]
+   },
+   {
+    "node": 293,
+    "x_km": 7.437,
+    "y_km": 11.423,
+    "snap_m": 202.0,
+    "crossings": 1,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Willis Avenue Bridge"
+    ]
+   },
+   {
+    "node": 3635,
+    "x_km": 7.149,
+    "y_km": 11.881,
+    "snap_m": 165.1,
+    "crossings": 1,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Third Avenue Bridge"
+    ]
+   },
+   {
+    "node": 265,
+    "x_km": 7.074,
+    "y_km": 12.576,
+    "snap_m": 164.5,
+    "crossings": 2,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Madison Avenue Bridge"
+    ]
+   },
+   {
+    "node": 263,
+    "x_km": 7.064,
+    "y_km": 13.176,
+    "snap_m": 160.0,
+    "crossings": 1,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "145th Street Bridge"
+    ]
+   },
+   {
+    "node": 222,
+    "x_km": 6.994,
+    "y_km": 14.132,
+    "snap_m": 128.1,
+    "crossings": 1,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Macombs Dam Bridge"
+    ]
+   },
+   {
+    "node": 3422,
+    "x_km": 7.425,
+    "y_km": 16.125,
+    "snap_m": 227.9,
+    "crossings": 4,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Alexander Hamilton Bridge",
+     "Washington Bridge"
+    ]
+   },
+   {
+    "node": 3406,
+    "x_km": 5.348,
+    "y_km": 16.721,
+    "snap_m": 738.2,
+    "crossings": 4,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "George Washington Bridge Lower Level",
+     "George Washington Bridge Upper Level"
+    ]
+   },
+   {
+    "node": 1473,
+    "x_km": 8.558,
+    "y_km": 17.967,
+    "snap_m": 271.9,
+    "crossings": 1,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "University Heights Bridge"
+    ]
+   },
+   {
+    "node": 443,
+    "x_km": 7.916,
+    "y_km": 19.696,
+    "snap_m": 992.1,
+    "crossings": 2,
+    "kind": [
+     "bridge"
+    ],
+    "names": [
+     "Henry Hudson Parkway"
+    ]
+   }
+  ]
+ },
+ "balance": {
+  "month": "2026-09",
+  "rho_month": 0.3178,
+  "rho_weekdays_by_day": 0.3386,
+  "rho_weekday_mean_day": 0.3386,
+  "weekdays": 21,
+  "deficit_per_weekday": 27202.3,
+  "return_back_median_min": 29.3,
+  "by_day": [
+   {
+    "day": "2026-09-01",
+    "weekday": 1,
+    "enter": 46702,
+    "leave": 66418,
+    "net": -19716
+   },
+   {
+    "day": "2026-09-02",
+    "weekday": 2,
+    "enter": 48504,
+    "leave": 72013,
+    "net": -23509
+   },
+   {
+    "day": "2026-09-03",
+    "weekday": 3,
+    "enter": 51442,
+    "leave": 80221,
+    "net": -28779
+   },
+   {
+    "day": "2026-09-04",
+    "weekday": 4,
+    "enter": 56895,
+    "leave": 80707,
+    "net": -23812
+   },
+   {
+    "day": "2026-09-05",
+    "weekday": 5,
+    "enter": 61335,
+    "leave": 82861,
+    "net": -21526
+   },
+   {
+    "day": "2026-09-06",
+    "weekday": 6,
+    "enter": 58349,
+    "leave": 79046,
+    "net": -20697
+   },
+   {
+    "day": "2026-09-07",
+    "weekday": 0,
+    "enter": 54237,
+    "leave": 70897,
+    "net": -16660
+   },
+   {
+    "day": "2026-09-08",
+    "weekday": 1,
+    "enter": 54710,
+    "leave": 69048,
+    "net": -14338
+   },
+   {
+    "day": "2026-09-09",
+    "weekday": 2,
+    "enter": 56624,
+    "leave": 79779,
+    "net": -23155
+   },
+   {
+    "day": "2026-09-10",
+    "weekday": 3,
+    "enter": 55989,
+    "leave": 89379,
+    "net": -33390
+   },
+   {
+    "day": "2026-09-11",
+    "weekday": 4,
+    "enter": 57868,
+    "leave": 88485,
+    "net": -30617
+   },
+   {
+    "day": "2026-09-12",
+    "weekday": 5,
+    "enter": 70125,
+    "leave": 101341,
+    "net": -31216
+   },
+   {
+    "day": "2026-09-13",
+    "weekday": 6,
+    "enter": 69440,
+    "leave": 98792,
+    "net": -29352
+   },
+   {
+    "day": "2026-09-14",
+    "weekday": 0,
+    "enter": 54417,
+    "leave": 75759,
+    "net": -21342
+   },
+   {
+    "day": "2026-09-15",
+    "weekday": 1,
+    "enter": 51532,
+    "leave": 78229,
+    "net": -26697
+   },
+   {
+    "day": "2026-09-16",
+    "weekday": 2,
+    "enter": 53407,
+    "leave": 87563,
+    "net": -34156
+   },
+   {
+    "day": "2026-09-17",
+    "weekday": 3,
+    "enter": 55023,
+    "leave": 94721,
+    "net": -39698
+   },
+   {
+    "day": "2026-09-18",
+    "weekday": 4,
+    "enter": 59198,
+    "leave": 90908,
+    "net": -31710
+   },
+   {
+    "day": "2026-09-19",
+    "weekday": 5,
+    "enter": 71169,
+    "leave": 97220,
+    "net": -26051
+   },
+   {
+    "day": "2026-09-20",
+    "weekday": 6,
+    "enter": 66845,
+    "leave": 92197,
+    "net": -25352
+   },
+   {
+    "day": "2026-09-21",
+    "weekday": 0,
+    "enter": 50360,
+    "leave": 67117,
+    "net": -16757
+   },
+   {
+    "day": "2026-09-22",
+    "weekday": 1,
+    "enter": 47687,
+    "leave": 72980,
+    "net": -25293
+   },
+   {
+    "day": "2026-09-23",
+    "weekday": 2,
+    "enter": 49799,
+    "leave": 82198,
+    "net": -32399
+   },
+   {
+    "day": "2026-09-24",
+    "weekday": 3,
+    "enter": 54437,
+    "leave": 91877,
+    "net": -37440
+   },
+   {
+    "day": "2026-09-25",
+    "weekday": 4,
+    "enter": 58132,
+    "leave": 91124,
+    "net": -32992
+   },
+   {
+    "day": "2026-09-26",
+    "weekday": 5,
+    "enter": 64938,
+    "leave": 87704,
+    "net": -22766
+   },
+   {
+    "day": "2026-09-27",
+    "weekday": 6,
+    "enter": 60581,
+    "leave": 84191,
+    "net": -23610
+   },
+   {
+    "day": "2026-09-28",
+    "weekday": 0,
+    "enter": 52262,
+    "leave": 68877,
+    "net": -16615
+   },
+   {
+    "day": "2026-09-29",
+    "weekday": 1,
+    "enter": 49234,
+    "leave": 74669,
+    "net": -25435
+   },
+   {
+    "day": "2026-09-30",
+    "weekday": 2,
+    "enter": 51574,
+    "leave": 84972,
+    "net": -33398
+   }
+  ],
+  "by_borough": {
+   "Bronx": {
+    "share": 0.1778,
+    "lag_p10": 27.6,
+    "lag_p50": 42.2,
+    "lag_p90": 63.8
+   },
+   "Brooklyn": {
+    "share": 0.2543,
+    "lag_p10": 40.4,
+    "lag_p50": 57.5,
+    "lag_p90": 85.5
+   },
+   "EWR": {
+    "share": 0.0527,
+    "lag_p10": 55.6,
+    "lag_p50": 66.2,
+    "lag_p90": 91.1
+   },
+   "Queens": {
+    "share": 0.3219,
+    "lag_p10": 45.1,
+    "lag_p50": 68.6,
+    "lag_p90": 115.8
+   },
+   "Staten Island": {
+    "share": 0.0039,
+    "lag_p10": 77.6,
+    "lag_p50": 96.8,
+    "lag_p90": 124.4
+   },
+   "Unknown": {
+    "share": 0.0001,
+    "lag_p10": 44.2,
+    "lag_p50": 60.8,
+    "lag_p90": 103.1
+   }
+  },
+  "gate_share_leave": {
+   "sem portão (fora de NYC ou zona desconhecida)": 0.1893,
+   "Brooklyn–Battery Tunnel": 0.0778,
+   "Brooklyn Bridge": 0.0119,
+   "Manhattan Bridge": 0.0354,
+   "Williamsburg Bridge": 0.1966,
+   "Holland Tunnel": 0.0527,
+   "Queens–Midtown Tunnel": 0.0429,
+   "Queensboro Bridge": 0.0289,
+   "Robert F. Kennedy Bridge": 0.0378,
+   "145th Street Bridge": 0.0111,
+   "Macombs Dam Bridge": 0.0274,
+   "Alexander Hamilton Bridge": 0.0149,
+   "University Heights Bridge": 0.0676,
+   "Henry Hudson Parkway": 0.0233
+  },
+  "hourly_weekday": [
+   {
+    "hour": 0,
+    "enter_occupied": 1904.6,
+    "leave_occupied": 3105.4,
+    "latent_return": 1764.2,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 563.4,
+    "stock_latent_constant": -67.4
+   },
+   {
+    "hour": 1,
+    "enter_occupied": 1046.2,
+    "leave_occupied": 1914.3,
+    "latent_return": 1155.4,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 850.7,
+    "stock_latent_constant": 197.9
+   },
+   {
+    "hour": 2,
+    "enter_occupied": 564.8,
+    "leave_occupied": 1265.4,
+    "latent_return": 674.0,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 824.1,
+    "stock_latent_constant": 630.7
+   },
+   {
+    "hour": 3,
+    "enter_occupied": 383.0,
+    "leave_occupied": 1121.2,
+    "latent_return": 421.2,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 507.1,
+    "stock_latent_constant": 1025.9
+   },
+   {
+    "hour": 4,
+    "enter_occupied": 638.6,
+    "leave_occupied": 1785.6,
+    "latent_return": 370.3,
+    "latent_constant": 1133.4,
+    "stock_latent_return": -269.6,
+    "stock_latent_constant": 1012.3
+   },
+   {
+    "hour": 5,
+    "enter_occupied": 1203.1,
+    "leave_occupied": 2268.3,
+    "latent_return": 548.9,
+    "latent_constant": 1133.4,
+    "stock_latent_return": -785.9,
+    "stock_latent_constant": 1080.5
+   },
+   {
+    "hour": 6,
+    "enter_occupied": 2160.0,
+    "leave_occupied": 2625.0,
+    "latent_return": 740.8,
+    "latent_constant": 1133.4,
+    "stock_latent_return": -510.1,
+    "stock_latent_constant": 1748.9
+   },
+   {
+    "hour": 7,
+    "enter_occupied": 2763.8,
+    "leave_occupied": 2915.4,
+    "latent_return": 904.1,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 242.4,
+    "stock_latent_constant": 2730.7
+   },
+   {
+    "hour": 8,
+    "enter_occupied": 3113.7,
+    "leave_occupied": 2999.1,
+    "latent_return": 934.3,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 1291.3,
+    "stock_latent_constant": 3978.7
+   },
+   {
+    "hour": 9,
+    "enter_occupied": 3393.7,
+    "leave_occupied": 2760.1,
+    "latent_return": 991.7,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 2916.6,
+    "stock_latent_constant": 5745.7
+   },
+   {
+    "hour": 10,
+    "enter_occupied": 3072.8,
+    "leave_occupied": 2646.0,
+    "latent_return": 923.7,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 4267.1,
+    "stock_latent_constant": 7305.9
+   },
+   {
+    "hour": 11,
+    "enter_occupied": 2630.2,
+    "leave_occupied": 2863.1,
+    "latent_return": 893.5,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 4927.7,
+    "stock_latent_constant": 8206.4
+   },
+   {
+    "hour": 12,
+    "enter_occupied": 2463.0,
+    "leave_occupied": 3084.0,
+    "latent_return": 930.3,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 5237.0,
+    "stock_latent_constant": 8718.8
+   },
+   {
+    "hour": 13,
+    "enter_occupied": 2226.9,
+    "leave_occupied": 3299.5,
+    "latent_return": 983.2,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 5147.6,
+    "stock_latent_constant": 8779.6
+   },
+   {
+    "hour": 14,
+    "enter_occupied": 2136.7,
+    "leave_occupied": 3600.8,
+    "latent_return": 1062.8,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 4746.3,
+    "stock_latent_constant": 8448.9
+   },
+   {
+    "hour": 15,
+    "enter_occupied": 2234.3,
+    "leave_occupied": 3757.7,
+    "latent_return": 1110.8,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 4333.7,
+    "stock_latent_constant": 8058.9
+   },
+   {
+    "hour": 16,
+    "enter_occupied": 2279.7,
+    "leave_occupied": 3660.4,
+    "latent_return": 1156.9,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 4109.9,
+    "stock_latent_constant": 7811.6
+   },
+   {
+    "hour": 17,
+    "enter_occupied": 2524.8,
+    "leave_occupied": 3799.1,
+    "latent_return": 1245.1,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 4080.7,
+    "stock_latent_constant": 7670.7
+   },
+   {
+    "hour": 18,
+    "enter_occupied": 2834.0,
+    "leave_occupied": 4047.4,
+    "latent_return": 1375.7,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 4243.0,
+    "stock_latent_constant": 7590.7
+   },
+   {
+    "hour": 19,
+    "enter_occupied": 2822.6,
+    "leave_occupied": 4708.6,
+    "latent_return": 1558.8,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 3915.8,
+    "stock_latent_constant": 6838.1
+   },
+   {
+    "hour": 20,
+    "enter_occupied": 2716.0,
+    "leave_occupied": 5579.6,
+    "latent_return": 1641.4,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 2693.6,
+    "stock_latent_constant": 5107.9
+   },
+   {
+    "hour": 21,
+    "enter_occupied": 2636.1,
+    "leave_occupied": 5864.9,
+    "latent_return": 1852.9,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 1317.7,
+    "stock_latent_constant": 3012.5
+   },
+   {
+    "hour": 22,
+    "enter_occupied": 2811.2,
+    "leave_occupied": 5711.3,
+    "latent_return": 1982.8,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 400.4,
+    "stock_latent_constant": 1245.8
+   },
+   {
+    "hour": 23,
+    "enter_occupied": 2573.4,
+    "leave_occupied": 4953.1,
+    "latent_return": 1979.3,
+    "latent_constant": 1133.4,
+    "stock_latent_return": 0.0,
+    "stock_latent_constant": -0.5
+   }
+  ],
+  "window_16_20": {
+   "enter_occupied": 10461.1,
+   "leave_occupied": 16215.5,
+   "latent_return": 5336.5,
+   "latent_constant": 4533.6
+  }
+ }
+}

@@ -217,3 +217,87 @@ escolher o par que zera esse erro. Isso é um desenho novo e precisa ser registr
 valor 0,98 min continua no `accept.json` como estimativa do lado folgado, marcado como não validado.
 
 Resultados: `docs/resultados/e45/e45c.json`.
+
+## PLANO §28.7: a fronteira medida (E45d0)
+
+Só relatório: nada no motor mudou. Dados: OSM para os portões (camada 1) e TLC de setembro de 2026 para os fluxos
+(camada 2).
+
+### Os portões
+
+São os pontos onde as pontes e os túneis de via principal do OSM cruzam a divisa do município. Cruzamentos a menos
+de 400 m uns dos outros (as duas mãos de uma ponte) viram um portão só, e cada portão se liga ao nó de via
+principal mais perto na rede versionada.
+
+- Saíram **19 portões**, de 48 cruzamentos.
+- Lá estão todas as travessias conhecidas da ilha: os túneis Brooklyn–Battery, Holland, Lincoln e Queens–Midtown;
+  as pontes do Brooklyn, de Manhattan, de Williamsburg, de Queensboro, a RFK e a George Washington; e as pontes do
+  rio Harlem.
+- **A ponte de Roosevelt Island ficou de fora.** A ilha é Manhattan, mas não está na rede: ela só se liga ao resto
+  pela ponte para o Queens.
+- **Por que o OSM e não a rede.** A rede versionada não guarda as pontes até a divisa: o recorte do maior componente
+  fortemente conexo corta os fins de via. Por isso o cruzamento vem do OSM, consultado em um espelho público do
+  Overpass, porque o servidor principal estava sobrecarregado.
+
+### O saldo fecha todos os dias no negativo
+
+| | Dias | Saldo ocupado por dia (entram − saem) |
+| --- | --- | --- |
+| Todos os dias de setembro | 30 | de −14.338 a −39.698; **negativo em 30 de 30** |
+| Dias úteis (sem 07/09) | 21 | média −27.202, desvio padrão 6.923 |
+| Fins de semana | 8 | de −20.697 a −31.216 |
+
+- **Saem mais carros ocupados do que entram em todos os dias do mês.** Como o estoque de carros na ilha não se
+  esvazia, a diferença tem de voltar vazia. Esse é o fluxo latente do §28.2.
+- **ρ = 0,339 nos dias úteis e 0,318 no mês.** Em média, um terço dos carros que levam alguém para fora da ilha
+  voltam vazios.
+- **O saldo varia de um dia para o outro.** O desvio é de 25% da média. O ρ é um valor médio, e o relatório do
+  E45d2 deve mostrar o dia usado.
+
+### O atraso de retorno
+
+- O atraso é a corrida lá fora mais a volta.
+- A volta de cada zona é a duração mediana das corridas que entram na ilha vindas dela. É dado, e não uma velocidade
+  suposta. Ela inclui o trecho dentro da ilha, então superestima um pouco.
+- Uma primeira versão usava a distância em linha reta dividida por uma velocidade. Deu 6,5 km/h, o que não é
+  plausível, e foi descartada.
+
+| Destino | Fatia das saídas | Atraso p10 | Mediana | p90 |
+| --- | --- | --- | --- | --- |
+| Queens | 32% | 45 min | 69 min | 116 min |
+| Brooklyn | 25% | 40 min | 58 min | 86 min |
+| Bronx | 18% | 28 min | 42 min | 64 min |
+| Newark (EWR) | 5% | 56 min | 66 min | 91 min |
+| Staten Island | 0,4% | 78 min | 97 min | 124 min |
+| Fora de NYC (zona 265) | 19% | | | |
+
+### O perfil latente por hora (dia útil médio)
+
+Os dois perfis têm o mesmo total, 27.202 carros por dia, e por isso os dois fecham o estoque em 24 h.
+
+| | Ocupados entram | Ocupados saem | Vazios entram (retorno com atraso) | Vazios entram (constante) |
+| --- | --- | --- | --- | --- |
+| 16h–20h | 10.461 | 16.216 | 5.337 | 4.534 |
+| 18h–19h | 2.834 | 4.047 | 1.376 | 1.133 |
+
+- **Na janela da validação (16h–20h), saem 5.755 carros ocupados a mais do que entram.**
+  - Com o retorno com atraso, os vazios repõem 93% disso.
+  - Com o perfil constante, repõem 79%.
+  - Os dois perfis diferem em uns 800 carros em quatro horas. É isso que o controle do T-d e do T-e vai medir.
+- **O estoque do dia útil médio oscila uns 6.000 carros**, pelo retorno com atraso: o mínimo é por volta das 5h, e o
+  máximo vai do meio-dia às 18h. No §16 essa oscilação não existia, porque a frota era fixa.
+- **A carga muda muito.** Na janela de 16h–20h, os pedidos dentro da ilha somam uns 36 mil, e os que saem dela,
+  16 mil. O §16 deixava de fora 31% dos pedidos que começam em Manhattan, e é a eles que a frota calibrada nunca
+  atendeu.
+
+### Limites que pesam no E45d1
+
+1. **19% das saídas vão para a zona "Outside of NYC"** (Nova Jersey, Westchester), que não tem polígono. A volta
+   delas está medida, porque há corridas que entram vindas dessa zona, mas o portão não. Os candidatos naturais são
+   os da margem do Hudson e do norte: Holland, Lincoln, George Washington e Henry Hudson.
+2. **O portão de cada zona de fora é o mais perto do centróide, em linha reta.** É grosseiro: a Williamsburg fica
+   com 20% das saídas, porque a zona do aeroporto JFK, sozinha 7% das saídas, cai mais perto dela. O §28.1 pede o portão de menor custo, e
+   no E45d1 ele sai do grafo do lado de dentro mais a distância do lado de fora.
+3. **Vazios que saem da ilha não estão no saldo**, como já registrado no §28.6.
+
+Resultados: `docs/resultados/e45/e45d0.json`.
