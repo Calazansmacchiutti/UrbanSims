@@ -799,3 +799,91 @@ E45, o modelo transferível continua sendo o 3f conjunto: custos fixos por tipo 
 cidade.
 
 Resultados: `docs/resultados/e44/hier_congelado.json` (congelado antes do teste) e `docs/resultados/e44/hier.json`.
+
+# PLANO §26: síntese do E44 e o ajuste final nos cinco distritos (E44j / E44r)
+
+O E44 termina com uma decisão simples: o modelo que vai para o motor é o **3f conjunto**. Ele tem um ritmo (min/km)
+por classe de via, um custo por semáforo, por cruzamento sem controle e por conversão cruzando o fluxo, e um tempo
+fixo por viagem. Os custos são os mesmos em toda a cidade, com um conjunto por período do dia. Os modelos que
+dependiam da atividade da área (3d, hierárquico, resíduo, classificador de semáforo) não transferiram em nenhum
+teste registrado e ficaram de fora.
+
+## Como foi o ajuste final
+
+- **Método.** O mesmo do controle 1 do §25:
+  - Rota inicial pelo OSM. Cada viagem vira uma linha com os km por classe de via e as contagens de eventos ao
+    longo da rota.
+  - Mínimos quadrados com limites (BVLS) dão os custos.
+  - Os custos novos refazem as rotas, e o ciclo se repete até as rotas pararem de mudar (ponto fixo; 6 a 8
+    voltas).
+  - Duas partidas diferentes chegaram ao mesmo erro de treino, a menos de 0,01%.
+- **Treino.** Os dias ímpares dos cinco distritos juntos: Manhattan, Brooklyn, Queens, Bronx e Staten Island.
+- **Sem critério de aprovação.** É o ajuste final, não um teste. O teste cego que resta é Chicago (E47).
+- **O que se relata.** O erro nos dias pares de cada distrito: dias novos dos mesmos lugares, e não transferência.
+
+## Os custos aprendidos
+
+Velocidade equivalente (km/h) por classe de via e custos por evento. Entre parênteses, o ajuste anterior, só com
+três distritos (Manhattan, Brooklyn e Queens).
+
+| Período | expressa | arterial | coletora | local | semáforo (s) | cruz. (s) | conversão (s) | fixo (min) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| madrugada | 49,5 (48,5) | 53,6 (54,8) | 59,7 (65,3) | 36,4 (35,8) | 10,1 (10,1) | 0,0 (0,0) | 30,9 (31,2) | 1,93 (1,96) |
+| manha | 37,9 (37,0) | 33,5 (33,8) | 101,6 (100,0) | 37,1 (35,4) | 20,0 (19,8) | 0,0 (0,0) | 40,8 (28,3) | 2,08 (2,31) |
+| meio_dia | 33,8 (32,6) | 26,1 (24,4) | 120,0 (120,0) | 47,0 (42,6) | 30,5 (29,5) | 0,0 (0,0) | 18,2 (6,7) | 2,63 (2,97) |
+| tarde | 29,3 (28,5) | 29,2 (28,4) | 101,0 (93,1) | 34,3 (32,2) | 23,8 (23,1) | 0,0 (0,0) | 25,5 (15,1) | 2,28 (2,48) |
+| noite | 41,9 (40,8) | 41,3 (39,5) | 120,0 (120,0) | 41,9 (40,5) | 18,3 (17,5) | 0,0 (0,0) | 20,3 (18,6) | 2,50 (2,63) |
+
+**O que mudou com Bronx e Staten Island no treino:** quase nada.
+- O semáforo, as velocidades da expressa, da arterial e da local, e o tempo fixo mudam até 12% (o tempo fixo cai de 0,03 a 0,34 min).
+- A conversão é o custo que mais se move: sobe 10 a 12 s ao meio-dia e à tarde. Ela é pouco determinada, porque
+  conversões e semáforos aparecem quase sempre juntos.
+- O tempo fixo é positivo em todos os períodos, de 1,9 a 2,6 min. Isso cobre a saída e a chegada, que o grafo não
+  vê.
+
+**Dois sinais de alerta na checagem de plausibilidade:**
+1. **A coletora sai rápida demais.** Em quatro períodos, a velocidade passa de 100 km/h e encosta no limite de
+   120 km/h. Isso não é velocidade real de rua.
+   - A leitura mais provável: a classe coletora (tertiary no OSM) é pouco usada nas rotas e aparece misturada a
+     trechos que o ajuste não separa. O coeficiente dela absorve folga de outras classes, sem que isso mude o erro.
+   - No motor, isso pode atrair rotas para as coletoras. A conferência de plausibilidade do E45a (§27.3) mostra se
+     isso pesa nos tempos de viagem.
+2. **A conversão passa do limite plausível** na madrugada (31 s) e na manhã (41 s).
+
+O cruzamento sem controle continua em zero em todos os períodos, como em todos os ajustes do E44.
+
+## Erro nos dias pares
+
+Mediana do erro relativo absoluto do tempo médio por célula origem–destino. Entre parênteses, o ajuste de três
+distritos.
+
+| Período | Manhattan | Brooklyn | Queens | Bronx | Staten Island |
+| --- | --- | --- | --- | --- | --- |
+| madrugada | 8,8% (9,0%) | 9,5% (9,7%) | 8,5% (8,5%) | 9,5% (9,8%) | 10,9% (11,2%) |
+| manha | 11,7% (11,7%) | 11,4% (11,8%) | 10,9% (11,0%) | 11,9% (12,2%) | 11,2% (11,8%) |
+| meio_dia | 14,2% (14,1%) | 11,3% (11,6%) | 10,4% (11,2%) | 10,3% (10,9%) | 15,1% (14,8%) |
+| tarde | 11,1% (10,9%) | 11,2% (11,4%) | 9,8% (9,8%) | 10,8% (11,3%) | 15,1% (15,0%) |
+| noite | 9,6% (9,4%) | 9,6% (9,6%) | 8,4% (8,7%) | 8,5% (8,8%) | 12,1% (11,8%) |
+
+Viés nas viagens curtas: o tempo previsto contra o observado nas células curtas. O número de células curtas está
+entre parênteses.
+
+| Período | Manhattan | Brooklyn | Queens | Bronx | Staten Island |
+| --- | --- | --- | --- | --- | --- |
+| madrugada | −3% (313) | +5% (80) | +10% (51) | +3% (92) | +26% (3) |
+| manha | +2% (341) | +6% (103) | +10% (53) | −1% (87) | +52% (2) |
+| meio_dia | −3% (347) | +11% (102) | +8% (45) | +2% (94) | +33% (1) |
+| tarde | −3% (332) | +8% (95) | +0% (43) | +1% (88) | — |
+| noite | −2% (319) | +12% (89) | +5% (44) | +3% (82) | +30% (2) |
+
+## Leitura
+
+1. **Ao entrar no treino, o Bronx melhora 0,3 a 0,6 ponto.** Manhattan quase não muda. Com custos iguais em toda a
+   cidade, há pouco a ganhar com mais distritos: o modelo já estava perto do que essas variáveis explicam.
+2. **O erro fica entre 8% e 15%** em todos os distritos e períodos. Staten Island é o pior caso, com 11% a 15%.
+3. **Brooklyn superestima as viagens curtas** em 5% a 12%, em todos os períodos. Um custo único para a cidade não
+   acerta ao mesmo tempo as curtas de Manhattan e as de Brooklyn.
+4. **Os vieses de Staten Island não dizem nada:** saem de 1 a 3 células.
+
+Resultados: `docs/resultados/e44/conjunto5.json`. O arquivo que o motor lê é
+`src/urbansim/world/network/friction_models/conjunto5.json`.

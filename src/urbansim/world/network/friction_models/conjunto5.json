@@ -1,0 +1,146 @@
+{
+ "source": "PLANO §26.3 (E44r): 3f conjunto, dias ímpares de Manhattan, Brooklyn, Queens, Bronx e Staten Island, TLC FHVHV set/2026",
+ "columns": [
+  "km_expressa",
+  "km_arterial",
+  "km_coletora",
+  "km_local",
+  "semaforo",
+  "cruz_igual",
+  "cruz_menor",
+  "conv_cruzando"
+ ],
+ "units": "min/km e min",
+ "periods": {
+  "madrugada": {
+   "theta": [
+    1.211067,
+    1.119503,
+    1.004625,
+    1.64613,
+    0.168955,
+    0.0,
+    0.0,
+    0.515797
+   ],
+   "fixed_min": 1.934325,
+   "readable": {
+    "v_expressa_kmh": 49.5,
+    "v_arterial_kmh": 53.6,
+    "v_coletora_kmh": 59.7,
+    "v_local_kmh": 36.4,
+    "semaforo_s_u0": 10.1,
+    "semaforo_s_u1": 10.1,
+    "cruz_s_u0": 0.0,
+    "cruz_s_u1": 0.0,
+    "conv_s": 30.9,
+    "fixo_min_u0": 1.93,
+    "fixo_min_u1": 1.93
+   }
+  },
+  "manha": {
+   "theta": [
+    1.581089,
+    1.792742,
+    0.59057,
+    1.619281,
+    0.33331,
+    0.0,
+    0.0,
+    0.680645
+   ],
+   "fixed_min": 2.076693,
+   "readable": {
+    "v_expressa_kmh": 37.9,
+    "v_arterial_kmh": 33.5,
+    "v_coletora_kmh": 101.6,
+    "v_local_kmh": 37.1,
+    "semaforo_s_u0": 20.0,
+    "semaforo_s_u1": 20.0,
+    "cruz_s_u0": 0.0,
+    "cruz_s_u1": 0.0,
+    "conv_s": 40.8,
+    "fixo_min_u0": 2.08,
+    "fixo_min_u1": 2.08
+   }
+  },
+  "meio_dia": {
+   "theta": [
+    1.777754,
+    2.301908,
+    0.5,
+    1.277368,
+    0.508585,
+    0.0,
+    0.0,
+    0.303921
+   ],
+   "fixed_min": 2.630201,
+   "readable": {
+    "v_expressa_kmh": 33.8,
+    "v_arterial_kmh": 26.1,
+    "v_coletora_kmh": 120.0,
+    "v_local_kmh": 47.0,
+    "semaforo_s_u0": 30.5,
+    "semaforo_s_u1": 30.5,
+    "cruz_s_u0": 0.0,
+    "cruz_s_u1": 0.0,
+    "conv_s": 18.2,
+    "fixo_min_u0": 2.63,
+    "fixo_min_u1": 2.63
+   }
+  },
+  "tarde": {
+   "theta": [
+    2.047105,
+    2.053051,
+    0.594185,
+    1.746759,
+    0.396315,
+    0.0,
+    0.0,
+    0.425377
+   ],
+   "fixed_min": 2.280403,
+   "readable": {
+    "v_expressa_kmh": 29.3,
+    "v_arterial_kmh": 29.2,
+    "v_coletora_kmh": 101.0,
+    "v_local_kmh": 34.3,
+    "semaforo_s_u0": 23.8,
+    "semaforo_s_u1": 23.8,
+    "cruz_s_u0": 0.0,
+    "cruz_s_u1": 0.0,
+    "conv_s": 25.5,
+    "fixo_min_u0": 2.28,
+    "fixo_min_u1": 2.28
+   }
+  },
+  "noite": {
+   "theta": [
+    1.432224,
+    1.453649,
+    0.5,
+    1.432305,
+    0.304973,
+    0.0,
+    0.0,
+    0.338029
+   ],
+   "fixed_min": 2.501001,
+   "readable": {
+    "v_expressa_kmh": 41.9,
+    "v_arterial_kmh": 41.3,
+    "v_coletora_kmh": 120.0,
+    "v_local_kmh": 41.9,
+    "semaforo_s_u0": 18.3,
+    "semaforo_s_u1": 18.3,
+    "cruz_s_u0": 0.0,
+    "cruz_s_u1": 0.0,
+    "conv_s": 20.3,
+    "fixo_min_u0": 2.5,
+    "fixo_min_u1": 2.5
+   }
+  }
+ }
+}
