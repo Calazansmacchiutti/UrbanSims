@@ -2496,3 +2496,65 @@ destino diferentes dos da TLC), e isso vai para o relatório, sem ajuste.
 O grafo de conversões de Manhattan tem cerca de 17 mil nós. A tabela entre todos os cruzamentos sai de um
 Dijkstra por cruzamento de origem, em blocos, com a mesma memória da tabela de hoje (n² números). As rotas saem de
 um Dijkstra por origem pedida, guardado em cache.
+
+### 27.5 E45b em detalhe: paradas no embarque e no desembarque (registrado antes do código, 29/11/2026)
+
+**O que falta hoje.** No motor, o carro chega ao passageiro e sai com ele no mesmo instante. Na TLC há um intervalo
+entre a chegada (`on_scene`) e o início da corrida (`pickup`): é o tempo de parar e embarcar. A espera do passageiro,
+na TLC e no motor, vai do pedido até a chegada, então o embarque não muda a espera. Ele muda quanto tempo o carro
+fica ocupado.
+
+**Onde entra.**
+- Depois do evento de chegada (`pickup`, que continua marcando a chegada), o carro abre um trecho novo, **`boarding`**,
+  parado (0 km), com a duração sorteada.
+- Só depois começa o trecho com passageiro, que continua igual ao do E45a.
+- No desembarque, um trecho **`alighting`** parado, com duração fixa de cenário, entre o fim da corrida e o carro
+  ficar livre.
+- Duração zero não abre trecho. Desligado, não há trecho novo, e os logs ficam idênticos.
+- Os dois trechos contam como tempo ocupado na utilização, como o trecho com passageiro.
+
+**O sorteio do embarque.**
+- **Fonte:** a Lyft em Manhattan, dias ímpares, embarques entre 0 e 15 min. É a medida não censurada (§22.4,
+  passo D).
+- **Mediana por local:** a regressão quantílica do T4b da Lyft (p50). O modelo usa as sete feições a 250 m (comércio,
+  alimentação, hotel, escritório, estacionamento, meio-fio, estação), em log(1 + média), mais a fração de
+  cruzamentos em arterial, mais o período.
+- **A unidade de local.** O T4b foi treinado com médias por zona da TLC, que não existem em outras cidades. No
+  motor, a média é a dos cruzamentos num raio de **650 m** em volta do ponto de embarque. É o raio de um círculo com
+  a área média de uma zona de Manhattan (86,7 km² ÷ 65 zonas = 1,33 km²).
+- **A forma e a cauda são globais.**
+  - Guarda-se a função de quantis empírica da Lyft em Manhattan, por período, em 201 pontos.
+  - O sorteio é t = max(0, Q(u) + m_local − Q(0,5)), com u uniforme.
+  - Isso desloca a distribuição inteira até a mediana do local. A cauda muda só por esse deslocamento (alguns
+    segundos), o que segue a decisão do §26 (mediana local, cauda global).
+- **O gerador de números é próprio**, semeado pela semente do cenário. Ligar o embarque não mexe nos outros sorteios.
+- **Período:** o cenário escolhe, como no E45a.
+
+**O desembarque.** A TLC não tem carimbo do fim do desembarque. O `trip_time` termina quando o motorista encerra a
+corrida, e o tempo fixo do 3f (E45a) já cobre parte do que acontece no fim da viagem. Então o desembarque é um
+parâmetro de cenário, **`alighting_min`, padrão 0**. Um valor diferente de zero é hipótese do cenário, e não dado.
+
+**A regra de cobrança de espera** (§22.4) não entra: o passo D mostrou que ela não muda o comportamento.
+
+**Cenário:** `stops: {boarding: {model: lyft_t4b, period: tarde}, alighting_min: 0}`. Sem `stops`, nada muda. O
+embarque funciona com ou sem o atrito do E45a, e com a rede em grade ou real.
+
+**O arquivo do modelo** (`world/stops_models/lyft_t4b.json`) sai do mesmo ajuste do T4b (`learn.boarding.fit`,
+Lyft, dias ímpares de Manhattan, amostra de 60 mil, semente 0). Ele guarda os coeficientes e os quantis por período.
+
+### 27.6 Testes do E45b
+
+| Teste | Critério |
+| --- | --- |
+| Sem `stops` | toda a suíte passa, e os logs de referência ficam idênticos |
+| O sorteio reproduz o modelo | num local fixo, 20 mil sorteios: mediana a ±2% de m_local e p90 a ±3% de Q(0,9) + m_local − Q(0,5) |
+| O motor usa o sorteio | em rede de mentira: cada trecho `boarding` tem a duração sorteada, 0 km, entre a chegada e o trecho com passageiro; o trecho com passageiro e a espera não mudam; `alighting_min` > 0 abre o trecho no fim; mesma semente, mesmo log |
+| A unidade de local | em Manhattan (tarde), a mediana prevista com a vizinhança de 650 m, em média por zona, comparada à mediana prevista pelo T4b com a média da zona: diferença absoluta mediana ≤ 5% |
+| Plausibilidade no motor | uma tarde simulada em Manhattan (atrito tarde + embarque tarde, mesma montagem do E45a): mediana e p90 de todos os embarques sorteados a ±10% da mediana e do p90 da Lyft em Manhattan nos dias pares, das 16h às 20h |
+
+**Também relatado:**
+- quanto o embarque muda a utilização e a espera média, contra a mesma tarde só com o atrito;
+- a mediana prevista contra a observada nas zonas do Brooklyn, como no T4b, agora com a vizinhança de 650 m.
+
+Se a unidade de local falhar, o raio fica como está e o relatório diz quanto ele desvia. Não se procura o raio que
+passa.
