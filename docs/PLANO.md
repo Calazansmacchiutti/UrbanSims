@@ -2613,3 +2613,134 @@ O usuário escolheu (29/11/2026) **descontar do piso da TLC o piso simulado sem 
 É uma checagem de montagem, e não de transferência: o atraso foi estimado nesses mesmos pedidos. A validação de
 Manhattan do §16 refeita com o motor completo (calibrar N e conferir fora da amostra, em outro dia) vem depois do
 E45d, com critério registrado antes.
+
+## 28. E45d: a fronteira como condição de contorno por conservação (PROPOSTA, 29/11/2026; precisa de aprovação antes de qualquer código)
+
+> Pedido de 29/11/2026, depois da revisão do [PERCURSO.md](PERCURSO.md):
+> - tratar a borda da cidade como uma condição de contorno de conservação, no sentido da física;
+> - não acompanhar quais carros entram e saem, só o fluxo deles, como uma perturbação que sempre existe na região;
+> - as entradas podem gerar mais caos em lugares específicos (o exemplo é Guarulhos em São Paulo);
+> - pesquisar a literatura antes de desenhar.
+>
+> Esta seção troca a ordem do §27.1: o E45d vem antes de refazer o E45c (opção 2 do PERCURSO §8).
+
+### 28.1 A ideia: um volume de controle
+
+Manhattan é um volume de controle. Dentro dele, o motor simula cada carro. Na borda, só interessa o fluxo. A
+equação é a mesma da massa num fluido, separada em duas classes, livres (L) e ocupados (O):
+
+    dN_O/dt = (pedidos atendidos dentro) + (ocupados que entram) − (desembarques dentro) − (ocupados que saem)
+    dN_L/dt = (desembarques dentro) + (vazios que entram) − (pedidos atendidos dentro) − (vazios que saem)
+
+Os dois primeiros termos de cada linha já estão no motor. O E45d acrescenta os da borda:
+
+| Fluxo na borda | Observado na TLC? | No motor |
+| --- | --- | --- |
+| **Ocupados que entram**: corrida de fora que termina na ilha | sim: hora e zona do desembarque | um carro **nasce livre** no nó do desembarque, nessa hora. Não precisa de identidade: ele já chega desembarcando |
+| **Ocupados que saem**: corrida que começa na ilha e termina fora | sim: hora e zona do embarque, distrito de destino | o pedido entra na simulação; o carro busca e embarca normalmente (a espera conta), dirige até o **portão** do destino e **sai da frota** |
+| **Vazios que entram** | **não**: carro sem passageiro não gera registro | um termo-fonte latente, injetado nos portões (§28.3) |
+| **Vazios que saem** | não | fica fora nesta etapa (§28.6) |
+
+Os portões são os nós da rede de Manhattan onde as pontes e os túneis chegam à ilha. Cada distrito de fora fica
+ligado ao portão de menor custo no grafo com o atrito. É aí que se concentra o "caos" local: o tráfego de
+entrada e saída se acumula em poucos pontos, como em Guarulhos.
+
+### 28.2 O que o dado já diz: a conservação revela o fluxo que não se vê
+
+Pelas médias por dia útil do E43 (`tlc_decomposicao.json`):
+
+| Por dia útil | Corridas |
+| --- | --- |
+| Dentro da ilha | 150.429 |
+| Ocupados que entram | 48.700 |
+| Ocupados que saem | 73.433 |
+| **Saldo ocupado** | **−24.733** |
+
+- Se o estoque de carros na ilha se repete de um dia útil para o outro (premissa: é o que define um regime
+  periódico), **cerca de 24.700 carros por dia têm de entrar vazios**. São uns 1.030 por hora em média.
+- Ninguém os registra, mas a conservação obriga que existam. É exatamente a "perturbação que sempre existe" do
+  pedido: não se sabe quem são, só quantos.
+- O saldo muda com a hora: fica perto de zero às 8h–10h e chega a −2.900 por hora às 21h. Às 18h–19h saem 1.108
+  ocupados a mais do que entram.
+- No §16 a ilha era fechada. Todo esse saldo faltava, e a frota calibrada compensava a falta, sem saber, ficando
+  à beira da saturação (PERCURSO §6).
+
+A conservação diária fixa o **total** do fluxo latente, mas não o seu **perfil por hora**. Esse perfil é a parte que
+precisa de modelo.
+
+### 28.3 O termo-fonte latente: retorno com atraso
+
+**Hipótese física.** Um carro que leva alguém para fora da ilha volta vazio uma fração ρ das vezes, depois de um
+atraso τ. Esse atraso é a corrida lá fora mais a viagem de volta até o portão. A entrada de vazios é então uma
+convolução da saída de ocupados:
+
+    E_vazio(g, t) = ρ · Σ_d ∫ S_ocup(d, t − τ) · k_d(τ) dτ
+
+- S_ocup(d, t) é a saída de ocupados para o distrito d (observada).
+- k_d é a distribuição do atraso, tirada da TLC: a duração das corridas da ilha para d, mais o tempo de volta de d
+  ao portão g, pelo grafo com o atrito.
+- **ρ é o único parâmetro livre, e a conservação o fixa:** ρ = 24.733 / 73.433 ≈ 0,34.
+- Na simulação, E_vazio é a intensidade de um processo de Cox. É o mesmo gerador do E39, com o mesmo CV, porque
+  a borda também tem rajadas. Cada evento injeta um carro livre no portão g.
+
+**Por que esse e não outro.** Entre os perfis compatíveis com o total diário, o de máxima entropia sem outra
+informação seria o constante, 1.030 por hora (Wilson, 1967). O retorno com atraso usa informação que o dado tem: a
+hora em que os carros saíram. Os dois entram no teste (§28.5), e o constante é o controle.
+
+**O nível inicial.** A conservação dá as variações do estoque, não o nível. Sobra um número: a frota dentro da ilha
+no começo da janela, N(t₀). Ele passa a ser calibrado no lugar do N fixo do §16. A diferença é que agora o
+estoque muda ao longo da tarde, como na cidade real.
+
+### 28.4 O que a literatura diz (pesquisa de 29/11/2026)
+
+| Linha | O que oferece | Como entra |
+| --- | --- | --- |
+| **MFD multirregional e controle de perímetro** (Geroliminis e Aboudolas, 2013; Haddad; [arXiv 2209.05726](https://arxiv.org/pdf/2209.05726)) | a equação de conservação por região, dn/dt = entradas − saídas + demanda externa, com o fluxo de borda como variável de controle | é a forma do §28.1: Manhattan como uma região com perímetro |
+| **MFD para táxi e ride-sourcing** (Ramezani e Nourinejad, TR-C 2018; [arXiv 2211.14560](https://arxiv.org/pdf/2211.14560)) | conservação separada para carros vazios e ocupados entre regiões, com o reposicionamento dos vazios | a separação em L e O; confirma que os vazios cruzando a borda são um termo próprio |
+| **Redes de filas abertas e fechadas** (Zhang e Pavone, [arXiv 1409.6775](https://arxiv.org/pdf/1409.6775v2.pdf)) | define rede fechada (frota fixa) e aberta (agentes chegam de fora e saem) | o motor de hoje é uma rede fechada; o E45d o torna aberto. A maior parte da literatura de ride-hailing usa redes fechadas ([1609.07219](https://www.arxiv.org/pdf/1609.07219), [1803.04959](https://arxiv.org/abs/1803.04959v2), [2504.02346](https://arxiv.org/html/2504.02346v2)) |
+| **Prática dos simuladores** ([arXiv 2404.07547](https://arxiv.org/pdf/2404.07547), [2308.10512](https://arxiv.org/pdf/2308.10512)) | descartam as corridas que cruzam a borda (5% em Berlim) | é o que o §16 fez. Em Manhattan, as corridas que cruzam a borda são 45% das que tocam a ilha, e descartar não é opção |
+| **TASEP com borda aberta** (Krug, 1991; [arXiv 1410.4002](https://arxiv.org/pdf/1410.4002), [0803.2625](https://arxiv.org/pdf/0803.2625)) | num sistema conduzido, as taxas de injeção (α) e de retirada (β) na borda **decidem a fase do interior**: densidade baixa, alta ou corrente máxima, com transição abrupta entre elas | é a física do penhasco: a borda não é detalhe, ela escolhe a fase. Fechar a ilha forçou o sistema a achar o fluxo pela fila |
+| **Gerador de borda com rajadas** ([arXiv 1909.12861](https://arxiv.org/pdf/1909.12861v1.pdf); [1708.02486](https://arxiv.org/pdf/1708.02486)) | a demanda de táxi em NY é Poisson não homogênea; a chegada em aeroportos tem correlação que um Poisson não pega | justifica o Cox do E39 na fonte latente, e não um Poisson puro |
+| **Hugging Face** | só conjuntos de corridas de táxi de NY e de ride-hailing de outros países; nada sobre condição de contorno | não entra |
+
+**A leitura que une tudo.** O penhasco do PERCURSO §6 se parece com uma transição de fase induzida pela borda.
+Com a ilha fechada, a única forma de o interior ter o fluxo certo era a fila. Isso é uma hipótese, e o teste T-d
+(§28.5) a põe à prova.
+
+### 28.5 Testes (registrados antes do código)
+
+| Teste | O que mede | Critério |
+| --- | --- | --- |
+| **T-a** desligado | sem `boundary` no cenário | suíte e logs de referência idênticos |
+| **T-b** conservação (rede de mentira) | em cada instante, estoque = inicial + nascidos na borda − saídos pela borda | igualdade exata; cada carro que sai some do despacho e não volta |
+| **T-c** fluxos na borda (Manhattan, 16/09) | ocupados que entram e saem por hora, na simulação, contra a TLC | por hora, dentro de ±5% (são entradas do motor; o teste pega erro de montagem) |
+| **T-d** o penhasco sumiu? (a hipótese) | calibrar N(t₀) pela espera média das 18h–19h do 09/09, como no §16, com atrito e embarque; depois medir a espera com N(t₀) × 0,95 e × 1,05 | com a borda aberta (retorno com atraso), as duas esperas ficam dentro de ±50% da calibrada. Com a ilha fechada, isso não acontece (no §16, −0,7% de frota, de 4.531 para 4.500 carros, dava +80%) |
+| **T-e** fora da amostra (a validação que falhou no §16) | a mesma calibração, aplicada ao 16/09 | espera média 18h–19h dentro de ±25% da TLC (no §16: 47,7 contra 4,0 min) e melhor que o controle |
+| **Controle** | perfil latente constante (1.030/h), mesmo ρ total | relatado nos mesmos T-d e T-e; se ganhar do retorno com atraso, o perfil não importa e o relatório diz isso |
+
+Se T-d falhar, a hipótese de que a borda causa o penhasco cai. A frota calibrada pela espera continua mal
+condicionada por outro motivo, e o próximo passo seria mudar o alvo de calibração. Se T-d passar e T-e falhar, a
+borda ajuda, mas falta peça; aí se refaz o E45c, agora sobre essa base.
+
+### 28.6 Limites declarados
+
+- **Vazios que saem não entram nesta etapa.** O dado não os vê, e a conservação só fixa o saldo líquido. Um
+  motorista que encerra o turno e vai embora vazio fica dentro de ρ (é um retorno a menos).
+- **A premissa do estoque periódico** é testável só pela tendência de vários dias úteis seguidos. O relatório
+  mostra o saldo acumulado por dia antes de usar ρ.
+- **O portão é o de menor custo**, não o observado (a TLC não traz a rota). Com o atrito, a escolha de ponte ou
+  túnel segue o grafo.
+- **Só Manhattan.** Para as cidades sem viagens (E47), o fluxo na borda tem de vir de outro lugar: o modelo
+  gravitacional do E48, ou dado oficial de contagem nas entradas.
+
+### 28.7 Etapas
+
+| Etapa | Entrega |
+| --- | --- |
+| E45d0 | portões na rede de Manhattan; saldo por hora e por dia útil (checar a periodicidade); ρ e os k_d. Só relatório |
+| E45d1 | motor: nascer livre, sair pelo portão, fonte de Cox nos portões; chave `boundary` desligada por padrão; T-a e T-b |
+| E45d2 | T-c, T-d e T-e em Manhattan, com o controle |
+
+**Decisões do usuário:**
+1. Aprovar o desenho e os critérios.
+2. Aprovar a mudança de ordem: o E45c volta depois do E45d.
