@@ -222,13 +222,30 @@ def collect_replays(results: Path, out: Path, profiles) -> list[dict]:
     return rows
 
 
-LEVELS = (("0", "Affine"), ("1", "km by road class"), ("2", "+ crossings & turns"), ("6", "+ signals (OSM tag)"),
-          ("7", "+ signals (classifier)"))
-PERIODS = {"madrugada": "Night 0–6", "manha": "Morning 6–10", "meio_dia": "Midday 10–16", "tarde": "Evening 16–20",
-           "noite": "Late 20–24"}
-PARAMS = {"v_expressa_kmh": "expressway km/h", "v_arterial_kmh": "arterial km/h", "v_coletora_kmh": "collector km/h",
-          "v_local_kmh": "local km/h", "semaforo_s": "signal s", "cruz_igual_s": "uncontrolled crossing s",
-          "conv_cruzando_s": "crossing turn s", "fixo_min": "fixed min"}
+LEVELS = (
+    ("0", "Affine"),
+    ("1", "km by road class"),
+    ("2", "+ crossings & turns"),
+    ("6", "+ signals (OSM tag)"),
+    ("7", "+ signals (classifier)"),
+)
+PERIODS = {
+    "madrugada": "Night 0–6",
+    "manha": "Morning 6–10",
+    "meio_dia": "Midday 10–16",
+    "tarde": "Evening 16–20",
+    "noite": "Late 20–24",
+}
+PARAMS = {
+    "v_expressa_kmh": "expressway km/h",
+    "v_arterial_kmh": "arterial km/h",
+    "v_coletora_kmh": "collector km/h",
+    "v_local_kmh": "local km/h",
+    "semaforo_s": "signal s",
+    "cruz_igual_s": "uncontrolled crossing s",
+    "conv_cruzando_s": "crossing turn s",
+    "fixo_min": "fixed min",
+}
 
 
 def _err(e: dict) -> dict:
@@ -247,28 +264,62 @@ def collect_friction(e44: Path) -> dict | None:
         r = a["periods"][k]
         lv = {code: _err(r["levels"][code]["test"]) for code, _ in LEVELS if code in r["levels"]}
         rd = r["levels"]["6"]["readable"]
-        man.append({"period": label, "single": _err(r["control_single_factor"]["test"]), "levels": lv,
-                    "params": {PARAMS[p]: rd[p] for p in PARAMS if p in rd},
-                    "plausible": r["levels"]["6"]["plausibility"]["all_ok"]})
-    out = {"levels": [list(x) for x in LEVELS], "manhattan": man,
-           "overall": {k: v["tmean"] for k, v in a["overall_test"].items() if isinstance(v, dict)},
-           "level5": {"test": a["level5"]["test"]["tmean"], "base": a["level5"]["base_level"]}}
+        man.append(
+            {
+                "period": label,
+                "single": _err(r["control_single_factor"]["test"]),
+                "levels": lv,
+                "params": {PARAMS[p]: rd[p] for p in PARAMS if p in rd},
+                "plausible": r["levels"]["6"]["plausibility"]["all_ok"],
+            }
+        )
+    out = {
+        "levels": [list(x) for x in LEVELS],
+        "manhattan": man,
+        "overall": {k: v["tmean"] for k, v in a["overall_test"].items() if isinstance(v, dict)},
+        "level5": {"test": a["level5"]["test"]["tmean"], "base": a["level5"]["base_level"]},
+    }
     if tr:
         out["transfer"] = {
-            city: [{"period": PERIODS[k], "single": _err(r["control_single_factor"]["test"]),
-                    "levels": {c: _err(r["levels"][c]["test"]) for c, _ in LEVELS if c in r["levels"]}}
-                   for k, r in d.items()]
-            for city, d in tr["destinations"].items() if isinstance(d, dict)}
+            city: [
+                {
+                    "period": PERIODS[k],
+                    "single": _err(r["control_single_factor"]["test"]),
+                    "levels": {c: _err(r["levels"][c]["test"]) for c, _ in LEVELS if c in r["levels"]},
+                }
+                for k, r in d.items()
+            ]
+            for city, d in tr["destinations"].items()
+            if isinstance(d, dict)
+        }
     if sig:
         v = sig["variants"]["com_poi"]
-        out["signals"] = {"manhattan_cv": v["manhattan_cv"], "manhattan_rule": v["manhattan_rule"],
-                          "cities": {c: {k: r[k] for k in ("vs_osm_tag", "rule_vs_osm_tag", "predicted_signalized",
-                                                            "tagged_signalized", "intersections")}
-                                     for c, r in v["cities"].items() if isinstance(r, dict)},
-                          "chicago_official": v.get("chicago_official_check", {}).get("official_range")}
+        out["signals"] = {
+            "manhattan_cv": v["manhattan_cv"],
+            "manhattan_rule": v["manhattan_rule"],
+            "cities": {
+                c: {
+                    k: r[k]
+                    for k in (
+                        "vs_osm_tag",
+                        "rule_vs_osm_tag",
+                        "predicted_signalized",
+                        "tagged_signalized",
+                        "intersections",
+                    )
+                }
+                for c, r in v["cities"].items()
+                if isinstance(r, dict)
+            },
+            "chicago_official": v.get("chicago_official_check", {}).get("official_range"),
+        }
     if emb:
-        out["boarding"] = {"companies": emb["companies"], "n": emb["clean"]["n"],
-                           "manhattan": emb["manhattan_test_days"], "brooklyn": emb["T4_brooklyn"]}
+        out["boarding"] = {
+            "companies": emb["companies"],
+            "n": emb["clean"]["n"],
+            "manhattan": emb["manhattan_test_days"],
+            "brooklyn": emb["T4_brooklyn"],
+        }
     return out
 
 
@@ -281,60 +332,190 @@ def _at_z(r: dict, key: str, scale: dict, z: float) -> float:
 def collect_friction2(e44: Path) -> dict | None:
     """E44, round two (PLANO §22–§26): what was tried to make friction transfer, and what the engine gets."""
     dens, perf = _load(e44 / "densidade.json"), _load(e44 / "perfil.json")
-    hier, frozen, fixo = _load(e44 / "hier.json"), _load(e44 / "hier_congelado.json"), _load(e44 / "fixo.json")
+    hier, frozen, fixo = (
+        _load(e44 / "hier.json"),
+        _load(e44 / "hier_congelado.json"),
+        _load(e44 / "fixo.json"),
+    )
     if dens is None or hier is None:
         return None
-    models = {"controle2_fator_treino": "single factor", "3d": "activity model (3d)",
-              "controle1_3f_conjunto": "pooled 3f", "teto_fator_destino": "ceiling: factor refit at destination"}
+    models = {
+        "controle2_fator_treino": "single factor",
+        "3d": "activity model (3d)",
+        "controle1_3f_conjunto": "pooled 3f",
+        "teto_fator_destino": "ceiling: factor refit at destination",
+    }
     transfer = {}
     for b in ("Brooklyn", "Queens", "Manhattan"):
         rows = dens["folds"][b]["periods"]
-        transfer[b] = {"train": dens["folds"][b]["train"], "decides": dens["folds"][b]["decides"],
-                       "periods": [{"period": PERIODS[r["period"]], **{m: _err(r[m]) for m in models}} for r in rows]}
+        transfer[b] = {
+            "train": dens["folds"][b]["train"],
+            "decides": dens["folds"][b]["decides"],
+            "periods": [{"period": PERIODS[r["period"]], **{m: _err(r[m]) for m in models}} for r in rows],
+        }
     bronx = hier["boroughs"]["Bronx"]
     out = {"models": models, "transfer": transfer, "bronx": [], "staten": []}
     for b, key in (("Bronx", "bronx"), ("Staten Island", "staten")):
         for r in hier["boroughs"][b]["periods"]:
-            out[key].append({"period": PERIODS[r["period"]], "cells": r["n_test_cells_20"],
-                             "coverage": r["coverage80"], "hier": _err(r["hier"]),
-                             **{m: _err(r[m]) for m in models if m != "3d" and m in r}})
+            out[key].append(
+                {
+                    "period": PERIODS[r["period"]],
+                    "cells": r["n_test_cells_20"],
+                    "coverage": r["coverage80"],
+                    "hier": _err(r["hier"]),
+                    **{m: _err(r[m]) for m in models if m != "3d" and m in r},
+                }
+            )
     out["bronx_verdict"] = bronx["verdict"]
     if perf:
         z = 2.5
         out["folds_disagree"] = [
-            {"fold": f"trained {' + '.join(dens['folds'][b]['train'])}",
-             "points": [{"period": PERIODS[r["period"]],
-                         "signal_s": _at_z(r["readable_opt"], "semaforo_s", dens["folds"][b]["scale"], z),
-                         "fixed_min": _at_z(r["readable_opt"], "fixo_min", dens["folds"][b]["scale"], z)}
-                        for r in perf["folds"][b]["periods"]]}
-            for b in ("Brooklyn", "Manhattan", "Queens")]
-        out["ridge_cond"] = {b: [round(r["ridge"]["condition"], 1) for r in perf["folds"][b]["periods"]
-                                 if "condition" in r.get("ridge", {})] for b in perf["folds"]}
+            {
+                "fold": f"trained {' + '.join(dens['folds'][b]['train'])}",
+                "points": [
+                    {
+                        "period": PERIODS[r["period"]],
+                        "signal_s": _at_z(r["readable_opt"], "semaforo_s", dens["folds"][b]["scale"], z),
+                        "fixed_min": _at_z(r["readable_opt"], "fixo_min", dens["folds"][b]["scale"], z),
+                    }
+                    for r in perf["folds"][b]["periods"]
+                ],
+            }
+            for b in ("Brooklyn", "Manhattan", "Queens")
+        ]
+        out["ridge_cond"] = {
+            b: [
+                round(r["ridge"]["condition"], 1)
+                for r in perf["folds"][b]["periods"]
+                if "condition" in r.get("ridge", {})
+            ]
+            for b in perf["folds"]
+        }
     if fixo and "verdict" in fixo:
-        out["fixed_stage1"] = {b: [{"period": PERIODS[r["period"]], "a0": r["stage1"]["a0"], "a1": r["stage1"]["a1"],
-                                    "err": r["3e"]["tmean"]["median_abs_rel_err"],
-                                    "err3d": r["3d"]["tmean"]["median_abs_rel_err"]} for r in f["periods"]]
-                               for b, f in fixo["folds"].items()}
+        out["fixed_stage1"] = {
+            b: [
+                {
+                    "period": PERIODS[r["period"]],
+                    "a0": r["stage1"]["a0"],
+                    "a1": r["stage1"]["a1"],
+                    "err": r["3e"]["tmean"]["median_abs_rel_err"],
+                    "err3d": r["3d"]["tmean"]["median_abs_rel_err"],
+                }
+                for r in f["periods"]
+            ]
+            for b, f in fixo["folds"].items()
+        }
     if frozen:
-        out["mu"] = [{"period": PERIODS[k], "lambda": v["lambda"], **{p: v["mu_readable"][p] for p in
-                      ("semaforo_s_u0", "semaforo_s_u1", "fixo_min_u0", "fixo_min_u1")}}
-                     for k, v in frozen["periods"].items()]
-    tb, t2b, t6 = _load(e44 / "taxa_base.json"), _load(e44 / "escala_t2b.json"), _load(e44 / "overture_t6.json")
+        out["mu"] = [
+            {
+                "period": PERIODS[k],
+                "lambda": v["lambda"],
+                **{
+                    p: v["mu_readable"][p]
+                    for p in ("semaforo_s_u0", "semaforo_s_u1", "fixo_min_u0", "fixo_min_u1")
+                },
+            }
+            for k, v in frozen["periods"].items()
+        ]
+    tb, t2b, t6 = (
+        _load(e44 / "taxa_base.json"),
+        _load(e44 / "escala_t2b.json"),
+        _load(e44 / "overture_t6.json"),
+    )
     if tb:
-        out["base_rate"] = {c: {k: r[k] for k in ("true_rate", "uncorrected_mean_prob", "em_rate")}
-                            for c, r in tb["cities"].items()}
+        out["base_rate"] = {
+            c: {k: r[k] for k in ("true_rate", "uncorrected_mean_prob", "em_rate")}
+            for c, r in tb["cities"].items()
+        }
     if t2b:
         out["t2b"] = {b: {src: v["verdict"] for src, v in d.items()} for b, d in t2b["destinations"].items()}
     if t6:
-        out["t6"] = {"nyc_corr": t6["nyc"]["zone_corr_pooled"],
-                     "cities": {c: r["k_over_k_ny"] for c, r in t6["cities"].items() if "k_over_k_ny" in r}}
+        out["t6"] = {
+            "nyc_corr": t6["nyc"]["zone_corr_pooled"],
+            "cities": {c: r["k_over_k_ny"] for c, r in t6["cities"].items() if "k_over_k_ny" in r},
+        }
     c5 = _load(e44 / "conjunto5.json")
     if c5:
-        out["engine"] = {"boroughs": c5["boroughs"], "periods": [
-            {"period": PERIODS[k], "params": v["readable"], "plausible": v["plausibility"]["all_ok"],
-             "even_days": {b: _err(e["conjunto5"]) for b, e in v["even_days"].items()}}
-            for k, v in c5["periods"].items()]}
+        out["engine"] = {
+            "boroughs": c5["boroughs"],
+            "periods": [
+                {
+                    "period": PERIODS[k],
+                    "params": v["readable"],
+                    "plausible": v["plausibility"]["all_ok"],
+                    "even_days": {b: _err(e["conjunto5"]) for b, e in v["even_days"].items()},
+                }
+                for k, v in c5["periods"].items()
+            ],
+        }
     return out
+
+
+def _fix_name(s: str) -> str:
+    # alguns nomes de ponte ficaram com o travessão perdido (U+FFFD) na leitura do OSM
+    return s.replace("�", "–")
+
+
+def collect_calibration(results: Path) -> dict | None:
+    """E45–E46 (PLANO §27–§29): Manhattan with the learned friction, an open boundary and the saturation cliff."""
+    e45, e46 = results / "e45", results / "e46"
+    d2 = _load(e45 / "e45d2.json")
+    if d2 is None:
+        return None
+    a, b, c, d0 = (_load(e45 / f) for f in ("e45a.json", "e45b.json", "e45c.json", "e45d0.json"))
+    pts = lambda xs: [{"n": n, "w": w} for n, w in sorted(xs)]  # noqa: E731
+    cliff = {
+        "closed_16sep": pts(c["estimate"]["bisection"]) if c else [],
+        "open_return": pts(d2["calibrate_return"]["bisection"]),
+        "open_constant": pts(d2["calibrate_constant"]["bisection"]),
+    }
+    arm_b = _load(e46 / "e46_B.json")
+    if arm_b:
+        cliff["radius_B"] = [
+            {"n": r["n"], "w": r["mean_wait_18_19"], "pickup": r["mean_pickup_min_18_19"]}
+            for r in arm_b["cliff_seed0"]
+        ]
+    info = d2["build_info_cal_return"]
+    bal = d0["balance"] if d0 else None
+    return {
+        "tests": {
+            "e45a": {"pass": a["sim"]["pass"], "short_bias": a["sim"]["short_bias"]} if a else None,
+            "e45b": {"local": b["local"]["pass"], "sim": b["sim"]["pass"]} if b else None,
+            "e45c": c["check"] if c else None,
+            "td": {p: d2[f"td_{p}"] for p in ("return", "constant")},
+            "te": {p: d2[f"te_{p}"] for p in ("return", "constant")},
+            "tc": d2["tc"],
+        },
+        "cliff": cliff,
+        "target_09sep": d2["calibrate_return"]["target_mean_wait_18_19"],
+        "boundary": {
+            "gates": len(d0["gates"]["gates"]) if d0 else None,
+            "rho": bal["rho_weekday_mean_day"] if bal else None,
+            "deficit_per_weekday": bal["deficit_per_weekday"] if bal else None,
+            "negative_days": sum(x.get("net", 0) < 0 for x in bal["by_day"]) if bal else None,
+            "days": len(bal["by_day"]) if bal else None,
+            "lag_by_borough": bal["by_borough"] if bal else None,
+            "window": bal["window_16_20"] if bal else None,
+            "requests": info["requests"],
+            "exit_requests": info["exit_requests"],
+            "births_occupied": info["births_occupied"],
+            "births_empty": info["births_empty"],
+            "gate_share": {_fix_name(k): v for k, v in info["gate_share_exits"].items()},
+        },
+        "arm_b": None
+        if not arm_b
+        else {
+            "N0": arm_b["calibrate"]["N0"],
+            "mae": arm_b["calibrate"]["top3_mae_3seeds"],
+            "target_by_hour": arm_b["calibrate"]["target_wait_by_hour"],
+            "by_hour_at_N0": next(
+                (r["wait_by_hour"] for r in arm_b["cliff_seed0"] if r["n"] == arm_b["calibrate"]["N0"]), None
+            ),
+            "tf": arm_b.get("tf"),
+            "tg": arm_b.get("tg"),
+            "tc": arm_b.get("tc"),
+        },
+    }
 
 
 def _git_commit(root: Path) -> str | None:
@@ -382,6 +563,7 @@ def build_site(root: Path | str = ".", out: Path | str = "site", with_replays: b
         "tlc": _load(results / "tlc_dispersao.json"),
         "friction": collect_friction(results / "e44"),
         "friction2": collect_friction2(results / "e44"),
+        "calibration": collect_calibration(results),
         "cities": collect_cities(root / "networks", root / "scenarios"),
         "replays": collect_replays(results, out, profiles) if with_replays else [],
     }

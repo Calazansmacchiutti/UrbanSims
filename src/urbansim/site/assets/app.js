@@ -138,6 +138,7 @@
       ["theory", "Theory checks", "The simulator reproduces Erlang C, Little's law, the square-root search law and a market equilibrium."],
       ["realdata", "Real-data validation", "Manhattan against 5.3 million TLC requests: what passed, what failed and why; is real demand Poisson?"],
       ["friction", "Friction", "What a street costs: per-km, per-signal and per-turn times learned from New York trips, what transfers to a borough the model never saw, and what the engine gets."],
+      ["calibration", "Calibration", "Manhattan in the engine with learned friction, boarding stops and an open boundary: why a fixed fleet gives a saturation cliff, and the supply law that comes next."],
       ["cities", "Cities", `${cities} versioned OpenStreetMap networks, from a Brazilian town to Manhattan.`],
       ["methods", "Methods & roadmap", "The statistics behind each number, the limits, and what comes next."],
     ];
@@ -149,6 +150,7 @@
     const q1 = D.ab.filter((a) => a.suite === "ab_plataforma").map((a) => a.gates.find((g) => g.id === "Q1")).filter(Boolean);
     if (q1.length) f.push(`The platform v2 beats the first platform in <b>${q1.filter((g) => g.result === "pass").length} of ${q1.length}</b> designs (paired A/B, 1% minimum effect).`);
     if (N) f.push(`Manhattan does <b>not</b> validate yet: with the fleet calibrated on one day, waits on another day come out ${num(N.validation.out_of_sample_mean_wait.sim, 1)} min against ${num(N.validation.out_of_sample_mean_wait.real, 1)} min real. The diagnosis (short trips too fast, an open city boundary, no acceptance delay) sets the next round.`);
+    if (D.calibration) { const C = D.calibration; f.push(`With the learned friction and an open boundary, the engine still has a <b>saturation cliff</b>: 5% less initial fleet raises the mean wait by ${spct(C.tests.td.return.rel["0.95"], 0)}, and the same fleet on another day gives ${num(C.tests.te.return.sim_mean_wait_18_19, 0)} min against ${num(C.tests.te.return.tlc_mean_wait_18_19, 1)} real. Real supply adjusts to demand; a supply law is the next test (<a href="#calibration" data-goto="calibration">Calibration tab</a>).`); }
     if (D.tlc) f.push(`Real demand is Poisson at the zone scale (variance-to-mean ratio ${D.tlc.rows[4].vmr}) but bursty city-wide (${D.tlc.rows[1].vmr}); a Cox process calibrated on it (CV ${pct(D.tlc.cox_fit.cv)}, memory ${D.tlc.cox_fit.tau_min} min) is now in the demand generator.`);
     $("#ov-findings", root).innerHTML = f.map((x) => `<li style="margin-bottom:0.55rem">${x}</li>`).join("");
   };
@@ -552,6 +554,95 @@
     }
   }
 
+  // ================================================================ CALIBRATION
+  // E45–E46 (PLANO §27–§29): the learned friction in the engine, Manhattan as an open region, the saturation cliff.
+  builders.calibration = (root) => {
+    const C = D.calibration;
+    root.append(h(head("Calibration", "Manhattan in the engine: the saturation cliff", "The learned street costs went into the engine, then boarding stops, then Manhattan as an open region with bridges and tunnels. Each step was registered with its pass criterion before running. The recurring finding: with a fixed fleet, the simulated wait jumps from a few minutes to half an hour across a few percent of fleet size, while real waits barely change from day to day.")));
+    if (!C) { root.append(h(`<p class="foot">No calibration results yet.</p>`)); return; }
+    const T = C.tests, B = C.boundary, td = T.td.return, te = T.te.return;
+    const minus = Object.values(T.tc.hours).reduce((m, r) => Math.min(m, r.leave_rel), 0);
+    root.append(h(`<div class="grid cols-4" id="cb-kpis"></div>
+      <div class="section-title">The cliff</div>
+      <div class="card"><div class="card-head"><div><h3>Mean wait 6–7 pm against the initial fleet</h3><p class="sub">One seed per point · dashed line = real (TLC) wait on 9 Sep · the closed-island curve is from 16 Sep</p></div></div><div id="cb-cliff"></div><div id="cb-cliff-leg"></div>
+        <p class="callout bad"><b>Opening the boundary did not remove the cliff.</b> On a closed island the wait jumped from 3.9 to 15.5 min between 4,900 and 4,850 cars. With cars entering and leaving through 19 gates it sits in the same place: 4.5 min at 5,100 cars, 28 min at 4,845. Capping the pickup distance at 10 min (arm B) smooths it but does not remove it.</p>
+        <p class="foot">This is what a queue with a fixed number of servers does near full utilization. Calibrating the fleet size against the wait at that point is ill-conditioned: a 1% change in load (9 Sep vs 16 Sep) moves the simulated wait from 4.5 to 39 min, while the real one goes from 4.3 to 4.2 min. Something in the real system adjusts supply to demand.</p></div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card"><div class="card-head"><div><h3>The shape of the afternoon</h3><p class="sub">Mean wait by request hour, 9 Sep · arm B at its calibrated fleet, seed 0</p></div></div><div id="cb-hours"></div><div id="cb-hours-leg"></div>
+          <p class="foot">No single fleet size fits all four hours. Real waits stay level; the simulation starts with almost no wait and builds a queue through the afternoon. A supply that reacts to the queue would flatten exactly this. That is the next test.</p></div>
+        <div class="card"><div class="card-head"><div><h3>Where cars leave Manhattan</h3><p class="sub">Share of trips leaving the island by gate, 9 Sep, 4–8 pm · least-cost gate on the street graph</p></div></div><div id="cb-gates"></div>
+          <p class="foot">The gate is not in the trip records: each leaving trip goes to the gate with the lowest cost (time on the graph inside the island plus distance outside). Airports and New Jersey concentrate on the Queens–Midtown, Lincoln and Holland tunnels.</p></div>
+      </div>
+      <div class="section-title">The boundary as a conservation condition</div>
+      <div class="card"><p style="margin-top:0;max-width:820px">Manhattan is treated as a control volume. The engine does not follow cars outside; it only needs the flux. Cars that arrive with a passenger are known from the trip records. Cars that leave with a passenger are known too. Cars that come back <b>empty</b> are invisible in the data, but conservation fixes their daily total: every weekday more cars leave occupied than arrive occupied, and the difference has to come back empty. Their timing follows a return-with-delay profile (the trip out plus the drive back).</p>
+        <div class="grid cols-4" id="cb-bd" style="margin-top:12px"></div></div>
+      <div class="section-title">Registered steps</div>
+      <div class="card"><div class="table-wrap"><table class="data"><thead><tr><th>Step</th><th>Measured</th><th>Criterion</th><th>Result</th></tr></thead><tbody id="cb-tests"></tbody></table></div></div>
+      <div class="section-title">Next: a supply law instead of a fixed fleet (E46)</div>
+      <div class="grid cols-4" id="cb-arms"></div>
+      <p class="foot" style="max-width:820px">Drivers log on at a rate λ₀·exp(ε·(W̄ − W_ref)/W_ref), where W̄ is the mean wait of the last 10 min, and log off after 20 min idle with hazard 1/30 per min. Only ε (the elasticity) and W_ref are learned; the hypothesis to test later is that ε carries over to other cities while W_ref is local. The pass test (T-f) is that the initial fleet stops mattering: ±20% of initial fleet must keep the wait within ±25%.</p>`));
+
+    $("#cb-kpis", root).innerHTML = `
+      <div class="card kpi"><span class="label">Learned friction in the engine</span><span class="value">${T.e45a && T.e45a.pass ? "pass" : "–"}</span><span class="detail">short-trip bias ${T.e45a ? spct(T.e45a.short_bias) : "–"} against TLC</span></div>
+      <div class="card kpi"><span class="label">Fleet −5%</span><span class="value">${spct(td.rel["0.95"], 0)}</span><span class="detail">mean wait, open boundary · criterion ±50%</span></div>
+      <div class="card kpi"><span class="label">Another day, same fleet</span><span class="value">${num(te.sim_mean_wait_18_19, 0)}<small>min</small></span><span class="detail">16 Sep, real ${num(te.tlc_mean_wait_18_19, 1)} min</span></div>
+      <div class="card kpi"><span class="label">Daily boundary deficit</span><span class="value">${num(B.deficit_per_weekday / 1000, 0)}<small>k cars</small></span><span class="detail">more leave occupied than arrive · ${B.negative_days} of ${B.days} days</span></div>`;
+
+    const S = [
+      ["closed_16sep", "Closed island (16 Sep)", "--s5", true],
+      ["open_return", "Open boundary, return-with-delay", "--s1", false],
+      ["open_constant", "Open boundary, constant empty inflow (control)", "--s2", false],
+      ["radius_B", "Open + 10 min pickup radius (arm B)", "--s3", false],
+    ].filter(([k]) => C.cliff[k] && C.cliff[k].length);
+    const series = S.map(([k, name, color, dash]) => ({ name, color, dash, points: C.cliff[k].filter((p) => p.n >= 3000).map((p) => ({ x: p.n, y: p.w })) }));
+    UC.line($("#cb-cliff", root), { height: 320, series, x: { name: "initial fleet", label: "cars in Manhattan at 4 pm", fmt: (v) => num(v) }, y: { label: "min", fmt: (v) => num(v, v < 10 ? 1 : 0), min: 0 }, hlines: [{ y: C.target_09sep, label: `real ${num(C.target_09sep, 1)} min`, color: "--neutral" }], aria: "Mean wait between 6 and 7 pm against initial fleet size, four engine variants" });
+    $("#cb-cliff-leg", root).innerHTML = legend(S.map(([, name, color, dash]) => ({ label: name, color, dash })));
+
+    const A = C.arm_b;
+    if (A && A.by_hour_at_N0) {
+      const hrs = Object.keys(A.target_by_hour).map(Number);
+      const hs = [
+        { name: "Real (TLC)", color: "--neutral", points: hrs.map((x) => ({ x, y: A.target_by_hour[x] })) },
+        { name: `Simulated, ${num(A.N0)} cars`, color: "--s3", points: hrs.map((x) => ({ x, y: A.by_hour_at_N0[x] })) },
+      ];
+      UC.line($("#cb-hours", root), { height: 240, series: hs, x: { name: "hour", fmt: (v) => `${v}:00` }, y: { label: "min", fmt: (v) => num(v, 1), min: 0 }, aria: "Mean wait by hour, real against simulated" });
+      $("#cb-hours-leg", root).innerHTML = legend(hs.map((s) => ({ label: s.name, color: s.color })));
+    }
+
+    const gs = Object.entries(B.gate_share).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    UC.bars($("#cb-gates", root), { rows: gs.map(([k, v]) => ({ label: k, value: v, color: "--s1", tip: `<div class="t-head">${esc(k)}</div><div class="t-row"><span>share of leaving trips</span><b>${pct(v)}</b></div>` })), rowH: 24, labelW: 200, fmt: (v) => pct(v, 0), xLabel: "share of trips leaving Manhattan", aria: "Share of leaving trips by gate" });
+
+    const lag = B.lag_by_borough || {};
+    const lagK = ["Queens", "Brooklyn", "Bronx"].filter((k) => lag[k]), lagV = lagK.map((k) => Math.round(lag[k].lag_p50));
+    const lagTxt = lagK.map((k, i) => `${k} ${lagV[i]}`).join(" · ");
+    $("#cb-bd", root).innerHTML = `
+      <div class="kpi"><span class="label">Gates</span><span class="value">${B.gates}</span><span class="detail">bridges and tunnels from OpenStreetMap</span></div>
+      <div class="kpi"><span class="label">Return fraction ρ</span><span class="value">${num(B.rho, 2)}</span><span class="detail">empty returns per occupied exit, fixed by conservation</span></div>
+      <div class="kpi"><span class="label">Return delay (median)</span><span class="value">${Math.min(...lagV)}–${Math.max(...lagV)}<small>min</small></span><span class="detail">trip out plus the drive back · ${esc(lagTxt)}</span></div>
+      <div class="kpi"><span class="label">4–8 pm, 9 Sep</span><span class="value">${num(B.births_occupied)}</span><span class="detail">arrive occupied · ${num(B.births_empty)} empty · ${num(B.exit_requests)} leave</span></div>`;
+
+    const c = T.e45c, tf = A && A.tf;
+    const rows = [
+      ["E45a · §27", "Learned friction routed on the street graph", `same times as the fitted model (diff 10⁻¹² min); short-trip bias ${T.e45a ? spct(T.e45a.short_bias) : "–"}`, "exact equivalence; every distance band within 15% of TLC, short-trip bias within ±10%", T.e45a && T.e45a.pass],
+      ["E45b · §27.5", "Boarding stop by location (Lyft T4b)", "local vs zone mean 1.3%; simulated boarding median 0.63 vs 0.63 min, p90 2.94 vs 3.00 min (Lyft)", "local vs zone ≤ 5%; median and p90 within ±10% of Lyft", T.e45b && T.e45b.local && T.e45b.sim],
+      ["E45c · §27.7", "Acceptance delay before driving", c ? `zone-hour error ${num(c.median_abs_diff_with_delay, 2)} min (${num(c.median_abs_diff_without, 2)} without); wait ${num(c.mean_wait_18_19_without, 1)} → ${num(c.mean_wait_18_19_with_delay, 1)} min` : "–", "error ≤ 0.2 min", c && c.pass],
+      ["E45d2 · T-d", "Fleet ±5% with the open boundary", `${spct(td.rel["0.95"], 0)} at −5% · ${spct(td.rel["1.05"], 0)} at +5%`, "both within ±50%", td.pass],
+      ["E45d2 · T-e", "Same fleet, another day (16 Sep)", `${num(te.sim_mean_wait_18_19, 1)} vs ${num(te.tlc_mean_wait_18_19, 1)} min real`, "within ±25% of real", te.within_band],
+      ["E45d2 · T-c", "Boundary flows by hour", `arrivals within 1% (they are input) · exits ${spct(minus, 0)} at 7 pm (queue)`, "every hour within ±5%", T.tc.pass],
+      ["E46a · §29", "Supply law and pickup radius in the engine", "stock = initial + born − gone, exact at every instant; 333 tests pass", "exact conservation; nothing changes when off", true],
+      ["E46b · T-f", "Arm B (radius only): initial fleet ±20%", tf ? `${spct(tf.rel["0.8"], 0)} at −20% · ${spct(tf.rel["1.2"], 0)} at +20%` : A ? `calibrated at ${num(A.N0)} cars (hourly error ${num(Math.min(...Object.values(A.mae)), 1)} min); test still running` : "–", "both within ±25%", tf ? tf.pass : null],
+    ];
+    $("#cb-tests", root).innerHTML = rows.map(([id, n, m, cr, ok]) => `<tr><td><b>${esc(id)}</b> · ${esc(n)}</td><td>${m}</td><td>${esc(cr)}</td><td>${ok === null ? badge("neutral", "running") : passBadge(ok)}</td></tr>`).join("");
+
+    const arms = [
+      ["A", "Control", "Fixed supply, unlimited pickup distance: the E45d2 engine.", "done in E45d2"],
+      ["B", "Pickup radius", "A request only calls a car within 10 min. Tests the 'wild goose chase': far pickups eat capacity near saturation.", tf ? (tf.pass ? "passed T-f" : "failed T-f") : "running"],
+      ["C", "Supply law", "Drivers log on when the recent wait is high and log off when idle. Two learned numbers: ε and W_ref.", "next"],
+      ["D", "Both", "Supply law and pickup radius together.", "next"],
+    ];
+    $("#cb-arms", root).innerHTML = arms.map(([k, t, d, st]) => `<div class="card"><span class="eyebrow">Arm ${k} · ${esc(st)}</span><h3>${esc(t)}</h3><p class="sub" style="margin:0.3rem 0 0">${esc(d)}</p></div>`).join("");
+  };
+
   // ================================================================ CITIES
   builders.cities = (root) => {
     root.append(h(`${head("Cities", "Versioned real street networks", "A city is fetched once from OpenStreetMap by municipality name, reduced to its largest strongly connected component, consolidated at 15 m and saved under a content hash. A scenario names the exact version, so a result can always be re-run on the same streets.")}
@@ -593,6 +684,7 @@
       <div class="grid cols-3">${m.map(([e, t, d, l]) => `<div class="card"><span class="eyebrow">${esc(e)}</span><h3>${esc(t)}</h3><p style="margin:0.4rem 0 0.6rem">${esc(d)}</p><p class="foot" style="margin:0"><b>Limit.</b> ${esc(l)}</p></div>`).join("")}</div>
       <div class="section-title">Roadmap</div>
       <div class="grid cols-3">
+        <div class="card"><span class="eyebrow">Now</span><h3>Manhattan in the engine: supply that reacts</h3><p class="sub">Learned friction, boarding stops and an open boundary are in the engine (<a href="#calibration" data-goto="calibration">Calibration tab</a>). A fixed fleet still gives a saturation cliff; four registered arms test a pickup radius and a supply law that brings drivers in when the wait rises.</p></div>
         <div class="card"><span class="eyebrow">Done</span><h3>Manhattan, round two: learn the city&#39;s friction</h3><p class="sub">Costs per road class, per signal and per turn learned from NYC trips (<a href="#friction" data-goto="friction">Friction tab</a>). Seven registered attempts to make them depend on place failed; the plain model trained on several boroughs transferred best, reaching 9–12% in the Bronx without seeing it. That model goes to the engine next. Chicago stays sealed until the end.</p></div>
         <div class="card"><span class="eyebrow">Next</span><h3>Westminster speeds</h3><p class="sub">Calibrate London speeds with DfT CGN05 data by local authority; transfer service parameters from Manhattan.</p></div>
         <div class="card"><span class="eyebrow">Next</span><h3>N* under bursty demand</h3><p class="sub">Paired A/B of the base city with and without the calibrated Cox process.</p></div>

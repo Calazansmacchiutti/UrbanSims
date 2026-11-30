@@ -214,6 +214,13 @@ def main() -> None:
         OUT.mkdir(parents=True, exist_ok=True)
         res = {k: json.loads((WORK / f"{k}_{a.arm}.json").read_text("utf-8"))
                for k in ("calibrate", "tf", "tg", "tc") if (WORK / f"{k}_{a.arm}.json").exists()}
+        # a curva espera × frota na semente 0 do 09/09 (o penhasco), para o relatório e o site
+        cliff = []
+        for f in sorted(RUNS.glob(f"{a.arm}_{CAL}_*_0.json")):
+            r = json.loads(f.read_text("utf-8"))
+            cliff.append({"n": r["n"], "mean_wait_18_19": r["mean_wait_18_19"], "wait_by_hour": r["wait_by_hour"],
+                          "mean_pickup_min_18_19": r["mean_pickup_min_18_19"]})
+        res["cliff_seed0"] = sorted(cliff, key=lambda x: x["n"])
         (OUT / f"e46_{a.arm}.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), "utf-8")
 
 
